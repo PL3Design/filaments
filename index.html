@@ -39,6 +39,7 @@ main{padding:12px 14px 90px;max-width:760px;margin:auto}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
+.grp{display:flex;align-items:center;gap:8px;padding:10px 4px;margin:6px 0;cursor:pointer;border-bottom:1px solid var(--bd);user-select:none}.grp .sum{margin-left:auto;font-size:14px;color:var(--mut);text-align:right}.arr{display:inline-block;transition:transform .15s}.grp.shut .arr{transform:rotate(-90deg)}.gb.shut{display:none}
 #photo{max-width:100%;max-height:200px;border-radius:10px;margin-top:8px;display:none}
 #reader{width:100%;min-height:60px}
 .qrbox{text-align:center;margin-top:10px}.qrbox svg{width:150px;height:150px;background:#fff;padding:4px}
@@ -139,6 +140,17 @@ function uid(p){return (p||"FILA")+"-"+Date.now().toString(36).toUpperCase()+Mat
 function qrSvg(t,c){var q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag({cellSize:c||4,margin:2,scalable:true})}
 function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=v}
 function uniq(k){var r=[];S.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.push(s[k])});return r.sort()}
+function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
+function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
+function groups(L,tab,keyf,sumf,cardf){
+ var G={},ks=[],f=foldGet(),q=$("q").value.trim();
+ L.forEach(function(x){var k=keyf(x);if(!G[k]){G[k]=[];ks.push(k)}G[k].push(x)});
+ ks.sort(function(a,b){return a.localeCompare(b)});
+ return ks.map(function(k){var sh=f[tab+":"+k]&&!q?" shut":"";
+  return'<div class="grp'+sh+'" data-k="'+esc(tab+":"+k)+'"><span class="arr">▾</span><b>'+esc(k)+'</b><span class="hint">'+G[k].length+'</span><span class="sum">'+sumf(G[k])+'</span></div><div class="gb'+sh+'">'+G[k].map(cardf).join("")+"</div>"}).join("")}
+function sumF(a){var g=0;a.forEach(function(s){g+=Math.round(s.net*s.pct/100)});return g+" g restants"}
+function sumE(a){var u={},low=0;a.forEach(function(e){u[e.unit]=(u[e.unit]||0)+e.qty;if(e.low>0&&e.qty<=e.low)low++});
+ return Object.keys(u).map(function(k){return Math.round(u[k]*100)/100+" "+esc(k)}).join(" · ")+(low?" · ⚠️ "+low+" bas":"")}
 function render(){if(M==="e")return renderE();
  opts($("fb"),"Tous les fabricants",uniq("brand"));opts($("fm"),"Toutes matières",uniq("mat"));
  $("brands").innerHTML=uniq("brand").map(function(b){return'<option value="'+esc(b)+'">'}).join("");
@@ -147,11 +159,11 @@ function render(){if(M==="e")return renderE();
   if(b&&s.brand!==b)return false;if(m&&s.mat!==m)return false;
   return !q||[s.brand,s.color,s.code,s.id,s.mat,s.notes,s.cs,s.cv].join(" ").toLowerCase().indexOf(q)>=0});
  $("count").textContent=L.length+"/"+S.length;
- $("list").innerHTML=L.length?L.map(function(s){
+ $("list").innerHTML=L.length?groups(L,"f",function(s){return s.brand||"Sans marque"},sumF,function(s){
   var c=s.pct>50?"var(--ok)":s.pct>20?"var(--warn)":"var(--bad)";
-  return'<div class="card" data-id="'+s.id+'"><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"}).join("")
+  return'<div class="card" data-id="'+s.id+'"><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"})
   :'<div class="empty">'+(S.length?"Aucun résultat.":"Aucune bobine. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
-$("list").onclick=function(e){var c=e.target.closest(".card");if(c)M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
+$("list").onclick=function(e){var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var c=e.target.closest(".card");if(c)M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
 ["q","fb","fm"].forEach(function(i){$(i).oninput=render});
 
 function estimate(){
@@ -224,9 +236,9 @@ function fE(){var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").
 function renderE(){
  opts($("fb"),"Toutes catégories",uniqE("cat"));opts($("fm"),"Toutes tensions",uniqE("volt"));
  var L=fE();$("count").textContent=L.length+"/"+E.length;
- $("list").innerHTML=L.length?L.map(function(e){
+ $("list").innerHTML=L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
   var low=e.low>0&&e.qty<=e.low;
-  return'<div class="card" data-id="'+e.id+'"><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"}).join("")
+  return'<div class="card" data-id="'+e.id+'"><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
 function setM(m){M=m;$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("fb").value="";$("fm").value="";$("q").value="";
  $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":"Rechercher : couleur, code, fabricant…";render()}
