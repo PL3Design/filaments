@@ -39,7 +39,7 @@ main{padding:12px 14px 90px;max-width:760px;margin:auto}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
-.grp{display:flex;align-items:center;gap:8px;padding:10px 4px;margin:6px 0;cursor:pointer;border-bottom:1px solid var(--bd);user-select:none}.grp .sum{margin-left:auto;font-size:14px;color:var(--mut);text-align:right}.arr{display:inline-block;transition:transform .15s}.grp.shut .arr{transform:rotate(-90deg)}.gb.shut{display:none}
+.grp{display:flex;align-items:center;gap:8px;padding:10px 4px;margin:6px 0;cursor:pointer;border-bottom:1px solid var(--bd);user-select:none}.grp .sum{margin-left:auto;font-size:14px;color:var(--mut);text-align:right}.arr{display:inline-block;transition:transform .15s}.grp.shut .arr{transform:rotate(-90deg)}.gb.shut{display:none}.sel,.gsel{width:22px;height:22px;flex:none;padding:0;accent-color:var(--ac)}
 #photo{max-width:100%;max-height:200px;border-radius:10px;margin-top:8px;display:none}
 #reader{width:100%;min-height:60px}
 .qrbox{text-align:center;margin-top:10px}.qrbox svg{width:150px;height:150px;background:#fff;padding:4px}
@@ -117,7 +117,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 <div class="modal" id="mLab"><div class="sheet">
 <div class="noprint"><b>Planche d’étiquettes QR</b>
 <p class="hint">Pour imprimer : menu Export → PDF de cette page, puis imprime la planche. Chaque QR est unique (identifiant de la bobine).</p>
-<button id="labClose">Fermer</button></div>
+<button id="labClose">Fermer</button> <button id="labClear">Tout désélectionner</button></div>
 <div class="labels" id="labels" style="margin-top:12px"></div>
 </div></div>
 <div class="modal" id="mPal"><div class="sheet"><b>🎨 Nuancier</b>
@@ -141,13 +141,14 @@ function qrSvg(t,c){var q=qrcode(0,"M");q.addData(t);q.make();return q.createSvg
 function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=v}
 function uniq(k){var r=[];S.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.push(s[k])});return r.sort()}
 function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
+var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").textContent="🏷️ Étiquettes"+(n?" ("+n+")":"")}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
 function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
 function groups(L,tab,keyf,sumf,cardf){
  var G={},ks=[],f=foldGet(),q=$("q").value.trim();
  L.forEach(function(x){var k=keyf(x);if(!G[k]){G[k]=[];ks.push(k)}G[k].push(x)});
  ks.sort(function(a,b){return a.localeCompare(b)});
  return ks.map(function(k){var sh=f[tab+":"+k]&&!q?" shut":"";
-  return'<div class="grp'+sh+'" data-k="'+esc(tab+":"+k)+'"><span class="arr">▾</span><b>'+esc(k)+'</b><span class="hint">'+G[k].length+'</span><span class="sum">'+sumf(G[k])+'</span></div><div class="gb'+sh+'">'+G[k].map(cardf).join("")+"</div>"}).join("")}
+  return'<div class="grp'+sh+'" data-k="'+esc(tab+":"+k)+'"><input type="checkbox" class="gsel"'+(G[k].every(function(x){return SEL[x.id]})?" checked":"")+'><span class="arr">▾</span><b>'+esc(k)+'</b><span class="hint">'+G[k].length+'</span><span class="sum">'+sumf(G[k])+'</span></div><div class="gb'+sh+'">'+G[k].map(cardf).join("")+"</div>"}).join("")}
 function sumF(a){var g=0;a.forEach(function(s){g+=Math.round(s.net*s.pct/100)});return g+" g restants"}
 function sumE(a){var u={},low=0;a.forEach(function(e){u[e.unit]=(u[e.unit]||0)+e.qty;if(e.low>0&&e.qty<=e.low)low++});
  return Object.keys(u).map(function(k){return Math.round(u[k]*100)/100+" "+esc(k)}).join(" · ")+(low?" · ⚠️ "+low+" bas":"")}
@@ -161,9 +162,14 @@ function render(){if(M==="e")return renderE();
  $("count").textContent=L.length+"/"+S.length;
  $("list").innerHTML=L.length?groups(L,"f",function(s){return s.brand||"Sans marque"},sumF,function(s){
   var c=s.pct>50?"var(--ok)":s.pct>20?"var(--warn)":"var(--bad)";
-  return'<div class="card" data-id="'+s.id+'"><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"})
+  return'<div class="card" data-id="'+s.id+'"><input type="checkbox" class="sel"'+(SEL[s.id]?" checked":"")+'><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"})
   :'<div class="empty">'+(S.length?"Aucun résultat.":"Aucune bobine. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
-$("list").onclick=function(e){var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var c=e.target.closest(".card");if(c)M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
+$("list").onclick=function(e){var t=e.target;
+ if(t.classList.contains("sel")){var gb=t.closest(".gb"),id=t.closest(".card").dataset.id;if(t.checked)SEL[id]=1;else delete SEL[id];
+  if(gb){var gs=gb.previousElementSibling.querySelector(".gsel");gs.checked=Array.prototype.every.call(gb.querySelectorAll(".sel"),function(x){return x.checked})}selUpd();return}
+ if(t.classList.contains("gsel")){var bx=t.closest(".grp").nextElementSibling.querySelectorAll(".sel");
+  Array.prototype.forEach.call(bx,function(x){x.checked=t.checked;var i=x.closest(".card").dataset.id;if(t.checked)SEL[i]=1;else delete SEL[i]});selUpd();return}
+ var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var c=e.target.closest(".card");if(c)M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
 ["q","fb","fm"].forEach(function(i){$(i).oninput=render});
 
 function estimate(){
@@ -222,9 +228,11 @@ $("fScan").onclick=function(){startScan(function(t){$("fCode").value=t;toast("Co
 $("bLab").onclick=function(){
  var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
  var L=S.filter(function(s){return(!b||s.brand===b)&&(!m||s.mat===m)&&(!q||[s.brand,s.color,s.code,s.id,s.mat].join(" ").toLowerCase().indexOf(q)>=0)});
+ L=pick(L);
  $("labels").innerHTML=L.length?L.map(function(s){return'<div class="lab">'+qrSvg(s.id)+"<div><b>"+esc(s.brand)+" "+esc(s.mat)+"</b></div><div>"+esc(s.color)+"</div><div>"+s.id+"</div></div>"}).join(""):'<div class="empty">Aucune bobine à étiqueter.</div>';
  $("mLab").classList.add("on")};
 $("labClose").onclick=function(){$("mLab").classList.remove("on")};
+$("labClear").onclick=function(){SEL={};selUpd();render();$("mLab").classList.remove("on")};
 var M="f",E=[],curE=null;
 try{E=JSON.parse(localStorage.getItem("elec3d")||"[]")}catch(e){E=[]}
 function saveE(){try{localStorage.setItem("elec3d",JSON.stringify(E))}catch(e){toast("Stockage plein")}}
@@ -238,7 +246,7 @@ function renderE(){
  var L=fE();$("count").textContent=L.length+"/"+E.length;
  $("list").innerHTML=L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
   var low=e.low>0&&e.qty<=e.low;
-  return'<div class="card" data-id="'+e.id+'"><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
+  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
 function setM(m){M=m;$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("fb").value="";$("fm").value="";$("q").value="";
  $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":"Rechercher : couleur, code, fabricant…";render()}
@@ -265,7 +273,7 @@ $("eDel").onclick=function(){if($("eDel").dataset.sure!=="1"){$("eDel").dataset.
 $("eScan").onclick=function(){startScan(function(t){$("eCode").value=t;toast("Code ajouté")})};
 var labF=$("bLab").onclick;
 $("bLab").onclick=function(){if(M!=="e")return labF();
- var L=fE();
+ var L=pick(fE());
  $("labels").innerHTML=L.length?L.map(function(e){return'<div class="lab">'+qrSvg(e.id)+"<div><b>"+esc(e.name)+"</b></div><div>"+esc(e.cat)+" "+esc(e.volt)+"</div><div>"+e.id+"</div></div>"}).join(""):'<div class="empty">Aucun composant à étiqueter.</div>';
  $("mLab").classList.add("on")};
 function csHint(){var c=$("fCs").value,i=$("fCv");
