@@ -81,9 +81,8 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 <b id="fTitle">Nouvelle bobine</b>
 <label>Code (code-barres / référence)</label>
 <div class="row" style="flex-wrap:nowrap"><input id="fCode"><button id="fScan">📷</button></div>
-<div class="g2"><div><label>Fabricant</label><input id="fBrand" list="brands"></div>
+<div class="g2"><div><label>Fabricant</label><select id="fBrandSel"></select><input id="fBrand" placeholder="Nom du fabricant" style="display:none;margin-top:6px"></div>
 <div><label>Matière</label><select id="fMat"><option>PLA</option><option>PLA+</option><option>PLA Silk</option><option>PLA Matte</option><option>PETG</option><option>PETG Silk</option><option>PETG Matte</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Nylon</option><option>PC</option><option>Autre</option></select></div></div>
-<div id="brandChips" class="bchips"></div>
 <datalist id="brands"></datalist>
 <div class="g2"><div><label>Couleur</label><input id="fColor" placeholder="ex. Noir mat"></div>
 <div><label>Teinte</label><input id="fHex" type="color" value="#2563eb"></div></div>
@@ -154,10 +153,12 @@ function qrSvg(t,c){var q=qrcode(0,"M");q.addData(t);q.make();return q.createSvg
 function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=v}
 function uniq(k){var r=[];S.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.push(s[k])});return r.sort()}
 var POP=["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament","Overture","Hatchbox","Eryone"];
-function brandChips(){var cur=$("fBrand").value.trim().toLowerCase(),seen={},L=[];POP.concat(uniq("brand")).forEach(function(b){var k=b.toLowerCase();if(!seen[k]){seen[k]=1;L.push(b)}});
- $("brandChips").innerHTML=L.map(function(b){return'<button type="button" data-b="'+esc(b)+'"'+(b.toLowerCase()===cur?' class="on"':'')+'>'+esc(b)+'</button>'}).join("")}
-$("brandChips").onclick=function(e){var b=e.target.closest("button");if(!b)return;$("fBrand").value=b.dataset.b;brandChips()};
-$("fBrand").oninput=brandChips;
+function brandChips(){var v=$("fBrand").value.trim(),seen={},L=[],sel=$("fBrandSel");
+ POP.concat(uniq("brand")).forEach(function(b){var k=b.toLowerCase();if(!seen[k]){seen[k]=1;L.push(b)}});
+ if(v&&!seen[v.toLowerCase()])L.push(v);
+ sel.innerHTML='<option value="">— Choisir —</option>'+L.map(function(b){return'<option value="'+esc(b)+'">'+esc(b)+'</option>'}).join("")+'<option value="__o">✏️ Autre…</option>';
+ sel.value=v||"";$("fBrand").style.display="none"}
+$("fBrandSel").onchange=function(){var b=$("fBrand");if(this.value==="__o"){b.value="";b.style.display="";b.focus()}else{b.value=this.value;b.style.display="none"}};
 function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
 var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").textContent="🏷️ Étiquettes"+(n?" ("+n+")":"")}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
 function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
