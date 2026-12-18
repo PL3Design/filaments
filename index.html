@@ -121,7 +121,7 @@ header.nt .hc{transition:none}
 <label>Code (code-barres / référence)</label>
 <div class="row" style="flex-wrap:nowrap"><input id="eCode"><button id="eScan">📷</button></div>
 <label>Nom</label><input id="eName" placeholder="ex. Bande LED COB 12V">
-<div class="g2"><div><label>Catégorie</label><select id="eCat"><option>Bande LED</option><option>Batterie LiPo</option><option>Résistance</option><option>Condensateur</option><option>Capteur</option><option>Connecteur</option><option>Câble</option><option>Microcontrôleur</option><option>Autre</option></select></div>
+<div class="g2"><div><label>Catégorie</label><select id="eCat"><option>Bande LED</option><option>Batterie LiPo</option><option>Résistance</option><option>Condensateur</option><option>Capteur</option><option>Connecteur</option><option>Câble</option><option>Microcontrôleur</option><option>Diode</option><option>Transistor</option><option>Interrupteur</option><option>Quincaillerie</option><option>Écran</option><option>Autre</option></select></div>
 <div><label>Tension</label><input id="eVolt" list="volts" placeholder="ex. 12V"></div></div>
 <datalist id="volts"><option value="3.7V"><option value="5V"><option value="12V"><option value="24V"></datalist>
 <div class="g2"><div><label>Quantité</label><input id="eQty" type="number" step="any" value="1"></div><div><label>Unité</label><select id="eUnit"><option>pièces</option><option>m</option></select></div></div>
@@ -342,7 +342,7 @@ $("labPdf").onclick=mkPdf;$("labPrint").onclick=function(){window.print()};
 var M="f",E=[],curE=null;
 try{E=JSON.parse(localStorage.getItem("elec3d")||"[]")}catch(e){E=[]}
 function saveE(){try{localStorage.setItem("elec3d",JSON.stringify(E))}catch(e){toast("Stockage plein")}}
-var ICO={"Bande LED":"💡","Batterie LiPo":"🔋","Résistance":"🟫","Condensateur":"⚡","Capteur":"📡","Connecteur":"🔌","Câble":"🧵","Microcontrôleur":"🧠","Autre":"📦"};
+var ICO={"Bande LED":"💡","Batterie LiPo":"🔋","Résistance":"🟫","Condensateur":"⚡","Capteur":"📡","Connecteur":"🔌","Câble":"🧵","Microcontrôleur":"🧠","Diode":"🔻","Transistor":"🔀","Interrupteur":"🔘","Quincaillerie":"🔩","Écran":"🖥️","Autre":"📦"};
 var HINT={"Bande LED":"ex. COB 320 LED/m, blanc chaud 3000K","Batterie LiPo":"ex. 2000 mAh, connecteur JST-PH"};
 function uniqE(k){var r=[];E.forEach(function(e){if(e[k]&&r.indexOf(e[k])<0)r.push(e[k])});return r.sort()}
 function fE(){var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
