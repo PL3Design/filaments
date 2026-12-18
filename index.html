@@ -64,6 +64,7 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 <div class="row tabs"><button id="tF" class="p">🧵 Filaments</button><button id="tE">🔌 Électronique</button><button id="tP">⚙️ Réglages</button></div>
 <input id="q" type="search" placeholder="Rechercher : couleur, code, fabricant…">
 <div class="row" style="margin-top:8px"><select id="fb" style="flex:1"></select><select id="fm" style="flex:1"></select></div>
+<div class="row" style="margin-top:6px"><button id="bOpenAll" style="flex:1">▾ Tout développer</button><button id="bShutAll" style="flex:1">▸ Tout réduire</button></div>
 </header>
 <main><div id="list"></div></main>
 <div class="fab"><button id="bLab">🏷️ Étiquettes</button><button id="bScan" class="p">📷 Scanner</button><button id="bAdd" class="p">＋</button></div>
@@ -162,6 +163,8 @@ $("fBrandSel").onchange=function(){var b=$("fBrand");if(this.value==="__o"){b.va
 function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
 var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").textContent="🏷️ Étiquettes"+(n?" ("+n+")":"")}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
 function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
+function foldAll(shut){var f=foldGet();document.querySelectorAll("#list .grp").forEach(function(g){g.classList.toggle("shut",shut);if(g.nextElementSibling)g.nextElementSibling.classList.toggle("shut",shut);if(shut)f[g.dataset.k]=1;else delete f[g.dataset.k]});try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
+$("bOpenAll").onclick=function(){foldAll(false)};$("bShutAll").onclick=function(){foldAll(true)};
 function groups(L,tab,keyf,sumf,cardf,subf,cls){
  var G={},ks=[],f=foldGet(),q=$("q").value.trim();cls=cls||"";
  L.forEach(function(x){var k=keyf(x);if(!G[k]){G[k]=[];ks.push(k)}G[k].push(x)});
