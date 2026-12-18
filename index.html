@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--ac:#2563eb;--bd:#e5e7eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -116,7 +117,9 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 
 <div class="modal" id="mLab"><div class="sheet">
 <div class="noprint"><b>Planche d’étiquettes QR</b>
-<p class="hint">Pour imprimer : menu Export → PDF de cette page, puis imprime la planche. Chaque QR est unique (identifiant de la bobine).</p>
+<p class="hint">Choisis le format puis crée le PDF. Sur téléphone, il s’ouvre dans le menu de partage (imprimante, enregistrer, courriel).</p>
+<label>Format</label><select id="labFmt"><option value="a4">Feuille A4 autocollante (3×7, 63,5×38,1 mm)</option><option value="50x30">Rouleau 50×30 mm</option><option value="40x30">Rouleau 40×30 mm</option></select>
+<div class="row" style="margin:10px 0 8px"><button class="p" id="labPdf" style="flex:1">📄 Créer le PDF</button><button id="labPrint">🖨️ Imprimer</button></div>
 <button id="labClose">Fermer</button> <button id="labClear">Tout désélectionner</button></div>
 <div class="labels" id="labels" style="margin-top:12px"></div>
 </div></div>
@@ -229,10 +232,39 @@ $("bLab").onclick=function(){
  var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
  var L=S.filter(function(s){return(!b||s.brand===b)&&(!m||s.mat===m)&&(!q||[s.brand,s.color,s.code,s.id,s.mat].join(" ").toLowerCase().indexOf(q)>=0)});
  L=pick(L);
+ LABS=L.map(function(s){return{a:((s.brand||"")+" "+(s.mat||"")).trim(),b:s.color||"",id:s.id}});
  $("labels").innerHTML=L.length?L.map(function(s){return'<div class="lab">'+qrSvg(s.id)+"<div><b>"+esc(s.brand)+" "+esc(s.mat)+"</b></div><div>"+esc(s.color)+"</div><div>"+s.id+"</div></div>"}).join(""):'<div class="empty">Aucune bobine à étiqueter.</div>';
  $("mLab").classList.add("on")};
 $("labClose").onclick=function(){$("mLab").classList.remove("on")};
 $("labClear").onclick=function(){SEL={};selUpd();render();$("mLab").classList.remove("on")};
+var LABS=[];
+function drawLab(doc,l,x,y,W,H,box){
+ var q=qrcode(0,"M");q.addData(l.id);q.make();
+ var n=q.getModuleCount(),vert=W/H<1.5,qs=vert?H*0.52:Math.min(H-5,W*0.45),
+  qx=vert?x+(W-qs)/2:x+2.5,qy=y+(vert?1.5:(H-qs)/2),m=qs/(n+4),ox=qx+2*m,oy=qy+2*m;
+ if(box){doc.setDrawColor(200);doc.rect(x,y,W,H,"S")}
+ doc.setFillColor(0,0,0);
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))doc.rect(ox+c*m,oy+r*m,m+0.03,m+0.03,"F");
+ var tx=vert?x+W/2:qx+qs+1.5,tw=vert?W-3:W-qs-5.5,ty=vert?qy+qs+3:y+7,al=vert?{align:"center"}:{};
+ doc.setTextColor(0,0,0);doc.setFont("helvetica","bold");doc.setFontSize(vert?7:7.5);
+ var a=doc.splitTextToSize(l.a,tw).slice(0,vert?1:2);doc.text(a,tx,ty,al);ty+=a.length*3.1;
+ doc.setFont("helvetica","normal");doc.setFontSize(vert?6:6.5);
+ var b=doc.splitTextToSize(l.b,tw).slice(0,vert?1:2);doc.text(b,tx,ty,al);ty+=b.length*2.8;
+ doc.setFontSize(5);doc.text(l.id,tx,ty+0.6,al)}
+function mkPdf(){
+ if(!LABS.length)return toast("Aucune étiquette à imprimer");
+ if(!window.jspdf)return toast("Bibliothèque PDF non chargée : vérifie ta connexion");
+ var f=$("labFmt").value,J=window.jspdf.jsPDF,doc,W,H,pp=1,cols=3,mx=7.2,my=15.1,gx=2.5,gy=0;
+ if(f==="a4"){doc=new J({unit:"mm",format:"a4"});W=63.5;H=38.1;pp=21}
+ else{var z=f.split("x");W=+z[0];H=+z[1];doc=new J({unit:"mm",format:[W,H],orientation:"landscape"})}
+ LABS.forEach(function(l,i){var x=0,y=0,k=i%pp;
+  if(f==="a4"){if(i>0&&k===0)doc.addPage();x=mx+(k%cols)*(W+gx);y=my+Math.floor(k/cols)*(H+gy)}
+  else if(i>0)doc.addPage([W,H],"landscape");
+  drawLab(doc,l,x,y,W,H,f==="a4")});
+ var name="etiquettes-qr.pdf",file=new File([doc.output("blob")],name,{type:"application/pdf"});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Étiquettes QR"}).catch(function(e){if(e&&e.name!=="AbortError")doc.save(name)});
+ else doc.save(name)}
+$("labPdf").onclick=mkPdf;$("labPrint").onclick=function(){window.print()};
 var M="f",E=[],curE=null;
 try{E=JSON.parse(localStorage.getItem("elec3d")||"[]")}catch(e){E=[]}
 function saveE(){try{localStorage.setItem("elec3d",JSON.stringify(E))}catch(e){toast("Stockage plein")}}
@@ -274,6 +306,7 @@ $("eScan").onclick=function(){startScan(function(t){$("eCode").value=t;toast("Co
 var labF=$("bLab").onclick;
 $("bLab").onclick=function(){if(M!=="e")return labF();
  var L=pick(fE());
+ LABS=L.map(function(e){return{a:e.name||"",b:((e.cat||"")+" "+(e.volt||"")).trim(),id:e.id}});
  $("labels").innerHTML=L.length?L.map(function(e){return'<div class="lab">'+qrSvg(e.id)+"<div><b>"+esc(e.name)+"</b></div><div>"+esc(e.cat)+" "+esc(e.volt)+"</div><div>"+e.id+"</div></div>"}).join(""):'<div class="empty">Aucun composant à étiqueter.</div>';
  $("mLab").classList.add("on")};
 function csHint(){var c=$("fCs").value,i=$("fCv");
