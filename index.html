@@ -56,15 +56,20 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;background:var(--card)}details.sec>summary{padding:12px;font-weight:600;cursor:pointer}details.sec .in{padding:0 12px 12px}details.sec .g2{display:grid}
 .xr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}.bchips button{padding:6px 10px;border-radius:16px;font-size:13px}.bchips button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.hc{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease}.hc>div{overflow:hidden;min-height:0}header.hid .hc{grid-template-rows:0fr}
 </style>
 </head>
 <body>
 <header>
+<div class="hc" id="hT1"><div>
 <h1>🧵 Mes filaments <span><span class="hint" id="count"></span> <button id="bSync" style="padding:4px 10px;font-size:13px">☁️</button></span></h1>
 <div class="row tabs"><button id="tF" class="p">🧵 Filaments</button><button id="tE">🔌 Électronique</button><button id="tP">⚙️ Réglages</button></div>
+</div></div>
 <input id="q" type="search" placeholder="Rechercher : couleur, code, fabricant…">
+<div class="hc" id="hT2"><div>
 <div class="row" style="margin-top:8px"><select id="fb" style="flex:1"></select><select id="fm" style="flex:1"></select></div>
 <div class="row" style="margin-top:6px"><button id="bOpenAll" style="flex:1">▾ Tout développer</button><button id="bShutAll" style="flex:1">▸ Tout réduire</button></div>
+</div></div>
 </header>
 <main><div id="list"></div></main>
 <div class="fab"><button id="bLab">🏷️ Étiquettes</button><button id="bScan" class="p">📷 Scanner</button><button id="bAdd" class="p">＋</button></div>
@@ -145,7 +150,9 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 var $=function(i){return document.getElementById(i)};
 var S=[],cur=null,scanner=null,scanCb=null,photoData="";
 var DENS={PLA:1.24,"PLA+":1.24,"PLA Silk":1.24,"PLA Matte":1.24,PETG:1.27,"PETG Silk":1.27,"PETG Matte":1.27,ABS:1.04,ASA:1.07,TPU:1.21,Nylon:1.14,PC:1.2,Autre:1.25};
-function load(){try{S=JSON.parse(localStorage.getItem("fil3d")||"[]")}catch(e){S=[]}}
+var CB={};["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament","Overture","Hatchbox","Eryone","Generic"].forEach(function(b){CB[b.toLowerCase().replace(/[^a-z0-9]/g,"")]=b});
+function canonB(b){b=String(b||"").trim();return CB[b.toLowerCase().replace(/[^a-z0-9]/g,"")]||b}
+function load(){try{S=JSON.parse(localStorage.getItem("fil3d")||"[]")}catch(e){S=[]}S.forEach(function(x){x.brand=canonB(x.brand)})}
 function save(){try{localStorage.setItem("fil3d",JSON.stringify(S))}catch(e){toast("Stockage plein : photo trop lourde ?")}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2600)}
@@ -153,7 +160,7 @@ function uid(p){return (p||"FILA")+"-"+Date.now().toString(36).toUpperCase()+Mat
 function qrSvg(t,c){var q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag({cellSize:c||4,margin:2,scalable:true})}
 function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=v}
 function uniq(k){var r=[];S.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.push(s[k])});return r.sort()}
-var POP=["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament","Overture","Hatchbox","Eryone"];
+var POP=["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament","Overture","Hatchbox","Eryone","Generic"];
 function brandChips(){var v=$("fBrand").value.trim(),seen={},L=[],sel=$("fBrandSel");
  POP.concat(uniq("brand")).forEach(function(b){var k=b.toLowerCase();if(!seen[k]){seen[k]=1;L.push(b)}});
  if(v&&!seen[v.toLowerCase()])L.push(v);
@@ -222,7 +229,7 @@ function openForm(id,code){
  $("fQr").innerHTML=cur?qrSvg(cur.id)+'<div class="hint">'+cur.id+"</div>":"";
  $("fDel").style.display=cur?"":"none";$("fPre").style.display=cur?"":"none";estimate();$("mForm").classList.add("on")}
 $("fSave").onclick=function(){
- var o={code:$("fCode").value.trim(),brand:$("fBrand").value.trim(),mat:$("fMat").value,color:$("fColor").value.trim(),hex:$("fHex").value,cs:$("fCs").value,cv:$("fCv").value.trim(),
+ var o={code:$("fCode").value.trim(),brand:canonB($("fBrand").value),mat:$("fMat").value,color:$("fColor").value.trim(),hex:$("fHex").value,cs:$("fCs").value,cv:$("fCv").value.trim(),
   dia:$("fDia").value,net:+$("fNet").value||1000,tare:+$("fTare").value||0,pct:+$("fPct").value,notes:$("fNotes").value.trim(),photo:photoData};
  if(cur)Object.assign(cur,o);else{o.id=uid();S.unshift(o)}
  save();push("spools",cur||o);render();$("mForm").classList.remove("on")};
@@ -382,7 +389,7 @@ async function pull(){if(!sb||!user)return;
  if(document.querySelector(".modal.on"))return setTimeout(pull,3000);
  var a=await sb.from("spools").select("id,data"),b=await sb.from("electronics").select("id,data"),c=await sb.from("presets").select("id,data");
  if(a.error||b.error||c.error){setSync("☁️⚠️");toast("Synchro impossible : "+(a.error||b.error||c.error).message);return}
- S=merge(a.data,"spools");E=merge(b.data,"electronics");P=merge(c.data,"presets");save();saveE();saveP();render();setSync("☁️✓")}
+ S=merge(a.data,"spools");S.forEach(function(x){x.brand=canonB(x.brand)});E=merge(b.data,"electronics");P=merge(c.data,"presets");save();saveE();saveP();render();setSync("☁️✓")}
 async function onUser(u){user=u;$("mAuth").classList.remove("on");setSync("☁️…");
  if(!localStorage.getItem("mig3d")){S.forEach(function(x){pend.push({t:"spools",id:x.id,op:"up",o:x})});E.forEach(function(x){pend.push({t:"electronics",id:x.id,op:"up",o:x})});P.forEach(function(x){pend.push({t:"presets",id:x.id,op:"up",o:x})});savePend();localStorage.setItem("mig3d","1")}
  await flush();await pull();
@@ -647,6 +654,12 @@ $("fPre").onclick=function(){var s=cur;if(!s)return;
  if(m.length===1)openFormP(m[0].id);
  else if(m.length>1){$("q").value=s.mat||"";render()}
  else openFormP(null,{name:([s.brand,s.mat].filter(Boolean).join(" ")||"Réglages"),mat:s.mat,brand:s.brand,spoolId:s.id})};
+(function(){var last=0,lock=0,hd=$("hT1").parentNode;
+ window.addEventListener("scroll",function(){if(Date.now()<lock)return;var y=window.pageYOffset||0,d=y-last;
+  if(y<60){if(hd.classList.contains("hid")){hd.classList.remove("hid");lock=Date.now()+350}last=y;return}
+  if(d>12&&!hd.classList.contains("hid")&&document.body.scrollHeight>window.innerHeight*1.6){hd.classList.add("hid");lock=Date.now()+350;last=window.pageYOffset||0;setTimeout(function(){if((window.pageYOffset||0)<60)hd.classList.remove("hid")},450)}
+  else if(d<-12&&hd.classList.contains("hid")){hd.classList.remove("hid");lock=Date.now()+350;last=window.pageYOffset||0}
+  else if(Math.abs(d)>12)last=y},{passive:true})})();
 load();render();initSync();
 </script>
 </body>
