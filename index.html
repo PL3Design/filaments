@@ -60,7 +60,7 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 #menu{display:none;position:absolute;right:14px;top:46px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:8;min-width:190px;flex-direction:column;gap:4px}#menu.on{display:flex}#menu button{text-align:left;width:100%}
 .cg{display:flex;flex-wrap:wrap;gap:10px;padding:10px 4px 16px}.cs{width:62px;text-align:center;cursor:pointer;position:relative}.cs i{display:block;width:52px;height:52px;border-radius:50%;margin:0 auto;border:3px solid var(--bd)}.cs.lo i{opacity:.4}.cs b{position:absolute;top:-3px;right:4px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px;font-weight:600}.cs small{display:block;font-size:10px;color:var(--mut,#8b95a1);margin-top:3px;line-height:1.1;overflow:hidden;max-height:22px}.cgh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 4px 0;font-weight:600}
 header.nt .hc{transition:none}
-.rsum{margin:6px 2px 2px;padding:6px 10px;border-radius:10px;background:var(--bd);font-size:12px;color:var(--mut)}.cs b.n{background:var(--ac);left:auto}
+.rsum{margin:6px 2px 2px;padding:6px 10px;border-radius:10px;background:var(--bd);font-size:12px;color:var(--mut)}.rgrp{border:1.5px solid var(--bd);border-color:color-mix(in srgb,var(--ac) 45%,var(--bd));border-radius:18px;padding:8px;margin:8px 0 12px;background:color-mix(in srgb,var(--ac) 6%,transparent)}.rgrp .rsum{margin:0 0 8px}.rgrp .card:last-child{margin-bottom:0}.cs b.n{background:var(--ac);left:auto}
 .modal.hid{display:none!important}
 </style>
 </head>
@@ -201,12 +201,12 @@ function render(){if(M==="c")return renderC();if(M==="e")return renderE();if(M==
   if(b&&s.brand!==b)return false;if(m&&s.mat!==m)return false;
   return !q||[s.brand,s.color,s.code,s.id,s.mat,s.notes,s.cs,s.cv].join(" ").toLowerCase().indexOf(q)>=0});
  $("count").textContent=L.length+"/"+S.length;
- L.sort(function(a,b){return String(a.color||"").toLowerCase().localeCompare(String(b.color||"").toLowerCase())||String(a.hex).localeCompare(String(b.hex))});
+ L.sort(function(a,b){return String(a.color||"").toLowerCase().localeCompare(String(b.color||"").toLowerCase())||String(a.hex).toLowerCase().localeCompare(String(b.hex).toLowerCase())});
  var RK={};L.forEach(function(x){var k=rk(x);(RK[k]=RK[k]||[]).push(x)});
  $("list").innerHTML=L.length?groups(L,"f",function(s){return s.brand||"Sans marque"},sumF,function(s){
-  var rs="",ra=RK[rk(s)];if(ra.length>1&&ra[0]===s)rs=rsumTxt(ra);
+  var rs="",re="",ra=RK[rk(s)];if(ra.length>1&&ra[0]===s)rs='<div class="rgrp">'+rsumTxt(ra);if(ra.length>1&&ra[ra.length-1]===s)re="</div>";
   var c=s.pct>50?"var(--ok)":s.pct>20?"var(--warn)":"var(--bad)";
-  return rs+'<div class="card" data-id="'+s.id+'"><input type="checkbox" class="sel"'+(SEL[s.id]?" checked":"")+'><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"},function(s){return s.mat||"Autre"})
+  return rs+'<div class="card" data-id="'+s.id+'"><input type="checkbox" class="sel"'+(SEL[s.id]?" checked":"")+'><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"+re},function(s){return s.mat||"Autre"})
   :'<div class="empty">'+(S.length?"Aucun résultat.":"Aucune bobine. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
 function hue(h){var m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return[0,0,0];var n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,H=0;
  if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}return[mx<.18?1:d<.12?2:0,H,mx]}
