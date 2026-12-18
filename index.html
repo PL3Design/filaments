@@ -58,6 +58,7 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}.bchips button{padding:6px 10px;border-radius:16px;font-size:13px}.bchips button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 .hc{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease}.hc>div{overflow:hidden;min-height:0}header.hid .hc{grid-template-rows:0fr}
 #menu{display:none;position:absolute;right:14px;top:46px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:8;min-width:190px;flex-direction:column;gap:4px}#menu.on{display:flex}#menu button{text-align:left;width:100%}
+.cg{display:flex;flex-wrap:wrap;gap:10px;padding:10px 4px 16px}.cs{width:62px;text-align:center;cursor:pointer;position:relative}.cs i{display:block;width:52px;height:52px;border-radius:50%;margin:0 auto;border:3px solid var(--bd)}.cs.lo i{opacity:.4}.cs b{position:absolute;top:-3px;right:4px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px;font-weight:600}.cs small{display:block;font-size:10px;color:var(--mut,#8b95a1);margin-top:3px;line-height:1.1;overflow:hidden;max-height:22px}.cgh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 4px 0;font-weight:600}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 <div class="hc" id="hT1"><div>
 <h1><span id="ttl">🧵 Mes filaments</span> <span><span class="hint" id="count"></span> <button id="bSync" style="padding:4px 10px;font-size:13px">☁️</button> <button id="bMenu" aria-label="Menu" style="padding:4px 12px;font-size:20px;line-height:1">⋮</button></span></h1>
 </div></div>
-<div id="menu"><button id="tF" class="p">🧵 Filaments</button><button id="tE">🔌 Électronique</button><button id="tP">⚙️ Réglages</button></div>
+<div id="menu"><button id="tF" class="p">🧵 Filaments</button><button id="tE">🔌 Électronique</button><button id="tC">🎨 Couleurs</button><button id="tP">⚙️ Réglages</button></div>
 <input id="q" type="search" placeholder="Rechercher : couleur, code, fabricant…">
 <div class="hc" id="hT2"><div>
 <div class="row" style="margin-top:8px"><select id="fb" style="flex:1"></select><select id="fm" style="flex:1"></select></div>
@@ -182,7 +183,7 @@ function groups(L,tab,keyf,sumf,cardf,subf,cls){
 function sumF(a){var g=0;a.forEach(function(s){g+=Math.round(s.net*s.pct/100)});return g+" g restants"}
 function sumE(a){var u={},low=0;a.forEach(function(e){u[e.unit]=(u[e.unit]||0)+e.qty;if(e.low>0&&e.qty<=e.low)low++});
  return Object.keys(u).map(function(k){return Math.round(u[k]*100)/100+" "+esc(k)}).join(" · ")+(low?" · ⚠️ "+low+" bas":"")}
-function render(){if(M==="e")return renderE();if(M==="p")return renderP();
+function render(){if(M==="c")return renderC();if(M==="e")return renderE();if(M==="p")return renderP();
  opts($("fb"),"Tous les fabricants",uniq("brand"));opts($("fm"),"Toutes matières",uniq("mat"));
  $("brands").innerHTML=uniq("brand").map(function(b){return'<option value="'+esc(b)+'">'}).join("");
  var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
@@ -194,6 +195,22 @@ function render(){if(M==="e")return renderE();if(M==="p")return renderP();
   var c=s.pct>50?"var(--ok)":s.pct>20?"var(--warn)":"var(--bad)";
   return'<div class="card" data-id="'+s.id+'"><input type="checkbox" class="sel"'+(SEL[s.id]?" checked":"")+'><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"},function(s){return s.mat||"Autre"})
   :'<div class="empty">'+(S.length?"Aucun résultat.":"Aucune bobine. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
+function hue(h){var m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return[0,0,0];var n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,H=0;
+ if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}return[mx<.18?1:d<.12?2:0,H,mx]}
+function famC(m){m=String(m||"").toUpperCase();return/^PLA/.test(m)?"PLA":/^PETG/.test(m)?"PETG":/^TPU/.test(m)?"TPU":/^(ABS|ASA)/.test(m)?"ABS / ASA":"Autres"}
+function renderC(){
+ opts($("fb"),"Tous les fabricants",uniq("brand"));opts($("fm"),"Toutes matières",uniq("mat"));
+ var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
+ var L=S.filter(function(s){if(b&&s.brand!==b)return false;if(m&&s.mat!==m)return false;
+  return !q||[s.brand,s.color,s.code,s.mat,s.cv].join(" ").toLowerCase().indexOf(q)>=0});
+ $("count").textContent=L.length+"/"+S.length;
+ var G={},O=["PLA","PETG","TPU","ABS / ASA","Autres"];L.forEach(function(s){(G[famC(s.mat)]=G[famC(s.mat)]||[]).push(s)});
+ var h="";O.forEach(function(k){var a=G[k];if(!a)return;
+  a.sort(function(x,y){var p=hue(x.hex),r=hue(y.hex);return p[0]-r[0]||p[1]-r[1]||r[2]-p[2]});
+  h+='<div class="cgh"><span>'+k+'</span><span class="hint">'+a.length+'</span></div><div class="cg">'+a.map(function(s){
+   var low=s.pct<=10,g=Math.round(s.net*s.pct/100);
+   return'<div class="cs'+(s.pct<=0?" lo":"")+'" data-id="'+esc(s.id)+'" title="'+esc([s.color,s.brand,s.mat,g+" g"].join(" · "))+'">'+(low&&s.pct>0?'<b>'+s.pct+'%</b>':"")+'<i style="background:'+esc(s.hex)+'"></i><small>'+esc(s.color)+'</small></div>'}).join("")+"</div>"});
+ $("list").innerHTML=h||'<div class="empty">'+(S.length?"Aucun résultat.":"Aucune bobine.")+"</div>"}
 $("list").onclick=function(e){var t=e.target;
  var up=function(gb){while(gb){var h=gb.previousElementSibling.querySelector(".gsel");h.checked=Array.prototype.every.call(gb.querySelectorAll(".sel"),function(x){return x.checked});gb=gb.parentElement.closest(".gb")}};
  if(t.classList.contains("sel")){var id=t.closest(".card").dataset.id;if(t.checked)SEL[id]=1;else delete SEL[id];up(t.closest(".gb"));selUpd();return}
@@ -201,7 +218,7 @@ $("list").onclick=function(e){var t=e.target;
   Array.prototype.forEach.call(gb2.querySelectorAll(".gsel"),function(x){x.checked=t.checked});
   Array.prototype.forEach.call(gb2.querySelectorAll(".sel"),function(x){x.checked=t.checked;var i=x.closest(".card").dataset.id;if(t.checked)SEL[i]=1;else delete SEL[i]});
   up(gh.parentElement.closest(".gb"));selUpd();return}
- var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var c=e.target.closest(".card");if(c)M==="p"?openFormP(c.dataset.id):M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
+ var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var cs=e.target.closest(".cs");if(cs){openForm(cs.dataset.id);return}var c=e.target.closest(".card");if(c)M==="p"?openFormP(c.dataset.id):M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
 ["q","fb","fm"].forEach(function(i){$(i).oninput=render});
 
 function estimate(){
@@ -309,10 +326,10 @@ function renderE(){
   var low=e.low>0&&e.qty<=e.low;
   return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
-function setM(m){M=m;$("ttl").textContent=m==="e"?"🔌 Mon électronique":m==="p"?"⚙️ Mes réglages":"🧵 Mes filaments";$("menu").classList.remove("on");$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("fb").value="";$("fm").value="";$("q").value="";
- $("bLab").style.display=$("bScan").style.display=m==="p"?"none":"";
- $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":m==="p"?"Rechercher : matière, fabricant, imprimante, valeur…":"Rechercher : couleur, code, fabricant…";render()}
-$("tF").onclick=function(){setM("f")};$("tE").onclick=function(){setM("e")};
+function setM(m){M=m;$("ttl").textContent=m==="e"?"🔌 Mon électronique":m==="p"?"⚙️ Mes réglages":m==="c"?"🎨 Mes couleurs":"🧵 Mes filaments";$("menu").classList.remove("on");$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tC").className=m==="c"?"p":"";$("bOpenAll").parentNode.style.display=m==="c"?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
+ $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="c")?"none":"";
+ $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":m==="p"?"Rechercher : matière, fabricant, imprimante, valeur…":m==="c"?"Rechercher une couleur…":"Rechercher : couleur, code, fabricant…";render()}
+$("tF").onclick=function(){setM("f")};$("tC").onclick=function(){setM("c")};$("tE").onclick=function(){setM("e")};
 function catHint(){var c=$("eCat").value;$("eSpec").placeholder=HINT[c]||"";
  $("eHint").textContent=c==="Batterie LiPo"?"⚠️ LiPo : contrôle régulièrement l’absence de gonflement, stocke-la vers 3,8 V par élément et ne la décharge jamais à fond.":""}
 $("eCat").onchange=catHint;
