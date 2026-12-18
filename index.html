@@ -61,6 +61,7 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 .cg{display:flex;flex-wrap:wrap;gap:10px;padding:10px 4px 16px}.cs{width:62px;text-align:center;cursor:pointer;position:relative}.cs i{display:block;width:52px;height:52px;border-radius:50%;margin:0 auto;border:3px solid var(--bd)}.cs.lo i{opacity:.4}.cs b{position:absolute;top:-3px;right:4px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px;font-weight:600}.cs small{display:block;font-size:10px;color:var(--mut,#8b95a1);margin-top:3px;line-height:1.1;overflow:hidden;max-height:22px}.cgh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 4px 0;font-weight:600}
 header.nt .hc{transition:none}
 .rsum{margin:6px 2px 2px;padding:6px 10px;border-radius:10px;background:var(--bd);font-size:12px;color:var(--mut)}.cs b.n{background:var(--ac);left:auto}
+.modal.hid{display:none!important}
 </style>
 </head>
 <body>
@@ -233,7 +234,8 @@ function cgShow(kk,refresh){var g=S.filter(function(x){return cgKey(x)===kk});if
  $("cgSheet").innerHTML='<h2 style="margin:0 0 4px">'+esc(g[0].color||"")+'</h2><div class="hint" style="margin-bottom:8px">'+plur(g.length,"bobine","bobines")+" · "+tot+' g en tout</div>'+g.map(function(s){var c=s.pct>50?"var(--ok)":s.pct>20?"var(--warn)":"var(--bad)";
   return'<div class="card" data-id="'+esc(s.id)+'"><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.code&&s.cv?s.cs+" "+s.cv:s.code||"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"}).join("")+'<button id="cgClose" style="width:100%;margin-top:10px">Fermer</button>';
  $("mCg").classList.add("on")}
-$("cgSheet").onclick=function(e){if(e.target.closest("#cgClose")){$("mCg").classList.remove("on");return}var c=e.target.closest(".card");if(c)openForm(c.dataset.id)};
+$("cgSheet").onclick=function(e){if(e.target.closest("#cgClose")){$("mCg").classList.remove("on");return}var c=e.target.closest(".card");if(c){$("mCg").classList.add("hid");openForm(c.dataset.id)}};
+new MutationObserver(function(){if(!$("mForm").classList.contains("on"))$("mCg").classList.remove("hid")}).observe($("mForm"),{attributes:true,attributeFilter:["class"]});
 $("list").onclick=function(e){var t=e.target;
  var up=function(gb){while(gb){var h=gb.previousElementSibling.querySelector(".gsel");h.checked=Array.prototype.every.call(gb.querySelectorAll(".sel"),function(x){return x.checked});gb=gb.parentElement.closest(".gb")}};
  if(t.classList.contains("sel")){var id=t.closest(".card").dataset.id;if(t.checked)SEL[id]=1;else delete SEL[id];up(t.closest(".gb"));selUpd();return}
