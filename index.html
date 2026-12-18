@@ -129,6 +129,9 @@ header.nt .hc{transition:none}
 <label>Spécifications</label><input id="eSpec">
 <p class="hint" id="eHint"></p>
 <label>Notes / lien fiche technique</label><textarea id="eNotes" rows="2"></textarea>
+<label>📷 Photos de référence</label><div class="ph" id="ePh"></div>
+<button id="eAdd" style="width:100%;margin-top:8px">＋ Ajouter des photos</button>
+<input type="file" id="eFile" accept="image/*" multiple hidden><p class="hint" id="eMsg"></p>
 <div class="qrbox" id="eQr"></div>
 <div class="row" style="margin-top:14px"><button class="p" id="eSave" style="flex:2">Enregistrer</button><button id="eCancel" style="flex:1">Annuler</button><button class="d" id="eDel">🗑</button></div>
 </div></div>
@@ -349,7 +352,7 @@ function renderE(){
  var L=fE();$("count").textContent=L.length+"/"+E.length;
  $("list").innerHTML=L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
   var low=e.low>0&&e.qty<=e.low;
-  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
+  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · 📷 "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
 function setM(m){M=m;$("ttl").textContent=m==="e"?"🔌 Mon électronique":m==="p"?"⚙️ Mes réglages":m==="c"?"🎨 Mes couleurs":"🧵 Mes filaments";$("menu").classList.remove("on");$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tC").className=m==="c"?"p":"";$("bOpenAll").parentNode.style.display=m==="c"?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
  $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="c")?"none":"";
@@ -365,14 +368,30 @@ function openFormE(id,code){
  $("eQty").value=e.qty==null?1:e.qty;$("eUnit").value=e.unit||"pièces";$("eLow").value=e.low||0;$("eLoc").value=e.loc||"";
  $("eSpec").value=e.spec||"";$("eNotes").value=e.notes||"";
  $("eQr").innerHTML=curE?qrSvg(curE.id)+'<div class="hint">'+curE.id+"</div>":"";
- $("eDel").style.display=curE?"":"none";catHint();$("mEl").classList.add("on")}
-$("eSave").onclick=function(){
- var o={code:$("eCode").value.trim(),name:$("eName").value.trim()||$("eCat").value,cat:$("eCat").value,volt:$("eVolt").value.trim(),
+ $("eDel").style.display=curE?"":"none";catHint();
+ EPH=[];EPHdel=[];(e.photos||[]).forEach(function(path){EPH.push({path:path,url:""})});renderEPh();$("eMsg").textContent="";
+ $("mEl").classList.add("on");ePhUrls()}
+$("eSave").onclick=async function(){var btn=$("eSave");btn.disabled=true;
+ try{var o={code:$("eCode").value.trim(),name:$("eName").value.trim()||$("eCat").value,cat:$("eCat").value,volt:$("eVolt").value.trim(),
   qty:+$("eQty").value||0,unit:$("eUnit").value,low:+$("eLow").value||0,loc:$("eLoc").value.trim(),spec:$("eSpec").value.trim(),notes:$("eNotes").value.trim()};
- if(curE)Object.assign(curE,o);else{o.id=uid("ELEC");E.unshift(o)}
- saveE();push("electronics",curE||o);render();$("mEl").classList.remove("on")};
+  var newB=EPH.filter(function(p){return p.blob&&!p.path});
+  if(newB.length&&(!sb||!user||!navigator.onLine)){
+   if(!confirm("Les photos ne s’enregistrent que connecté (☁️). Enregistrer le composant sans ces "+newB.length+" photo(s) ?")){btn.disabled=false;return}
+   EPH=EPH.filter(function(p){return!(p.blob&&!p.path)});newB=[]}
+  var id=curE?curE.id:uid("ELEC");
+  for(var i=0;i<newB.length;i++){$("eMsg").textContent="Envoi de la photo "+(i+1)+"/"+newB.length+"…";
+   var path=user.id+"/"+id+"/"+Date.now().toString(36)+"-"+i+".jpg",r=await sb.storage.from(BUCKET).upload(path,newB[i].blob,{contentType:"image/jpeg"});
+   if(r.error)throw r.error;newB[i].path=path;newB[i].blob=null}
+  o.photos=EPH.filter(function(p){return p.path}).map(function(p){return p.path});
+  if(curE)Object.assign(curE,o);else{o.id=id;E.unshift(o)}
+  saveE();push("electronics",curE||o);
+  if(EPHdel.length&&sb&&user)sb.storage.from(BUCKET).remove(EPHdel).catch(function(){});
+  render();$("mEl").classList.remove("on")
+ }catch(e){$("eMsg").textContent="Enregistrement impossible : "+(e&&e.message||e)}
+ btn.disabled=false};
 $("eCancel").onclick=function(){$("mEl").classList.remove("on")};
 $("eDel").onclick=function(){if($("eDel").dataset.sure!=="1"){$("eDel").dataset.sure="1";$("eDel").textContent="Confirmer ?";return}
+ var eps=(curE&&curE.photos)||[];if(eps.length&&sb&&user)sb.storage.from(BUCKET).remove(eps).catch(function(){});
  del("electronics",curE.id);E=E.filter(function(x){return x!==curE});saveE();render();$("eDel").dataset.sure="";$("eDel").textContent="🗑";$("mEl").classList.remove("on")};
 $("eScan").onclick=function(){startScan(function(t){$("eCode").value=t;toast("Code ajouté")})};
 var labF=$("bLab").onclick;
@@ -685,6 +704,22 @@ $("prDel").onclick=function(){var b=$("prDel");if(b.dataset.sure!=="1"){b.datase
  var ps=(curP&&curP.photos)||[];if(ps.length&&sb&&user)sb.storage.from(BUCKET).remove(ps).catch(function(){});
  del("presets",curP.id);P=P.filter(function(x){return x!==curP});saveP();b.dataset.sure="";b.textContent="🗑";$("mPr").classList.remove("on");render()};
 $("prAdd").onclick=function(){$("prFile").click()};
+// ---- photos des composants électroniques ----
+var EPH=[],EPHdel=[];
+function renderEPh(){
+ $("ePh").innerHTML=EPH.length?EPH.map(function(p,i){return'<div class="pt">'+(p.url?'<img data-v="'+i+'" src="'+esc(p.url)+'" alt="">':'<div class="noimg">📷</div>')+'<button class="x" data-x="'+i+'">✕</button></div>'}).join("")
+  :'<div class="hint" style="grid-column:1/-1">Aucune photo.</div>'}
+async function ePhUrls(){var paths=EPH.filter(function(x){return x.path}).map(function(x){return x.path});
+ if(!paths.length||!sb||!user)return;
+ try{var r=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);
+  if(r.data)r.data.forEach(function(d){var it=EPH.filter(function(x){return x.path===d.path})[0];if(it&&d.signedUrl)it.url=d.signedUrl});renderEPh()}catch(e){}}
+$("eAdd").onclick=function(){$("eFile").click()};
+$("eFile").onchange=async function(){var fs=Array.prototype.slice.call(this.files);this.value="";
+ for(var i=0;i<fs.length;i++){try{var b=await compressImg(fs[i],1600,.82);EPH.push({blob:b,url:URL.createObjectURL(b)})}catch(e){toast("Photo ignorée : "+e.message)}}
+ renderEPh();if(fs.length)$("eMsg").textContent="Appuie sur Enregistrer pour envoyer les photos."};
+$("ePh").onclick=function(e){var x=e.target.closest(".x"),v=e.target.closest("img");
+ if(x){var it=EPH.splice(+x.dataset.x,1)[0];if(it.path)EPHdel.push(it.path);else if(it.url)URL.revokeObjectURL(it.url);renderEPh();return}
+ if(v){$("bigImg").src=v.src;$("mImg").classList.add("on")}};
 $("prRead").onclick=readPhotos;
 $("prXAdd").onclick=function(){$("prX").insertAdjacentHTML("beforeend",xrow("",""));$("sec_x").open=true};
 $("prSheet").addEventListener("click",function(e){var d=e.target.closest(".xd");if(d)d.closest(".xr").remove()});
