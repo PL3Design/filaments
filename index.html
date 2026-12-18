@@ -55,6 +55,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}.pt{position:relative}.pt img,.pt .noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;background:var(--card);font-size:26px}.pt .x{position:absolute;top:3px;right:3px;padding:0 7px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;border:0}.pt .ok{position:absolute;left:5px;bottom:5px;background:var(--ok);color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
 details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;background:var(--card)}details.sec>summary{padding:12px;font-weight:600;cursor:pointer}details.sec .in{padding:0 12px 12px}details.sec .g2{display:grid}
 .xr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}.bchips button{padding:6px 10px;border-radius:16px;font-size:13px}.bchips button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 </style>
 </head>
 <body>
@@ -82,6 +83,7 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 <div class="row" style="flex-wrap:nowrap"><input id="fCode"><button id="fScan">📷</button></div>
 <div class="g2"><div><label>Fabricant</label><input id="fBrand" list="brands"></div>
 <div><label>Matière</label><select id="fMat"><option>PLA</option><option>PLA+</option><option>PLA Silk</option><option>PLA Matte</option><option>PETG</option><option>PETG Silk</option><option>PETG Matte</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Nylon</option><option>PC</option><option>Autre</option></select></div></div>
+<div id="brandChips" class="bchips"></div>
 <datalist id="brands"></datalist>
 <div class="g2"><div><label>Couleur</label><input id="fColor" placeholder="ex. Noir mat"></div>
 <div><label>Teinte</label><input id="fHex" type="color" value="#2563eb"></div></div>
@@ -139,6 +141,7 @@ details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;backgr
 <div class="toast" id="toast"></div>
 
 <script>
+
 var $=function(i){return document.getElementById(i)};
 var S=[],cur=null,scanner=null,scanCb=null,photoData="";
 var DENS={PLA:1.24,"PLA+":1.24,"PLA Silk":1.24,"PLA Matte":1.24,PETG:1.27,"PETG Silk":1.27,"PETG Matte":1.27,ABS:1.04,ASA:1.07,TPU:1.21,Nylon:1.14,PC:1.2,Autre:1.25};
@@ -150,6 +153,11 @@ function uid(p){return (p||"FILA")+"-"+Date.now().toString(36).toUpperCase()+Mat
 function qrSvg(t,c){var q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag({cellSize:c||4,margin:2,scalable:true})}
 function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=v}
 function uniq(k){var r=[];S.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.push(s[k])});return r.sort()}
+var POP=["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament","Overture","Hatchbox","Eryone"];
+function brandChips(){var cur=$("fBrand").value.trim().toLowerCase(),seen={},L=[];POP.concat(uniq("brand")).forEach(function(b){var k=b.toLowerCase();if(!seen[k]){seen[k]=1;L.push(b)}});
+ $("brandChips").innerHTML=L.map(function(b){return'<button type="button" data-b="'+esc(b)+'"'+(b.toLowerCase()===cur?' class="on"':'')+'>'+esc(b)+'</button>'}).join("")}
+$("brandChips").onclick=function(e){var b=e.target.closest("button");if(!b)return;$("fBrand").value=b.dataset.b;brandChips()};
+$("fBrand").oninput=brandChips;
 function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
 var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").textContent="🏷️ Étiquettes"+(n?" ("+n+")":"")}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
 function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
@@ -203,7 +211,7 @@ function showPhoto(){var p=$("photo");if(photoData){p.src=photoData;p.style.disp
 function openForm(id,code){
  cur=id?S.filter(function(s){return s.id===id})[0]:null;var s=cur||{};
  $("fTitle").textContent=cur?"Modifier la bobine":"Nouvelle bobine";
- $("fCode").value=s.code||code||"";$("fBrand").value=s.brand||"";$("fMat").value=s.mat||"PLA";
+ $("fCode").value=s.code||code||"";$("fBrand").value=s.brand||"";brandChips();$("fMat").value=s.mat||"PLA";
  $("fColor").value=s.color||"";$("fHex").value=s.hex||"#2563eb";$("fCs").value=s.cs||"";$("fCv").value=s.cv||"";csHint();$("fDia").value=s.dia||"1.75";
  $("fNet").value=s.net||1000;$("fTare").value=s.tare||250;$("fPct").value=s.pct==null?100:s.pct;
  $("fWeigh").value="";$("fNotes").value=s.notes||"";photoData=s.photo||"";showPhoto();
@@ -323,7 +331,7 @@ function csHint(){var c=$("fCs").value,i=$("fCv");
  i.disabled=!c;i.style.opacity=c?1:.5;
  i.placeholder=c==="Pantone"?"ex. 186 C":c==="RGB / HEX"?"ex. 255,128,0 ou #FF8000":c?"Référence "+c:""}
 function csApply(){var c=$("fCs").value,v=$("fCv").value.trim();
- if(["Bambu Lab","Polymaker","Sunlu","Elegoo"].indexOf(c)>=0&&!$("fBrand").value)$("fBrand").value=c;
+ if(["Bambu Lab","Polymaker","Sunlu","Elegoo"].indexOf(c)>=0&&!$("fBrand").value){$("fBrand").value=c;brandChips()}
  if(c==="RGB / HEX"){var h=v.match(/^#?([0-9a-f]{6})$/i),r=v.match(/^(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})$/);
   if(h)$("fHex").value="#"+h[1].toLowerCase();
   else if(r&&r[1]<256&&r[2]<256&&r[3]<256)$("fHex").value="#"+[r[1],r[2],r[3]].map(function(n){return(+n).toString(16).padStart(2,"0")}).join("")}}
@@ -348,7 +356,7 @@ function palShow(){var L=PAL[$("pB").value][$("pL").value],q=$("pQ").value.toLow
 $("pB").onchange=palLines;$("pL").onchange=palShow;$("pQ").oninput=palShow;$("pClose").onclick=function(){$("mPal").classList.remove("on")};
 $("pal").onclick=function(e){var t=e.target.closest(".pi");if(!t)return;var b=$("pB").value,L=PAL[b][$("pL").value];
  $("fColor").value=t.dataset.n;$("fHex").value="#"+t.dataset.h.toLowerCase();$("fCs").value=b;csHint();$("fCv").value=t.dataset.c;
- if(!$("fBrand").value)$("fBrand").value=b;$("fMat").value=L.mat;estimate();$("mPal").classList.remove("on");toast("Couleur appliquée")};
+ if(!$("fBrand").value)$("fBrand").value=b;brandChips();$("fMat").value=L.mat;estimate();$("mPal").classList.remove("on");toast("Couleur appliquée")};
 $("fPal").onclick=function(){var b=$("fBrand").value;$("pB").value=PAL[b]?b:"Bambu Lab";$("pQ").value="";palLines();$("mPal").classList.add("on")};
 var SB_URL="https://pptqioprphtbaqmjlmkn.supabase.co",SB_KEY="sb_publishable_1OL0UABuKK4p5McysXpWNg_jTZ-eGI9",sb=null,user=null,pend=[],chan=null,flushing=false;
 try{pend=JSON.parse(localStorage.getItem("q3d")||"[]")}catch(e){pend=[]}
