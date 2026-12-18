@@ -663,6 +663,14 @@ document.addEventListener("click",function(e){if(!e.target.closest("#menu"))$("m
   if(d>12&&!hd.classList.contains("hid")&&document.body.scrollHeight>window.innerHeight*1.6){$("menu").classList.remove("on");hd.classList.add("hid");lock=Date.now()+350;last=window.pageYOffset||0;setTimeout(function(){if((window.pageYOffset||0)<60)hd.classList.remove("hid")},450)}
   else if(d<-12&&hd.classList.contains("hid")){hd.classList.remove("hid");lock=Date.now()+350;last=window.pageYOffset||0}
   else if(Math.abs(d)>12)last=y},{passive:true})})();
+(function(){var st=[],ign=0;
+ function closeM(id){if(id==="mScan")stopScan();else $(id).classList.remove("on")}
+ var ob=new MutationObserver(function(ms){ms.forEach(function(m){var el=m.target,id=el.id,on=el.classList.contains("on"),i=st.indexOf(id);
+  if(on&&i<0){st.push(id);try{history.pushState({fm:id},"")}catch(e){}}
+  else if(!on&&i>=0){st.splice(i,1);ign++;history.back()}})});
+ document.querySelectorAll(".modal").forEach(function(m){if(m.id!=="mAuth")ob.observe(m,{attributes:true,attributeFilter:["class"]})});
+ window.addEventListener("popstate",function(){if(ign>0){ign--;return}
+  var id=st.pop();if(id){closeM(id);var o=$("menu");if(o)o.classList.remove("on")}})})();
 load();render();initSync();
 </script>
 </body>
