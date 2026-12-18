@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes filaments 3D</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2563eb"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Application d’inventaire de bobines de filament pour imprimante 3D. On ajoute des bobines par scan de code-barres ou QR, on suit le poids restant, on recherche par couleur, code ou fabricant et on imprime des étiquettes QR uniques. Interface claire en cartes, mode sombre. Comparable à un gestionnaire de stock type Spoolman. Un second onglet gère les composants électroniques (bandes LED, batteries LiPo, connecteurs…).">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--ac:#2563eb;--bd:#e5e7eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2027;--tx:#e8eaed;--mut:#9aa3af;--ac:#60a5fa;--bd:#2d343d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b2027;--tx:#e8eaed;--mut:#9aa3af;--ac:#60a5fa;--bd:#2d343d;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:12px 14px 8px;z-index:5;border-bottom:1px solid var(--bd)}
+h1{font-size:20px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+input,select,textarea{width:100%}
+input[type=color]{padding:2px;height:42px}
+input[type=range]{padding:0}
+button{cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button.d{color:var(--bad)}
+main{padding:12px 14px 90px;max-width:760px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid var(--bd);flex:none}
+.info{flex:1;min-width:0}.t{font-weight:600}.s{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;border-radius:6px;background:var(--bd);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:6}
+.fab button{border-radius:28px;padding:14px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:620px;max-height:94%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.grp{display:flex;align-items:center;gap:8px;padding:10px 4px;margin:6px 0;cursor:pointer;border-bottom:1px solid var(--bd);user-select:none}.grp .sum{margin-left:auto;font-size:14px;color:var(--mut);text-align:right}.arr{display:inline-block;transition:transform .15s}.grp.shut .arr{transform:rotate(-90deg)}.gb.shut{display:none}.grp.sub{padding-left:20px;font-size:15px;margin:2px 0;border-bottom:1px dashed var(--bd)}.gb.sub{padding-left:8px}.sel,.gsel{width:22px;height:22px;flex:none;padding:0;accent-color:var(--ac)}
+#photo{max-width:100%;max-height:200px;border-radius:10px;margin-top:8px;display:none}
+#reader{width:100%;min-height:60px}
+.qrbox{text-align:center;margin-top:10px}.qrbox svg{width:150px;height:150px;background:#fff;padding:4px}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lab{background:#fff;color:#000;border:1px dashed #999;padding:8px;text-align:center;font-size:12px;border-radius:6px}
+.lab svg{width:110px;height:110px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:50;display:none;max-width:90%}
+.hint{font-size:13px;color:var(--mut)}
+#mScan{z-index:30}.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.pi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;font-size:12px;cursor:pointer}.pi i{display:block;height:34px;border-radius:6px;border:1px solid var(--bd);margin-bottom:4px}.tabs{margin:0 0 8px}.tabs button{flex:1}.ico{width:46px;height:46px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+@media print{header,.fab,main>#list,.modal:not(#mLab),.toast{display:none!important}#mLab{position:static;display:block!important;background:none}#mLab .sheet{max-height:none;overflow:visible;padding:0}#mLab .noprint{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>🧵 Mes filaments <span><span class="hint" id="count"></span> <button id="bSync" style="padding:4px 10px;font-size:13px">☁️</button></span></h1>
+<div class="row tabs"><button id="tF" class="p">🧵 Filaments</button><button id="tE">🔌 Électronique</button></div>
+<input id="q" type="search" placeholder="Rechercher : couleur, code, fabricant…">
+<div class="row" style="margin-top:8px"><select id="fb" style="flex:1"></select><select id="fm" style="flex:1"></select></div>
+</header>
+<main><div id="list"></div></main>
+<div class="fab"><button id="bLab">🏷️ Étiquettes</button><button id="bScan" class="p">📷 Scanner</button><button id="bAdd" class="p">＋</button></div>
+
+<div class="modal" id="mScan"><div class="sheet">
+<b>Scanner un code-barres ou QR</b>
+<div id="reader"></div>
+<p class="hint" id="scanMsg">Pointe la caméra vers le code.</p>
+<label>Caméra indisponible ? Prends une photo du code :</label>
+<input type="file" id="scanFile" accept="image/*" capture="environment">
+<div class="row" style="margin-top:12px"><button id="scanClose" style="flex:1">Fermer</button></div>
+</div></div>
+
+<div class="modal" id="mForm"><div class="sheet">
+<b id="fTitle">Nouvelle bobine</b>
+<label>Code (code-barres / référence)</label>
+<div class="row" style="flex-wrap:nowrap"><input id="fCode"><button id="fScan">📷</button></div>
+<div class="g2"><div><label>Fabricant</label><input id="fBrand" list="brands"></div>
+<div><label>Matière</label><select id="fMat"><option>PLA</option><option>PLA+</option><option>PLA Silk</option><option>PLA Matte</option><option>PETG</option><option>PETG Silk</option><option>PETG Matte</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Nylon</option><option>PC</option><option>Autre</option></select></div></div>
+<datalist id="brands"></datalist>
+<div class="g2"><div><label>Couleur</label><input id="fColor" placeholder="ex. Noir mat"></div>
+<div><label>Teinte</label><input id="fHex" type="color" value="#2563eb"></div></div>
+<button id="fPal" style="width:100%;margin-top:10px">🎨 Choisir dans un nuancier fabricant</button>
+<div class="g2"><div><label>Type de code couleur</label><select id="fCs"><option value="">Aucun</option><option>Bambu Lab</option><option>Polymaker</option><option>Sunlu</option><option>Elegoo</option><option>Pantone</option><option>RGB / HEX</option></select></div><div><label>Code couleur</label><input id="fCv"></div></div>
+<div class="g2"><div><label>Diamètre</label><select id="fDia"><option>1.75</option><option>2.85</option></select></div>
+<div><label>Poids net (g)</label><input id="fNet" type="number" value="1000"></div></div>
+<label>Restant : <b id="pctTxt">100%</b></label>
+<input id="fPct" type="range" min="0" max="100" value="100">
+<div class="g2"><div><label>Poids de la bobine pesée (g)</label><input id="fWeigh" type="number" placeholder="optionnel"></div>
+<div><label>Poids bobine vide (g)</label><input id="fTare" type="number" value="250"></div></div>
+<p class="hint" id="estim"></p>
+<label>Photo de la bobine (aide visuelle pour ajuster le restant)</label>
+<input type="file" id="fPhoto" accept="image/*" capture="environment"><img id="photo" alt="">
+<label>Notes (température, lieu de rangement…)</label>
+<textarea id="fNotes" rows="2"></textarea>
+<div class="qrbox" id="fQr"></div>
+<div class="row" style="margin-top:14px"><button class="p" id="fSave" style="flex:2">Enregistrer</button><button id="fCancel" style="flex:1">Annuler</button><button class="d" id="fDel">🗑</button></div>
+</div></div>
+
+<div class="modal" id="mEl"><div class="sheet">
+<b id="eTitle">Nouveau composant</b>
+<label>Code (code-barres / référence)</label>
+<div class="row" style="flex-wrap:nowrap"><input id="eCode"><button id="eScan">📷</button></div>
+<label>Nom</label><input id="eName" placeholder="ex. Bande LED COB 12V">
+<div class="g2"><div><label>Catégorie</label><select id="eCat"><option>Bande LED</option><option>Batterie LiPo</option><option>Résistance</option><option>Condensateur</option><option>Capteur</option><option>Connecteur</option><option>Câble</option><option>Microcontrôleur</option><option>Autre</option></select></div>
+<div><label>Tension</label><input id="eVolt" list="volts" placeholder="ex. 12V"></div></div>
+<datalist id="volts"><option value="3.7V"><option value="5V"><option value="12V"><option value="24V"></datalist>
+<div class="g2"><div><label>Quantité</label><input id="eQty" type="number" step="any" value="1"></div><div><label>Unité</label><select id="eUnit"><option>pièces</option><option>m</option></select></div></div>
+<div class="g2"><div><label>Seuil de stock bas</label><input id="eLow" type="number" step="any" value="0"></div><div><label>Emplacement</label><input id="eLoc" placeholder="ex. Tiroir 3"></div></div>
+<label>Spécifications</label><input id="eSpec">
+<p class="hint" id="eHint"></p>
+<label>Notes / lien fiche technique</label><textarea id="eNotes" rows="2"></textarea>
+<div class="qrbox" id="eQr"></div>
+<div class="row" style="margin-top:14px"><button class="p" id="eSave" style="flex:2">Enregistrer</button><button id="eCancel" style="flex:1">Annuler</button><button class="d" id="eDel">🗑</button></div>
+</div></div>
+
+<div class="modal" id="mLab"><div class="sheet">
+<div class="noprint"><b>Planche d’étiquettes QR</b>
+<p class="hint">Choisis le format puis crée le PDF. Sur téléphone, il s’ouvre dans le menu de partage (imprimante, enregistrer, courriel).</p>
+<label>Format</label><select id="labFmt"><option value="a4">Feuille A4 autocollante (3×7, 63,5×38,1 mm)</option><option value="50x30">Rouleau 50×30 mm</option><option value="40x30">Rouleau 40×30 mm</option></select>
+<div class="row" style="margin:10px 0 8px"><button class="p" id="labPdf" style="flex:1">📄 Créer le PDF</button><button id="labPrint">🖨️ Imprimer</button></div>
+<button id="labClose">Fermer</button> <button id="labClear">Tout désélectionner</button></div>
+<div class="labels" id="labels" style="margin-top:12px"></div>
+</div></div>
+<div class="modal" id="mPal"><div class="sheet"><b>🎨 Nuancier</b>
+<div class="g2" style="margin-top:8px"><select id="pB"></select><select id="pL"></select></div>
+<input id="pQ" type="search" placeholder="Filtrer : nom ou code" style="margin-top:8px">
+<p class="hint" id="pNote"></p><div class="pal" id="pal"></div>
+<button id="pClose" style="width:100%;margin-top:10px">Fermer</button></div></div>
+<div class="modal" id="mAuth" style="z-index:40"><div class="sheet"><b>🔐 Connexion</b><p class="hint">Un seul compte pour synchroniser ton PC et ton téléphone.</p><label>Courriel</label><input id="aMail" type="email" autocomplete="username"><label>Mot de passe (6 caractères min.)</label><input id="aPass" type="password" autocomplete="current-password"><p class="hint" id="aMsg"></p><div class="row" style="margin-top:12px"><button class="p" id="aIn" style="flex:1">Se connecter</button><button id="aUp" style="flex:1">Créer le compte</button></div><button id="aSkip" style="width:100%;margin-top:8px">Continuer sans synchro</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var S=[],cur=null,scanner=null,scanCb=null,photoData="";
+var DENS={PLA:1.24,"PLA+":1.24,"PLA Silk":1.24,"PLA Matte":1.24,PETG:1.27,"PETG Silk":1.27,"PETG Matte":1.27,ABS:1.04,ASA:1.07,TPU:1.21,Nylon:1.14,PC:1.2,Autre:1.25};
+function load(){try{S=JSON.parse(localStorage.getItem("fil3d")||"[]")}catch(e){S=[]}}
+function save(){try{localStorage.setItem("fil3d",JSON.stringify(S))}catch(e){toast("Stockage plein : photo trop lourde ?")}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2600)}
+function uid(p){return (p||"FILA")+"-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase()}
+function qrSvg(t,c){var q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag({cellSize:c||4,margin:2,scalable:true})}
+function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=v}
+function uniq(k){var r=[];S.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.push(s[k])});return r.sort()}
+function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
+var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").textContent="🏷️ Étiquettes"+(n?" ("+n+")":"")}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
+function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
+function groups(L,tab,keyf,sumf,cardf,subf,cls){
+ var G={},ks=[],f=foldGet(),q=$("q").value.trim();cls=cls||"";
+ L.forEach(function(x){var k=keyf(x);if(!G[k]){G[k]=[];ks.push(k)}G[k].push(x)});
+ ks.sort(function(a,b){return a.localeCompare(b)});
+ return ks.map(function(k){var sh=f[tab+":"+k]&&!q?" shut":"";
+  return'<div class="grp'+cls+sh+'" data-k="'+esc(tab+":"+k)+'"><input type="checkbox" class="gsel"'+(G[k].every(function(x){return SEL[x.id]})?" checked":"")+'><span class="arr">▾</span><b>'+esc(k)+'</b><span class="hint">'+G[k].length+'</span><span class="sum">'+sumf(G[k])+'</span></div><div class="gb'+cls+sh+'">'+(subf?groups(G[k],tab+":"+k,subf,sumf,cardf,null," sub"):G[k].map(cardf).join(""))+"</div>"}).join("")}
+function sumF(a){var g=0;a.forEach(function(s){g+=Math.round(s.net*s.pct/100)});return g+" g restants"}
+function sumE(a){var u={},low=0;a.forEach(function(e){u[e.unit]=(u[e.unit]||0)+e.qty;if(e.low>0&&e.qty<=e.low)low++});
+ return Object.keys(u).map(function(k){return Math.round(u[k]*100)/100+" "+esc(k)}).join(" · ")+(low?" · ⚠️ "+low+" bas":"")}
+function render(){if(M==="e")return renderE();
+ opts($("fb"),"Tous les fabricants",uniq("brand"));opts($("fm"),"Toutes matières",uniq("mat"));
+ $("brands").innerHTML=uniq("brand").map(function(b){return'<option value="'+esc(b)+'">'}).join("");
+ var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
+ var L=S.filter(function(s){
+  if(b&&s.brand!==b)return false;if(m&&s.mat!==m)return false;
+  return !q||[s.brand,s.color,s.code,s.id,s.mat,s.notes,s.cs,s.cv].join(" ").toLowerCase().indexOf(q)>=0});
+ $("count").textContent=L.length+"/"+S.length;
+ $("list").innerHTML=L.length?groups(L,"f",function(s){return s.brand||"Sans marque"},sumF,function(s){
+  var c=s.pct>50?"var(--ok)":s.pct>20?"var(--warn)":"var(--bad)";
+  return'<div class="card" data-id="'+s.id+'"><input type="checkbox" class="sel"'+(SEL[s.id]?" checked":"")+'><div class="sw" style="background:'+esc(s.hex)+'"></div><div class="info"><div class="t">'+esc(s.brand||"Sans marque")+" · "+esc(s.mat)+'</div><div class="s">'+esc(s.color)+(s.code?" · "+esc(s.code):"")+(s.cv?" · "+esc(s.cs)+" "+esc(s.cv):"")+'</div><div class="bar"><i style="width:'+s.pct+"%;background:"+c+'"></i></div></div><div style="text-align:right"><b>'+Math.round(s.net*s.pct/100)+'g</b><div class="s">'+s.pct+"%</div></div></div>"},function(s){return s.mat||"Autre"})
+  :'<div class="empty">'+(S.length?"Aucun résultat.":"Aucune bobine. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
+$("list").onclick=function(e){var t=e.target;
+ var up=function(gb){while(gb){var h=gb.previousElementSibling.querySelector(".gsel");h.checked=Array.prototype.every.call(gb.querySelectorAll(".sel"),function(x){return x.checked});gb=gb.parentElement.closest(".gb")}};
+ if(t.classList.contains("sel")){var id=t.closest(".card").dataset.id;if(t.checked)SEL[id]=1;else delete SEL[id];up(t.closest(".gb"));selUpd();return}
+ if(t.classList.contains("gsel")){var gh=t.closest(".grp"),gb2=gh.nextElementSibling;
+  Array.prototype.forEach.call(gb2.querySelectorAll(".gsel"),function(x){x.checked=t.checked});
+  Array.prototype.forEach.call(gb2.querySelectorAll(".sel"),function(x){x.checked=t.checked;var i=x.closest(".card").dataset.id;if(t.checked)SEL[i]=1;else delete SEL[i]});
+  up(gh.parentElement.closest(".gb"));selUpd();return}
+ var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var c=e.target.closest(".card");if(c)M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
+["q","fb","fm"].forEach(function(i){$(i).oninput=render});
+
+function estimate(){
+ var net=+$("fNet").value||0,pct=+$("fPct").value,d=+$("fDia").value,dn=DENS[$("fMat").value]||1.25;
+ var g=net*pct/100,len=g/dn/1000/(Math.PI*Math.pow(d/2,2)/100)/100;
+ $("pctTxt").textContent=pct+"%";
+ $("estim").textContent="≈ "+Math.round(g)+" g restants, environ "+Math.round(len)+" m de filament."}
+$("fPct").oninput=estimate;$("fNet").oninput=estimate;$("fMat").onchange=estimate;$("fDia").onchange=estimate;
+function fromWeigh(){var w=+$("fWeigh").value,t=+$("fTare").value||0,n=+$("fNet").value||1;if(!w)return;
+ $("fPct").value=Math.max(0,Math.min(100,Math.round((w-t)/n*100)));estimate()}
+$("fWeigh").oninput=fromWeigh;$("fTare").oninput=fromWeigh;
+
+$("fPhoto").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  photoData=c.toDataURL("image/jpeg",.7);showPhoto()};im.src=r.result};r.readAsDataURL(f)};
+function showPhoto(){var p=$("photo");if(photoData){p.src=photoData;p.style.display="block"}else p.style.display="none"}
+
+function openForm(id,code){
+ cur=id?S.filter(function(s){return s.id===id})[0]:null;var s=cur||{};
+ $("fTitle").textContent=cur?"Modifier la bobine":"Nouvelle bobine";
+ $("fCode").value=s.code||code||"";$("fBrand").value=s.brand||"";$("fMat").value=s.mat||"PLA";
+ $("fColor").value=s.color||"";$("fHex").value=s.hex||"#2563eb";$("fCs").value=s.cs||"";$("fCv").value=s.cv||"";csHint();$("fDia").value=s.dia||"1.75";
+ $("fNet").value=s.net||1000;$("fTare").value=s.tare||250;$("fPct").value=s.pct==null?100:s.pct;
+ $("fWeigh").value="";$("fNotes").value=s.notes||"";photoData=s.photo||"";showPhoto();
+ $("fQr").innerHTML=cur?qrSvg(cur.id)+'<div class="hint">'+cur.id+"</div>":"";
+ $("fDel").style.display=cur?"":"none";estimate();$("mForm").classList.add("on")}
+$("fSave").onclick=function(){
+ var o={code:$("fCode").value.trim(),brand:$("fBrand").value.trim(),mat:$("fMat").value,color:$("fColor").value.trim(),hex:$("fHex").value,cs:$("fCs").value,cv:$("fCv").value.trim(),
+  dia:$("fDia").value,net:+$("fNet").value||1000,tare:+$("fTare").value||0,pct:+$("fPct").value,notes:$("fNotes").value.trim(),photo:photoData};
+ if(cur)Object.assign(cur,o);else{o.id=uid();S.unshift(o)}
+ save();push("spools",cur||o);render();$("mForm").classList.remove("on")};
+$("fCancel").onclick=function(){$("mForm").classList.remove("on")};
+$("fDel").onclick=function(){if($("fDel").dataset.sure!=="1"){$("fDel").dataset.sure="1";$("fDel").textContent="Confirmer ?";return}
+ del("spools",cur.id);S=S.filter(function(s){return s!==cur});save();render();$("fDel").dataset.sure="";$("fDel").textContent="🗑";$("mForm").classList.remove("on")};
+$("bAdd").onclick=function(){M==="e"?openFormE():openForm()};
+
+function stopScan(){var s=scanner;scanner=null;if(s){s.stop().then(function(){s.clear()}).catch(function(){})}$("mScan").classList.remove("on")}
+function startScan(cb){
+ scanCb=cb;$("mScan").classList.add("on");$("scanMsg").textContent="Pointe la caméra vers le code.";
+ try{scanner=new Html5Qrcode("reader");
+  scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:160}},function(t){var f=scanCb;stopScan();f(t)},function(){})
+   .catch(function(){$("scanMsg").textContent="Caméra bloquée ici. Utilise la photo du code ci-dessous."})
+ }catch(e){$("scanMsg").textContent="Scanner indisponible. Utilise la photo du code."}}
+$("scanFile").onchange=function(){var f=this.files[0];if(!f)return;
+ var h=new Html5Qrcode("reader");h.scanFile(f,false).then(function(t){var cb=scanCb;stopScan();cb(t)}).catch(function(){$("scanMsg").textContent="Aucun code lisible dans cette photo."})};
+$("scanClose").onclick=stopScan;
+function handleScan(t){
+ var e=E.filter(function(x){return x.id===t||x.code===t})[0];
+ if(e){setM("e");toast("Composant retrouvé");return openFormE(e.id)}
+ var s=S.filter(function(x){return x.id===t||x.code===t})[0];
+ if(s){setM("f");toast("Bobine retrouvée");openForm(s.id)}else{toast("Nouveau code détecté");M==="e"?openFormE(null,t):openForm(null,t)}}
+$("bScan").onclick=function(){startScan(handleScan)};
+$("fScan").onclick=function(){startScan(function(t){$("fCode").value=t;toast("Code ajouté")})};
+
+$("bLab").onclick=function(){
+ var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
+ var L=S.filter(function(s){return(!b||s.brand===b)&&(!m||s.mat===m)&&(!q||[s.brand,s.color,s.code,s.id,s.mat].join(" ").toLowerCase().indexOf(q)>=0)});
+ L=pick(L);
+ LABS=L.map(function(s){return{a:((s.brand||"")+" "+(s.mat||"")).trim(),b:s.color||"",id:s.id}});
+ $("labels").innerHTML=L.length?L.map(function(s){return'<div class="lab">'+qrSvg(s.id)+"<div><b>"+esc(s.brand)+" "+esc(s.mat)+"</b></div><div>"+esc(s.color)+"</div><div>"+s.id+"</div></div>"}).join(""):'<div class="empty">Aucune bobine à étiqueter.</div>';
+ $("mLab").classList.add("on")};
+$("labClose").onclick=function(){$("mLab").classList.remove("on")};
+$("labClear").onclick=function(){SEL={};selUpd();render();$("mLab").classList.remove("on")};
+var LABS=[];
+function drawLab(doc,l,x,y,W,H,box){
+ var q=qrcode(0,"M");q.addData(l.id);q.make();
+ var n=q.getModuleCount(),vert=W/H<1.5,qs=vert?H*0.52:Math.min(H-5,W*0.45),
+  qx=vert?x+(W-qs)/2:x+2.5,qy=y+(vert?1.5:(H-qs)/2),m=qs/(n+4),ox=qx+2*m,oy=qy+2*m;
+ if(box){doc.setDrawColor(200);doc.rect(x,y,W,H,"S")}
+ doc.setFillColor(0,0,0);
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))doc.rect(ox+c*m,oy+r*m,m+0.03,m+0.03,"F");
+ var tx=vert?x+W/2:qx+qs+1.5,tw=vert?W-3:W-qs-5.5,ty=vert?qy+qs+3:y+7,al=vert?{align:"center"}:{};
+ doc.setTextColor(0,0,0);doc.setFont("helvetica","bold");doc.setFontSize(vert?7:7.5);
+ var a=doc.splitTextToSize(l.a,tw).slice(0,vert?1:2);doc.text(a,tx,ty,al);ty+=a.length*3.1;
+ doc.setFont("helvetica","normal");doc.setFontSize(vert?6:6.5);
+ var b=doc.splitTextToSize(l.b,tw).slice(0,vert?1:2);doc.text(b,tx,ty,al);ty+=b.length*2.8;
+ doc.setFontSize(5);doc.text(l.id,tx,ty+0.6,al)}
+function mkPdf(){
+ if(!LABS.length)return toast("Aucune étiquette à imprimer");
+ if(!window.jspdf)return toast("Bibliothèque PDF non chargée : vérifie ta connexion");
+ var f=$("labFmt").value,J=window.jspdf.jsPDF,doc,W,H,pp=1,cols=3,mx=7.2,my=15.1,gx=2.5,gy=0;
+ if(f==="a4"){doc=new J({unit:"mm",format:"a4"});W=63.5;H=38.1;pp=21}
+ else{var z=f.split("x");W=+z[0];H=+z[1];doc=new J({unit:"mm",format:[W,H],orientation:"landscape"})}
+ LABS.forEach(function(l,i){var x=0,y=0,k=i%pp;
+  if(f==="a4"){if(i>0&&k===0)doc.addPage();x=mx+(k%cols)*(W+gx);y=my+Math.floor(k/cols)*(H+gy)}
+  else if(i>0)doc.addPage([W,H],"landscape");
+  drawLab(doc,l,x,y,W,H,f==="a4")});
+ var name="etiquettes-qr.pdf",file=new File([doc.output("blob")],name,{type:"application/pdf"});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Étiquettes QR"}).catch(function(e){if(e&&e.name!=="AbortError")doc.save(name)});
+ else doc.save(name)}
+$("labPdf").onclick=mkPdf;$("labPrint").onclick=function(){window.print()};
+var M="f",E=[],curE=null;
+try{E=JSON.parse(localStorage.getItem("elec3d")||"[]")}catch(e){E=[]}
+function saveE(){try{localStorage.setItem("elec3d",JSON.stringify(E))}catch(e){toast("Stockage plein")}}
+var ICO={"Bande LED":"💡","Batterie LiPo":"🔋","Résistance":"🟫","Condensateur":"⚡","Capteur":"📡","Connecteur":"🔌","Câble":"🧵","Microcontrôleur":"🧠","Autre":"📦"};
+var HINT={"Bande LED":"ex. COB 320 LED/m, blanc chaud 3000K","Batterie LiPo":"ex. 2000 mAh, connecteur JST-PH"};
+function uniqE(k){var r=[];E.forEach(function(e){if(e[k]&&r.indexOf(e[k])<0)r.push(e[k])});return r.sort()}
+function fE(){var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
+ return E.filter(function(e){return(!b||e.cat===b)&&(!m||e.volt===m)&&(!q||[e.name,e.cat,e.volt,e.code,e.id,e.loc,e.spec,e.notes].join(" ").toLowerCase().indexOf(q)>=0)})}
+function renderE(){
+ opts($("fb"),"Toutes catégories",uniqE("cat"));opts($("fm"),"Toutes tensions",uniqE("volt"));
+ var L=fE();$("count").textContent=L.length+"/"+E.length;
+ $("list").innerHTML=L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
+  var low=e.low>0&&e.qty<=e.low;
+  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
+  :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
+function setM(m){M=m;$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("fb").value="";$("fm").value="";$("q").value="";
+ $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":"Rechercher : couleur, code, fabricant…";render()}
+$("tF").onclick=function(){setM("f")};$("tE").onclick=function(){setM("e")};
+function catHint(){var c=$("eCat").value;$("eSpec").placeholder=HINT[c]||"";
+ $("eHint").textContent=c==="Batterie LiPo"?"⚠️ LiPo : contrôle régulièrement l’absence de gonflement, stocke-la vers 3,8 V par élément et ne la décharge jamais à fond.":""}
+$("eCat").onchange=catHint;
+function openFormE(id,code){
+ curE=id?E.filter(function(e){return e.id===id})[0]:null;var e=curE||{};
+ $("eTitle").textContent=curE?"Modifier le composant":"Nouveau composant";
+ $("eCode").value=e.code||code||"";$("eName").value=e.name||"";$("eCat").value=e.cat||"Bande LED";$("eVolt").value=e.volt||"";
+ $("eQty").value=e.qty==null?1:e.qty;$("eUnit").value=e.unit||"pièces";$("eLow").value=e.low||0;$("eLoc").value=e.loc||"";
+ $("eSpec").value=e.spec||"";$("eNotes").value=e.notes||"";
+ $("eQr").innerHTML=curE?qrSvg(curE.id)+'<div class="hint">'+curE.id+"</div>":"";
+ $("eDel").style.display=curE?"":"none";catHint();$("mEl").classList.add("on")}
+$("eSave").onclick=function(){
+ var o={code:$("eCode").value.trim(),name:$("eName").value.trim()||$("eCat").value,cat:$("eCat").value,volt:$("eVolt").value.trim(),
+  qty:+$("eQty").value||0,unit:$("eUnit").value,low:+$("eLow").value||0,loc:$("eLoc").value.trim(),spec:$("eSpec").value.trim(),notes:$("eNotes").value.trim()};
+ if(curE)Object.assign(curE,o);else{o.id=uid("ELEC");E.unshift(o)}
+ saveE();push("electronics",curE||o);render();$("mEl").classList.remove("on")};
+$("eCancel").onclick=function(){$("mEl").classList.remove("on")};
+$("eDel").onclick=function(){if($("eDel").dataset.sure!=="1"){$("eDel").dataset.sure="1";$("eDel").textContent="Confirmer ?";return}
+ del("electronics",curE.id);E=E.filter(function(x){return x!==curE});saveE();render();$("eDel").dataset.sure="";$("eDel").textContent="🗑";$("mEl").classList.remove("on")};
+$("eScan").onclick=function(){startScan(function(t){$("eCode").value=t;toast("Code ajouté")})};
+var labF=$("bLab").onclick;
+$("bLab").onclick=function(){if(M!=="e")return labF();
+ var L=pick(fE());
+ LABS=L.map(function(e){return{a:e.name||"",b:((e.cat||"")+" "+(e.volt||"")).trim(),id:e.id}});
+ $("labels").innerHTML=L.length?L.map(function(e){return'<div class="lab">'+qrSvg(e.id)+"<div><b>"+esc(e.name)+"</b></div><div>"+esc(e.cat)+" "+esc(e.volt)+"</div><div>"+e.id+"</div></div>"}).join(""):'<div class="empty">Aucun composant à étiqueter.</div>';
+ $("mLab").classList.add("on")};
+function csHint(){var c=$("fCs").value,i=$("fCv");
+ i.disabled=!c;i.style.opacity=c?1:.5;
+ i.placeholder=c==="Pantone"?"ex. 186 C":c==="RGB / HEX"?"ex. 255,128,0 ou #FF8000":c?"Référence "+c:""}
+function csApply(){var c=$("fCs").value,v=$("fCv").value.trim();
+ if(["Bambu Lab","Polymaker","Sunlu","Elegoo"].indexOf(c)>=0&&!$("fBrand").value)$("fBrand").value=c;
+ if(c==="RGB / HEX"){var h=v.match(/^#?([0-9a-f]{6})$/i),r=v.match(/^(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})$/);
+  if(h)$("fHex").value="#"+h[1].toLowerCase();
+  else if(r&&r[1]<256&&r[2]<256&&r[3]<256)$("fHex").value="#"+[r[1],r[2],r[3]].map(function(n){return(+n).toString(16).padStart(2,"0")}).join("")}}
+$("fCs").onchange=function(){csHint();csApply()};$("fCv").oninput=csApply;
+var PAL={
+"Bambu Lab":{"PLA Basic":{mat:"PLA",p:"",n:"Codes et teintes HEX publiés par Bambu Lab. Deux couleurs sans code connu.",d:"10100|Jade White|FFFFFF;10101|Black|000000;10102|Silver|A6A9AA;10103|Gray|8E9089;10104|Light Gray|D1D3D5;10105|Dark Gray|545454;10200|Red|C12E1F;10201|Beige|F7E6DE;10202|Magenta|EC008C;10203|Pink|F55A74;10204|Hot Pink|F5547C;10300|Orange|FF6A13;|Pumpkin Orange|FF9016;10400|Yellow|F4EE2A;10401|Gold|E4BD68;10402|Sunflower Yellow|FEC600;10501|Bambu Green|00AE42;10502|Mistletoe Green|3F8E43;10503|Bright Green|BECF00;10601|Blue|0A2989;10602|Blue Gray|5B6579;10603|Cyan|0086D6;10604|Cobalt Blue|0056B8;10605|Turquoise|00B1B7;10700|Purple|5E43B7;10701|Indigo Purple|482960;10800|Brown|9D432C;10801|Bronze|847D48;10802|Cocoa Brown|6F5034;|Maroon Red|9D2235"}},
+"Polymaker":{
+"Panchroma Matte":{mat:"PLA Matte",p:"CA04",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|Sky Blue|1AC5FC;002|Lotus Pink|DD76C0;006|Arctic Teal|61BCC3;007|Army Beige|DBBAA5;008|Army Blue|2E4462;009|Army Brown|795A4D;010|Army Dark Green|5F6244;011|Army Light Green|AB8C02;012|Army Purple|36364A;013|Army Red|BF312E;014|Ash Grey|485155;015|Charcoal Black|2F2E30;016|Cotton White|F4EFEB;017|Earth Brown|7C594A;018|Electric Indigo|6858A9;019|Forest Green|60AD70;020|Fossil Grey|8A8C94;021|Lava Red|ED2F2E;022|Lavender Purple|9572BF;023|Lime Green|D7D602;024|Muted Blue|5F778E;025|Muted Green|777E71;026|Muted Purple|7C5C78;027|Muted Red|D84B2E;028|Muted White|BBADA4;029|Pastel Banana|F7D475;030|Pastel Candy|F0D6D9;031|Pastel Ice|A4D0DF;032|Pastel Mint|D2DEBB;033|Pastel Peach|F6BF8B;034|Pastel Peanut|BF9573;035|Pastel Watermelon|EE474B;036|Pastel Periwinkle|ADB4E6;037|Sakura Pink|EAADBD;038|Sapphire Blue|0163A6;039|Savannah Yellow|F3C432;040|Sunrise Orange|F88B17;041|Wood Brown|AB7449"},
+"Panchroma Silk":{mat:"PLA Silk",p:"CA03",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|Silk Black|363538;002|Silk Blue|4999C9;003|Silk Brass|968162;004|Silk Bronze|AF6B4C;005|Silk Chrome|85898B;006|Silk Gold|C49449;007|Silk Green|55B687;008|Silk Light Blue|4CC1CB;009|Silk Lime|C4CF4C;010|Silk Magenta|AA538E;011|Silk Orange|EB6232;012|Silk Peridot Green|7F865B;013|Silk Quartz Pink|DBBBBB;014|Silk Purple|786BB0;015|Silk Red|C1443F;016|Silk Rose|CF6076;017|Silk Rose Gold|CBB0B1;018|Silk Silver|BCC2C8;019|Silk Teal|66C2B6;020|Silk White|DFE4E4;021|Silk Yellow|EEC810;031|Silk Dark Blue|23599A;032|Silk Gunmetal Grey|676B6A;033|Silk Periwinkle|768EC7"},
+"Panchroma PLA":{mat:"PLA",p:"CA19",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|White|EBF7FF;002|Grey|8C9099;003|Steel Grey|616469;004|Red|E72F1D;005|Blue|003776;006|Black|080A0D;007|Green|06924D;008|Orange|F67405;009|Pink|F1A1AF;010|Purple|6C47B2;011|Yellow|FFE800;012|Wine Red|D60212;013|Jungle Green|4E742D;014|Olive Green|948902;015|Beige|C2AB72;016|Aqua Blue|5EBDDB;017|Stone Blue|487BA2;018|Brown|55331A;019|Lemon Yellow|EED230;020|Polymaker Teal|4CC0C7;021|Cream|EED1A8;022|Lime Green|D5D701;023|Magenta|F24574;024|Azure Blue|0066D9;025|Tan|A79E82;026|Dark Olive Drab|575B54;027|Cold White|D9DFE5;028|Dark Grey|485259"},
+"PolyLite PETG":{mat:"PETG",p:"PB01",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|Black|161618;002|White|EEEBEA;003|Grey|8C8D93;004|Red|D92B1C;005|Green|007A44;006|Yellow|EEA800;007|Blue|013178;008|Purple|6347A5;009|Orange|F37715;010|Polymaker Teal|0091A5;011|Clear|DBD5D6;012|Silver|5F5E5F;013|Gold|A85D00;039|Magenta|C1015B;040|Pink|EE94A5;041|Lime|D8DB00;042|Electric Blue|0076C1;056|Dark Grey|6C6D71;057|Dark Purple|2E1A47"}},
+"Sunlu":{"PLA":{mat:"PLA",p:"",n:"Partiel : seulement les 4 couleurs listées sur le site officiel Sunlu.",d:"|Grey|75787B;|Black|000000;|Red|BC2726;|Yellow|FFF13F"}},
+"Elegoo":{"Divers":{mat:"PLA",p:"",n:"Partiel et non officiel : teintes relevées par la communauté sur le nuancier Elegoo.",d:"|Black|000000;|Wood|B19870;|Wood Filled|9D8058;|Brown|9E6A4B;|Beige|FEE7BF;|Bronze Filled|895837;|Transparent|F3F3F3"}}};
+$("pB").innerHTML=Object.keys(PAL).map(function(k){return"<option>"+k+"</option>"}).join("");
+function palLines(){var b=$("pB").value;$("pL").innerHTML=Object.keys(PAL[b]).map(function(k){return"<option>"+k+"</option>"}).join("");palShow()}
+function palShow(){var L=PAL[$("pB").value][$("pL").value],q=$("pQ").value.toLowerCase(),h="";
+ $("pNote").textContent=L.n;
+ L.d.split(";").forEach(function(r){var a=r.split("|"),c=a[0]?L.p+a[0]:"";
+  if(q&&(a[1]+" "+c).toLowerCase().indexOf(q)<0)return;
+  h+='<div class="pi" data-c="'+c+'" data-n="'+esc(a[1])+'" data-h="'+a[2]+'"><i style="background:#'+a[2]+'"></i><b>'+esc(a[1])+"</b><br>"+c+"</div>"});
+ $("pal").innerHTML=h||'<div class="empty">Aucune couleur.</div>'}
+$("pB").onchange=palLines;$("pL").onchange=palShow;$("pQ").oninput=palShow;$("pClose").onclick=function(){$("mPal").classList.remove("on")};
+$("pal").onclick=function(e){var t=e.target.closest(".pi");if(!t)return;var b=$("pB").value,L=PAL[b][$("pL").value];
+ $("fColor").value=t.dataset.n;$("fHex").value="#"+t.dataset.h.toLowerCase();$("fCs").value=b;csHint();$("fCv").value=t.dataset.c;
+ if(!$("fBrand").value)$("fBrand").value=b;$("fMat").value=L.mat;estimate();$("mPal").classList.remove("on");toast("Couleur appliquée")};
+$("fPal").onclick=function(){var b=$("fBrand").value;$("pB").value=PAL[b]?b:"Bambu Lab";$("pQ").value="";palLines();$("mPal").classList.add("on")};
+var SB_URL="https://pptqioprphtbaqmjlmkn.supabase.co",SB_KEY="sb_publishable_1OL0UABuKK4p5McysXpWNg_jTZ-eGI9",sb=null,user=null,pend=[],chan=null,flushing=false;
+try{pend=JSON.parse(localStorage.getItem("q3d")||"[]")}catch(e){pend=[]}
+function savePend(){try{localStorage.setItem("q3d",JSON.stringify(pend))}catch(e){}}
+function setSync(t){$("bSync").textContent=t}
+function push(t,o){pend=pend.filter(function(p){return!(p.t===t&&p.id===o.id)});pend.push({t:t,id:o.id,op:"up",o:o});savePend();flush()}
+function del(t,id){pend=pend.filter(function(p){return!(p.t===t&&p.id===id)});pend.push({t:t,id:id,op:"del"});savePend();flush()}
+async function flush(){if(!sb||!user||flushing||!pend.length)return;flushing=true;
+ try{while(pend.length){var p=pend[0],r;
+  if(p.op==="up")r=await sb.from(p.t).upsert({id:p.id,data:p.o,updated_at:new Date().toISOString()});
+  else r=await sb.from(p.t).delete().eq("id",p.id);
+  if(r.error)throw r.error;pend.shift();savePend()}
+  setSync("☁️✓")}catch(e){setSync("☁️⚠️")}
+ flushing=false}
+function merge(rows,t){var m={};rows.forEach(function(r){m[r.id]=r.data});
+ pend.forEach(function(p){if(p.t!==t)return;if(p.op==="up")m[p.id]=p.o;else delete m[p.id]});
+ return Object.keys(m).sort().reverse().map(function(k){return m[k]})}
+async function pull(){if(!sb||!user)return;
+ if(document.querySelector(".modal.on"))return setTimeout(pull,3000);
+ var a=await sb.from("spools").select("id,data"),b=await sb.from("electronics").select("id,data");
+ if(a.error||b.error){setSync("☁️⚠️");toast("Synchro impossible : "+(a.error||b.error).message);return}
+ S=merge(a.data,"spools");E=merge(b.data,"electronics");save();saveE();render();setSync("☁️✓")}
+async function onUser(u){user=u;$("mAuth").classList.remove("on");setSync("☁️…");
+ if(!localStorage.getItem("mig3d")){S.forEach(function(x){pend.push({t:"spools",id:x.id,op:"up",o:x})});E.forEach(function(x){pend.push({t:"electronics",id:x.id,op:"up",o:x})});savePend();localStorage.setItem("mig3d","1")}
+ await flush();await pull();
+ if(!chan)chan=sb.channel("fil").on("postgres_changes",{event:"*",schema:"public",table:"spools"},pull).on("postgres_changes",{event:"*",schema:"public",table:"electronics"},pull).subscribe()}
+async function doAuth(up){var m=$("aMail").value.trim(),p=$("aPass").value;$("aMsg").textContent="…";
+ var r=up?await sb.auth.signUp({email:m,password:p}):await sb.auth.signInWithPassword({email:m,password:p});
+ if(r.error){$("aMsg").textContent=r.error.message;return}
+ if(!r.data.session){$("aMsg").textContent="Compte créé. Confirme ton courriel, puis connecte-toi.";return}
+ await onUser(r.data.user)}
+$("aIn").onclick=function(){doAuth(false)};$("aUp").onclick=function(){doAuth(true)};
+$("aSkip").onclick=function(){localStorage.setItem("skip3d","1");$("mAuth").classList.remove("on")};
+$("bSync").onclick=async function(){
+ if(user){if(confirm("Se déconnecter ? Tes données restent sur le serveur.")){await sb.auth.signOut();user=null;S=[];E=[];pend=[];savePend();save();saveE();localStorage.removeItem("mig3d");setSync("☁️");render()}}
+ else{localStorage.removeItem("skip3d");$("mAuth").classList.add("on")}};
+async function initSync(){
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+ if(!window.supabase){setSync("☁️✕");return}
+ sb=supabase.createClient(SB_URL,SB_KEY);
+ var r=await sb.auth.getSession();
+ if(r.data.session)await onUser(r.data.session.user);else if(!localStorage.getItem("skip3d"))$("mAuth").classList.add("on");
+ window.addEventListener("online",flush)}
+load();render();initSync();
+</script>
+</body>
+</html>
