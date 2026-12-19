@@ -298,7 +298,7 @@ $("fDel").onclick=function(){if($("fDel").dataset.sure!=="1"){$("fDel").dataset.
  del("spools",cur.id);S=S.filter(function(s){return s!==cur});save();render();$("fDel").dataset.sure="";$("fDel").textContent="🗑";$("mForm").classList.remove("on")};
 $("bAdd").onclick=function(){M==="q"?openFormQ():M==="p"?openFormP():M==="e"?openFormE():openForm()};
 
-function stopScan(){var s=scanner;scanner=null;if(s){s.stop().then(function(){s.clear()}).catch(function(){})}$("mScan").classList.remove("on")}
+function stopScan(){var s=scanner;scanner=null;if(s){try{s.stop().then(function(){s.clear()}).catch(function(){})}catch(e){}}$("mScan").classList.remove("on")}
 function startScan(cb){
  scanCb=cb;$("mScan").classList.add("on");$("scanMsg").textContent="Pointe la caméra vers le code.";
  try{scanner=new Html5Qrcode("reader");
@@ -799,8 +799,8 @@ function buildQ(){$("qSheet").innerHTML='<b id="qTitle">Nouvelle soumission</b>'
  +qSec("sImp","🖨 Impression",'<label>Nom (facultatif)</label><input id="qName" placeholder="ex. Support de manette">'
   +'<div class="g2"><div><label>Pièces par plateau</label><input id="qQty" type="number" min="1" value="1"></div><div><label>Imprimante</label><select id="qPr"></select></div></div>'
   +'<div class="g2"><div><label>Heures</label><input id="qH" type="number" min="0" value="1"></div><div><label>Minutes</label><input id="qM" type="number" min="0" max="59" value="0"></div></div>')
- +qSec("sFil","🧵 Filaments",'<div id="qLines"></div><button id="qAddL" style="width:100%;margin-top:8px">+ Ajouter une couleur</button>')
- +qSec("sPt","🔌 Pièces connexes",'<p class="hint" style="margin:8px 0 0">Électronique, quincaillerie… pour tout le plateau.</p><div id="qParts"></div><button id="qAddPt" style="width:100%;margin-top:8px">+ Ajouter une pièce</button>')
+ +qSec("sFil","🧵 Filaments",'<div id="qLines"></div><div class="row" style="margin-top:8px"><button id="qAddL" style="flex:2">+ Ajouter une couleur</button><button class="qsc" style="flex:1">📷 Scanner</button></div>')
+ +qSec("sPt","🔌 Pièces connexes",'<p class="hint" style="margin:8px 0 0">Électronique, quincaillerie… pour tout le plateau.</p><div id="qParts"></div><div class="row" style="margin-top:8px"><button id="qAddPt" style="flex:2">+ Ajouter une pièce</button><button class="qsc" style="flex:1">📷 Scanner</button></div>')
  +qSec("sPx","💲 Temps et marge",'<div class="g2"><div><label>Temps de travail (min)</label><input id="qLab" type="number" min="0"></div><div><label>Marge visée (%)</label><input id="qMar" type="number" min="0" max="90"></div></div>'
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qTax" style="width:auto"> Ajouter TPS + TVQ au prix de vente</label>')
  +'<div id="qRes"></div>'
@@ -870,6 +870,16 @@ $("qParts").addEventListener("input",function(e){var t=e.target,w=t.closest(".qp
  else if(t.classList.contains("pp"))PT[i].u=t.value;else if(t.classList.contains("pl"))PT[i].label=t.value;qRes()});
 $("qParts").addEventListener("click",function(e){var w=e.target.closest(".qpart");if(!w)return;var i=+w.dataset.i;
  if(e.target.closest(".px")){PT.splice(i,1);qRenderParts();qRes();qBtns();return}if(e.target.closest(".pb"))qeOpen(i)});
+
+function qScanAdd(t){t=String(t||"").trim();
+ var sp=S.filter(function(x){return x.id===t||x.code===t})[0],el=!sp&&E.filter(function(x){return x.id===t||x.code===t})[0];
+ if(sp){var i=-1;QL.forEach(function(l,k){if(l.sid===sp.id)i=k});
+  if(i<0){var e0=QL.length&&!QL[QL.length-1].sid&&!QL[QL.length-1].label&&!QL[QL.length-1].g;if(e0)QL.pop();QL.push({sid:sp.id,label:qSpoolLabel(sp),g:"",pkg:sp.prix||QC.pkg});i=QL.length-1;toast("Filament ajouté : "+qSpoolLabel(sp))}else toast("Déjà dans la soumission");
+  $("sFil").open=true;qRenderLines();qRes();qBtns();var g=$("qLines").querySelectorAll(".qline")[i].querySelector(".qg");if(g){g.scrollIntoView({block:"center"});g.focus()}return}
+ if(el){var j=-1;PT.forEach(function(p,k){if(p.eid===el.id)j=k});
+  if(j<0){var e1=PT.length&&!PT[PT.length-1].eid&&!PT[PT.length-1].label&&!PT[PT.length-1].n;if(e1)PT.pop();PT.push({eid:el.id,label:eLabel(el),n:1,u:el.prix||0,unit:el.unit||""});j=PT.length-1;toast("Pièce ajoutée : "+eLabel(el))}else toast("Déjà dans la soumission");
+  $("sPt").open=true;qRenderParts();qRes();qBtns();var n=$("qParts").querySelectorAll(".qpart")[j].querySelector(".pn");if(n){n.scrollIntoView({block:"center"});n.focus();n.select()}return}
+ toast("Code inconnu : "+t.slice(0,30))}
 function qRenderLines(){$("qLines").innerHTML=QL.length?QL.map(qLineHtml).join(""):'<div class="hint">Aucun filament. Appuie sur « Ajouter une couleur ».</div>'}
 function qRes(){qSecInfo();var q=qFromForm(),c=qCalc(q),pk=qPick(q,c),tot=c.plate||1,
  rows=[["Filament",c.fil,"#2aa9ad"],["Électricité",c.elec,"#e9b949"],["Usure",c.wear,"#8f9cf0"],["Marge d’échec",c.fail,"#e27070"],["Ton temps",c.lab,"#74c48c"]].concat(c.pt?[["Pièces connexes",c.pt,"#c88be0"]]:[]),
@@ -910,6 +920,7 @@ $("qSheet").addEventListener("click",function(e){var t=e.target;
  if(t.closest("#qAddPt")){PT.push({eid:"",label:"",n:"",u:"",unit:""});qRenderParts();qRes();qeOpen(PT.length-1);return}
  if(t.closest("#qAddL")){QL.push({sid:"",label:"",g:"",pkg:QC.pkg});qRenderLines();qRes();qpOpen(QL.length-1);return}
  var qx=t.closest(".qx");if(qx){QL.splice(+qx.closest(".qline").dataset.i,1);qRenderLines();qRes();qBtns();return}
+ if(t.closest(".qsc")){startScan(qScanAdd);return}
  var qb=t.closest(".qs");if(qb){qpOpen(+qb.closest(".qline").dataset.i);return}
  var qp=t.closest(".qp");if(qp){qPk=qp.dataset.k;qRes();return}
  if(t.closest("#qAddP")){$("qFile").click();return}
