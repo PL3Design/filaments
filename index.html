@@ -794,22 +794,29 @@ function qSummary(q){var c=qCalc(q),pk=qPick(q,c),L=["Soumission : "+(q.name||"(
  if(c.n>1)L.push("Total pour "+c.n+" pièces : "+money(pk.p*c.n)+(q.tax?" ("+money(pk.p*c.n*1.14975)+" avec taxes)":""));
  if(q.notes)L.push("Notes : "+q.notes);return L.join("\n")}
 /* --- formulaire --- */
+function qSec(id,t,inner){return'<details class="sec" id="'+id+'"><summary>'+t+' <span class="hint" id="'+id+'I" style="font-weight:400"></span></summary><div class="in">'+inner+"</div></details>"}
 function buildQ(){$("qSheet").innerHTML='<b id="qTitle">Nouvelle soumission</b>'
- +'<label>Nom (facultatif)</label><input id="qName" placeholder="ex. Support de manette">'
- +'<div class="g2"><div><label>Pièces par plateau</label><input id="qQty" type="number" min="1" value="1"></div><div><label>Imprimante</label><select id="qPr"></select></div></div>'
- +'<div class="g2"><div><label>Heures</label><input id="qH" type="number" min="0" value="1"></div><div><label>Minutes</label><input id="qM" type="number" min="0" max="59" value="0"></div></div>'
- +'<label>Filaments utilisés (inventaire)</label><div id="qLines"></div><button id="qAddL" style="width:100%;margin-top:8px">+ Ajouter une couleur</button>'
- +'<label>Pièces connexes (électronique, quincaillerie…) · pour tout le plateau</label><div id="qParts"></div><button id="qAddPt" style="width:100%;margin-top:8px">+ Ajouter une pièce</button>'
- +'<div class="g2"><div><label>Temps de travail (min)</label><input id="qLab" type="number" min="0"></div><div><label>Marge visée (%)</label><input id="qMar" type="number" min="0" max="90"></div></div>'
- +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qTax" style="width:auto"> Ajouter TPS + TVQ au prix de vente</label>'
+ +qSec("sImp","🖨 Impression",'<label>Nom (facultatif)</label><input id="qName" placeholder="ex. Support de manette">'
+  +'<div class="g2"><div><label>Pièces par plateau</label><input id="qQty" type="number" min="1" value="1"></div><div><label>Imprimante</label><select id="qPr"></select></div></div>'
+  +'<div class="g2"><div><label>Heures</label><input id="qH" type="number" min="0" value="1"></div><div><label>Minutes</label><input id="qM" type="number" min="0" max="59" value="0"></div></div>')
+ +qSec("sFil","🧵 Filaments",'<div id="qLines"></div><button id="qAddL" style="width:100%;margin-top:8px">+ Ajouter une couleur</button>')
+ +qSec("sPt","🔌 Pièces connexes",'<p class="hint" style="margin:8px 0 0">Électronique, quincaillerie… pour tout le plateau.</p><div id="qParts"></div><button id="qAddPt" style="width:100%;margin-top:8px">+ Ajouter une pièce</button>')
+ +qSec("sPx","💲 Temps et marge",'<div class="g2"><div><label>Temps de travail (min)</label><input id="qLab" type="number" min="0"></div><div><label>Marge visée (%)</label><input id="qMar" type="number" min="0" max="90"></div></div>'
+  +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qTax" style="width:auto"> Ajouter TPS + TVQ au prix de vente</label>')
  +'<div id="qRes"></div>'
- +'<label>📷 Photos</label><div class="ph" id="qPh"></div><div class="row" style="margin-top:8px"><button id="qAddP" style="flex:1">＋ Ajouter des photos</button></div><input type="file" id="qFile" accept="image/*" multiple hidden>'
- +'<label>Notes</label><textarea id="qNotes" rows="2"></textarea>'
+ +qSec("sPh","📷 Photos et notes",'<div class="ph" id="qPh"></div><div class="row" style="margin-top:8px"><button id="qAddP" style="flex:1">＋ Ajouter des photos</button></div><input type="file" id="qFile" accept="image/*" multiple hidden>'
+  +'<label>Notes</label><textarea id="qNotes" rows="2"></textarea>')
  +'<details class="sec"><summary>⚙️ Paramètres du calcul</summary><div id="qCfg"></div></details>'
  +'<p class="hint" id="qMsg"></p>'
  +'<div class="row" style="margin-top:12px"><button class="p" id="qSave" style="flex:2">Enregistrer</button><button id="qCancel" style="flex:1">Annuler</button><button class="d" id="qDel">🗑</button></div>'
  +'<div class="row" style="margin-top:8px"><button id="qPdf" style="flex:1">📄 Exporter PDF</button><button id="qCopy" style="flex:1">📋 Copier</button></div>'
  +'<button id="qApprove" class="p" style="width:100%;margin-top:8px"></button>'}
+function qSecInfo(){var q=qFromForm(),c=qCalc(q),set=function(id,t){var e=$(id+"I");if(e)e.textContent=t?"· "+t:""};
+ set("sImp",c.pr.n.replace("Bambu Lab ","")+" · "+qTime(c.h)+(c.n>1?" · "+c.n+" pièces":""));
+ set("sFil",q.lines.length?q.lines.length+" couleur"+(q.lines.length>1?"s":"")+" · "+num1(c.g)+" g":"");
+ set("sPt",q.parts.length?q.parts.length+" pièce"+(q.parts.length>1?"s":"")+" · "+money(c.pt):"");
+ set("sPx","marge "+q.mar+" %"+(q.tax?" · taxes":""));
+ set("sPh",QPH.length?QPH.length+" photo"+(QPH.length>1?"s":""):"")}
 buildQ();
 function qCfgHtml(){return QC.printers.map(function(p,i){return'<div class="g2" style="margin-top:8px"><div><label>'+esc(p.n)+' · watts moyens</label><input data-c="pw" data-i="'+i+'" type="number" value="'+p.w+'"></div><div><label>Usure ($/h)</label><input data-c="pu" data-i="'+i+'" type="number" step="0.01" value="'+p.u+'"></div></div>'}).join("")
  +'<div class="g2"><div><label>Électricité (¢/kWh)</label><input data-c="rate" type="number" step="0.001" value="'+QC.rate+'"></div><div><label>Taxes électricité (%)</label><input data-c="etax" type="number" step="0.001" value="'+QC.etax+'"></div></div>'
@@ -864,7 +871,7 @@ $("qParts").addEventListener("input",function(e){var t=e.target,w=t.closest(".qp
 $("qParts").addEventListener("click",function(e){var w=e.target.closest(".qpart");if(!w)return;var i=+w.dataset.i;
  if(e.target.closest(".px")){PT.splice(i,1);qRenderParts();qRes();qBtns();return}if(e.target.closest(".pb"))qeOpen(i)});
 function qRenderLines(){$("qLines").innerHTML=QL.length?QL.map(qLineHtml).join(""):'<div class="hint">Aucun filament. Appuie sur « Ajouter une couleur ».</div>'}
-function qRes(){var q=qFromForm(),c=qCalc(q),pk=qPick(q,c),tot=c.plate||1,
+function qRes(){qSecInfo();var q=qFromForm(),c=qCalc(q),pk=qPick(q,c),tot=c.plate||1,
  rows=[["Filament",c.fil,"#2aa9ad"],["Électricité",c.elec,"#e9b949"],["Usure",c.wear,"#8f9cf0"],["Marge d’échec",c.fail,"#e27070"],["Ton temps",c.lab,"#74c48c"]].concat(c.pt?[["Pièces connexes",c.pt,"#c88be0"]]:[]),
  ps=qPrices(q,c);
  $("qRes").innerHTML='<div class="qres"><div class="hint">Coût par pièce</div><div class="qbig">'+money(c.piece)+'</div><div class="hint">'+num1(c.g)+" g · "+qTime(c.h)+" · "+num1(Math.round(c.kwh*100)/100)+" kWh à "+c.pr.w+" W</div>"
@@ -874,7 +881,7 @@ function qRes(){var q=qFromForm(),c=qCalc(q),pk=qPick(q,c),tot=c.plate||1,
   +'<div class="hint" style="margin:12px 0 6px">PRIX DE VENTE (par pièce) · touche pour retenir</div><div class="qps">'
   +ps.map(function(p,i){return'<div class="qp'+(p.k===pk.k?" on":"")+(i===0?" wide":"")+'" data-k="'+p.k+'"><span>'+esc(p.l)+"</span><b>"+money(p.p)+'</b><em>+'+money(p.p-c.piece)+" profit"+(q.tax?" · "+money(p.p*1.14975)+" avec taxes":"")+"</em></div>"}).join("")+"</div>"
   +(c.n>1?'<div class="hint" style="margin-top:6px">Total pour '+c.n+" pièces au prix retenu : <b>"+money(pk.p*c.n)+"</b></div>":"")}
-function qPhoto(){$("qPh").innerHTML=QPH.length?QPH.map(function(p,i){return'<div class="pt">'+(p.url?'<img data-v="'+i+'" src="'+esc(p.url)+'" alt="">':'<div class="noimg">📷</div>')+'<button class="x" data-x="'+i+'">✕</button></div>'}).join(""):'<div class="hint" style="grid-column:1/-1">Aucune photo.</div>'}
+function qPhoto(){if($("qRes")&&$("qRes").firstChild)qSecInfo();$("qPh").innerHTML=QPH.length?QPH.map(function(p,i){return'<div class="pt">'+(p.url?'<img data-v="'+i+'" src="'+esc(p.url)+'" alt="">':'<div class="noimg">📷</div>')+'<button class="x" data-x="'+i+'">✕</button></div>'}).join(""):'<div class="hint" style="grid-column:1/-1">Aucune photo.</div>'}
 async function qPhUrls(){var paths=QPH.filter(function(x){return x.path}).map(function(x){return x.path});if(!paths.length||!sb||!user)return;
  try{var r=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);if(r.data)r.data.forEach(function(d){var it=QPH.filter(function(x){return x.path===d.path})[0];if(it&&d.signedUrl)it.url=d.signedUrl});qPhoto()}catch(e){}}
 function qBtns(){var done=curQ&&curQ.ts==="done",has=QL.some(function(l){return l.sid})||PT.some(function(p){return p.eid});
@@ -888,7 +895,7 @@ function openFormQ(id){curQ=id?Q.filter(function(x){return x.id===id})[0]:null;v
  QL=(q.lines||[]).map(function(l){return Object.assign({},l)});if(!curQ&&!QL.length)QL=[{sid:"",label:"",g:"",pkg:QC.pkg}];
  PT=(q.parts||[]).map(function(l){return Object.assign({},l)});
  QPH=(q.photos||[]).map(function(p){return{path:p,url:""}});QPHdel=[];$("qCfg").innerHTML=qCfgHtml();$("qMsg").textContent="";
- qRenderLines();qRenderParts();qPhoto();qRes();qBtns();$("qDel").dataset.sure="";$("qDel").textContent="🗑";$("mQ").classList.add("on");qPhUrls()}
+ qRenderLines();qRenderParts();qPhoto();qRes();qBtns();var nw=!curQ;$("sImp").open=true;$("sFil").open=true;$("sPt").open=nw||PT.length>0;$("sPx").open=nw;$("sPh").open=QPH.length>0||!!q.notes;$("qDel").dataset.sure="";$("qDel").textContent="🗑";$("mQ").classList.add("on");qPhUrls()}
 function qSet(i,k,v){QL[i][k]=v}
 $("qSheet").addEventListener("input",function(e){var t=e.target,ln=t.closest(".qline");
  if(ln){var i=+ln.dataset.i;if(t.classList.contains("qg")){qSet(i,"g",t.value);var s=QL[i].sid&&S.filter(function(x){return x.id===QL[i].sid})[0];if(s)qRenderLinesKeep(i)}
