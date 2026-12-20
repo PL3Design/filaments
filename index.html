@@ -825,8 +825,22 @@ function qCfgHtml(){return QC.printers.map(function(p,i){return'<div class="g2" 
  +'<label>Prix du filament par défaut ($/kg)</label><input data-c="pkg" type="number" step="0.01" value="'+QC.pkg+'">'
  +'<p class="hint">Hydro-Québec tarif D : 7,065 ¢/kWh pour les 40 premiers kWh/jour, 11,14 ¢ au-delà (plus 14,975 % de taxes). Les watts sont des moyennes estimées ; une prise intelligente donne ta vraie valeur.</p>'
  +'<button id="qCfgSave" class="p" style="width:100%">Enregistrer les paramètres</button>'}
+function qKey(s){return[s.brand,s.mat,s.cv||s.color].join("|").toLowerCase()}
+function qAlloc(lines){var rem={};S.forEach(function(s){rem[s.id]=remG(s)});
+ var out=lines.map(function(){return{parts:[],miss:0}}),need=lines.map(function(l){return l.sid?(+l.g||0):0});
+ lines.forEach(function(l,i){if(!l.sid||!need[i])return;var t=Math.min(need[i],Math.max(0,rem[l.sid]||0));if(t>0){rem[l.sid]-=t;need[i]-=t;out[i].parts.push({sid:l.sid,g:t})}});
+ lines.forEach(function(l,i){if(!l.sid||need[i]<=0.05)return;var s0=S.filter(function(x){return x.id===l.sid})[0];if(!s0)return;var k=qKey(s0);
+  S.filter(function(x){return x.id!==l.sid&&qKey(x)===k&&rem[x.id]>0}).sort(function(a,b){return rem[a.id]-rem[b.id]}).forEach(function(x){if(need[i]<=0)return;var t=Math.min(need[i],rem[x.id]);rem[x.id]-=t;need[i]-=t;out[i].parts.push({sid:x.id,g:t})});
+  out[i].miss=need[i]>0.05?need[i]:0});
+ return out}
+function qSp(id){return S.filter(function(x){return x.id===id})[0]}
+function qWarnAll(){var al=qAlloc(QL);$("qLines").querySelectorAll(".qline").forEach(function(w,i){var o=w.querySelector(".qw");if(o)o.remove();var l=QL[i],a=al[i];if(!l||!l.sid||!a)return;
+  var extra=a.parts.filter(function(p){return p.sid!==l.sid}),h="",red=false;
+  if(a.miss>0){red=true;h="⚠️ Il manque "+num1(a.miss)+" g, même avec les autres bobines identiques."}
+  else if(extra.length)h="ℹ️ Cette bobine ne suffit pas : le reste sera pris sur "+extra.map(function(p){var x=qSp(p.sid);return qSpoolLabel(x)+" ("+Math.round(remG(x))+" g, "+num1(p.g)+" g pris)"}).join(", ")+".";
+  if(!h)return;var d=document.createElement("div");d.className="hint qw";d.style.cssText="grid-column:1/-1;"+(red?"color:var(--bad)":"");d.textContent=h;w.appendChild(d)})}
 function qLineHtml(l,i){var sp=l.sid&&S.filter(function(x){return x.id===l.sid})[0];
- var warn="";if(l.sid){var s=S.filter(function(x){return x.id===l.sid})[0];if(s&&+l.g>remG(s))warn='<div class="hint" style="grid-column:1/-1;color:var(--bad)">⚠️ Il ne reste que '+Math.round(remG(s))+" g sur cette bobine.</div>"}
+ var warn="";
  return'<div class="qline" data-i="'+i+'"><button type="button" class="qs qsb">'+(sp?'<i class="sw2" style="background:'+esc(sp.hex||"#999")+'"></i><span class="t">'+esc(qSpoolLabel(sp))+" — "+Math.round(remG(sp))+" g</span>":'<span class="t" style="color:var(--mut)">'+(l.label?esc(l.label)+" (manuel)":"🔍 Choisir dans l’inventaire…")+"</span>")+'<span>▾</span></button>'
   +(l.sid?"":'<input class="ql" placeholder="Nom du filament" value="'+esc(l.label||"")+'" style="grid-column:1/-1">')
   +'<input class="qg" type="number" min="0" step="0.1" placeholder="Grammes" value="'+(l.g||"")+'"><input class="qk" type="number" min="0" step="0.01" placeholder="$/kg" value="'+(l.pkg||"")+'"><button class="x qx" type="button">✕</button>'+warn+"</div>"}
@@ -880,7 +894,7 @@ function qScanAdd(t){t=String(t||"").trim();
   if(j<0){var e1=PT.length&&!PT[PT.length-1].eid&&!PT[PT.length-1].label&&!PT[PT.length-1].n;if(e1)PT.pop();PT.push({eid:el.id,label:eLabel(el),n:1,u:el.prix||0,unit:el.unit||""});j=PT.length-1;toast("Pièce ajoutée : "+eLabel(el))}else toast("Déjà dans la soumission");
   $("sPt").open=true;qRenderParts();qRes();qBtns();var n=$("qParts").querySelectorAll(".qpart")[j].querySelector(".pn");if(n){n.scrollIntoView({block:"center"});n.focus();n.select()}return}
  toast("Code inconnu : "+t.slice(0,30))}
-function qRenderLines(){$("qLines").innerHTML=QL.length?QL.map(qLineHtml).join(""):'<div class="hint">Aucun filament. Appuie sur « Ajouter une couleur ».</div>'}
+function qRenderLines(){$("qLines").innerHTML=QL.length?QL.map(qLineHtml).join(""):'<div class="hint">Aucun filament. Appuie sur « Ajouter une couleur ».</div>';qWarnAll()}
 function qRes(){qSecInfo();var q=qFromForm(),c=qCalc(q),pk=qPick(q,c),tot=c.plate||1,
  rows=[["Filament",c.fil,"#2aa9ad"],["Électricité",c.elec,"#e9b949"],["Usure",c.wear,"#8f9cf0"],["Marge d’échec",c.fail,"#e27070"],["Ton temps",c.lab,"#74c48c"]].concat(c.pt?[["Pièces connexes",c.pt,"#c88be0"]]:[]),
  ps=qPrices(q,c);
@@ -911,8 +925,7 @@ $("qSheet").addEventListener("input",function(e){var t=e.target,ln=t.closest(".q
  if(ln){var i=+ln.dataset.i;if(t.classList.contains("qg")){qSet(i,"g",t.value);var s=QL[i].sid&&S.filter(function(x){return x.id===QL[i].sid})[0];if(s)qRenderLinesKeep(i)}
   else if(t.classList.contains("qk"))qSet(i,"pkg",t.value);else if(t.classList.contains("ql"))qSet(i,"label",t.value)}
  if(t.dataset&&t.dataset.c)return;qRes()});
-function qRenderLinesKeep(i){var w=$("qLines").querySelectorAll(".qline")[i];if(!w)return;var s=S.filter(function(x){return x.id===QL[i].sid})[0],old=w.querySelector(".hint"),bad=s&&+QL[i].g>remG(s);
- if(old&&!bad)old.remove();else if(!old&&bad){var d=document.createElement("div");d.className="hint";d.style.cssText="grid-column:1/-1;color:var(--bad)";d.textContent="⚠️ Il ne reste que "+Math.round(remG(s))+" g sur cette bobine.";w.appendChild(d)}}
+function qRenderLinesKeep(i){qWarnAll()}
 $("qSheet").addEventListener("change",function(e){var t=e.target,ln=t.closest(".qline");
  if(false){}
  else if(t.id==="qPr"||t.id==="qTax")qRes()});
@@ -961,12 +974,14 @@ $("qApprove").onclick=async function(){
   (curQ.dedE||[]).forEach(function(d){var e=E.filter(function(x){return x.id===d.eid})[0];if(e){e.qty=d.before;push("electronics",e)}});saveE();curQ.dedE=[];
   curQ.ts="todo";curQ.ded=[];save();saveQ();push("quotes",curQ);render();qBtns();qRenderLines();toast("Grammes remis");return}
  var r=await qDoSave();if(!r)return;
- var L=[];r.lines.forEach(function(l){if(!l.sid)return;var s=S.filter(function(x){return x.id===l.sid})[0];if(s)L.push({s:s,g:+l.g||0})});
+ var al=qAlloc(r.lines),ag={},ord=[],miss=0;
+ r.lines.forEach(function(l,i){if(!l.sid)return;al[i].parts.forEach(function(p){if(!ag[p.sid]){var s=qSp(p.sid);if(!s)return;ag[p.sid]={s:s,g:0,rem:remG(s),pct0:s.pct,ext:0};ord.push(p.sid)}if(ag[p.sid]){ag[p.sid].g+=p.g;if(p.sid!==l.sid)ag[p.sid].ext+=p.g}});miss+=al[i].miss});
+ var L=ord.map(function(k){return ag[k]});
  var LP=[];(r.parts||[]).forEach(function(p){if(!p.eid)return;var e=E.filter(function(x){return x.id===p.eid})[0];if(e)LP.push({e:e,n:+p.n||0})});
  if(!L.length&&!LP.length){toast("Choisis au moins une bobine ou une pièce de l’inventaire");return}
- var txt=L.map(function(x){var rem=remG(x.s),after=Math.max(0,rem-x.g);return"• "+qSpoolLabel(x.s)+" : "+num1(x.g)+" g ("+Math.round(rem)+" g → "+Math.round(after)+" g)"+(x.g>rem?"  ⚠️ pas assez":"")}).join("\n")+LP.map(function(x){return"\n• "+eLabel(x.e)+" : "+num1(x.n)+" "+(x.e.unit||"")+" ("+num1(+x.e.qty)+" → "+num1(Math.max(0,+x.e.qty-x.n))+")"+(x.n>+x.e.qty?"  ⚠️ pas assez":"")}).join("");
+ var txt=L.map(function(x){var after=Math.max(0,x.rem-x.g);return"• "+qSpoolLabel(x.s)+" : "+num1(x.g)+" g ("+Math.round(x.rem)+" g → "+Math.round(after)+" g)"+(x.ext?"  ↳ complément d’une bobine identique":"")}).join("\n")+(miss>0?"\n⚠️ Il manque "+num1(miss)+" g au total (inventaire insuffisant).":"")+LP.map(function(x){return"\n• "+eLabel(x.e)+" : "+num1(x.n)+" "+(x.e.unit||"")+" ("+num1(+x.e.qty)+" → "+num1(Math.max(0,+x.e.qty-x.n))+")"+(x.n>+x.e.qty?"  ⚠️ pas assez":"")}).join("");
  if(!confirm("Approuver cette impression et retirer ces quantités de l’inventaire ?\n\n"+txt))return;
- r.ded=[];L.forEach(function(x){var rem=remG(x.s),after=Math.max(0,rem-x.g);r.ded.push({sid:x.s.id,g:Math.min(x.g,rem),before:x.s.pct});
+ r.ded=[];L.forEach(function(x){var after=Math.max(0,x.rem-x.g);r.ded.push({sid:x.s.id,g:Math.min(x.g,x.rem),before:x.pct0});
   x.s.pct=Math.round(after/x.s.net*1000)/10;push("spools",x.s)});
  r.dedE=[];LP.forEach(function(x){var q0=+x.e.qty;r.dedE.push({eid:x.e.id,n:Math.min(x.n,q0),before:q0});x.e.qty=Math.round(Math.max(0,q0-x.n)*1000)/1000;push("electronics",x.e)});saveE();
  r.ts="done";r.doneAt=new Date().toISOString();save();saveQ();push("quotes",r);render();qBtns();qRenderLines();toast("Grammes retirés de l’inventaire")};
