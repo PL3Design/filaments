@@ -71,6 +71,7 @@ header.nt .hc{transition:none}
 .qpc{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.qpc button{flex:none;padding:6px 12px;border-radius:16px}.qpc button.on{background:var(--ac);color:#fff}
 .qpi{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd);cursor:pointer}.qpi .sw2{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);flex:none}.qpi .i{flex:1;min-width:0}.qpi small{display:block;color:var(--mut)}.qpi.no{opacity:.45}.qpman{width:100%;margin-top:10px}
 #qpList{max-height:55vh;overflow-y:auto}.qpart{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px;padding:8px;border:1px solid var(--bd);border-radius:12px}.qpart .qsb,.qpart .ql,.qpart .hint{grid-column:1/-1}.qpart .x{position:static;width:36px;height:36px}.qpi .ic{font-size:24px;width:30px;text-align:center;flex:none}
+.qir{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}.qir .sw2{width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);flex:none}.qir .i{flex:1;min-width:0}.qir select{width:100%}.qir small{color:var(--mut)}.qir input{width:92px;flex:none}
 </style>
 </head>
 <body>
@@ -163,6 +164,7 @@ header.nt .hc{transition:none}
 <div class="modal" id="mAuth" style="z-index:40"><div class="sheet"><b>🔐 Connexion</b><p class="hint">Un seul compte pour synchroniser ton PC et ton téléphone.</p><label>Courriel</label><input id="aMail" type="email" autocomplete="username"><label>Mot de passe (6 caractères min.)</label><input id="aPass" type="password" autocomplete="current-password"><p class="hint" id="aMsg"></p><div class="row" style="margin-top:12px"><button class="p" id="aIn" style="flex:1">Se connecter</button><button id="aUp" style="flex:1">Créer le compte</button></div><button id="aSkip" style="width:100%;margin-top:8px">Continuer sans synchro</button></div></div>
 <div class="modal" id="mCg"><div class="sheet" id="cgSheet"></div></div>
 <div class="modal" id="mQ"><div class="sheet" id="qSheet"></div></div>
+<div class="modal" id="mQI"><div class="sheet"><h3 style="margin:0 0 6px">Lecture de la capture</h3><p class="hint" id="qiMsg"></p><div id="qiList"></div><label id="qiTime" style="display:none;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qiT" style="width:auto"><span></span></label><div class="row" style="margin-top:14px"><button class="p" id="qiOk" style="flex:2">Ajouter à la soumission</button><button id="qiNo" style="flex:1">Annuler</button></div></div></div>
 <div class="modal" id="mQE"><div class="sheet"><h3 style="margin:0 0 8px">Choisir une pièce</h3><input id="qeQ" type="search" placeholder="Rechercher : nom, catégorie, tension, code…" autocomplete="off"><div id="qeChips" class="qpc"></div><div id="qeList" style="max-height:55vh;overflow-y:auto"></div><button id="qeMan" type="button" class="qpman">✍️ Autre pièce (saisie manuelle)</button></div></div>
 <div class="modal" id="mQP"><div class="sheet" id="qpSheet"><h3 style="margin:0 0 8px">Choisir un filament</h3><input id="qpQ" type="search" placeholder="Rechercher : couleur, matière, fabricant…" autocomplete="off"><div id="qpChips" class="qpc"></div><div id="qpList"></div><button id="qpMan" type="button" class="qpman">✍️ Autre filament (saisie manuelle)</button></div></div>
 <div class="modal" id="mPr"><div class="sheet" id="prSheet"></div></div>
@@ -799,7 +801,7 @@ function buildQ(){$("qSheet").innerHTML='<b id="qTitle">Nouvelle soumission</b>'
  +qSec("sImp","🖨 Impression",'<label>Nom (facultatif)</label><input id="qName" placeholder="ex. Support de manette">'
   +'<div class="g2"><div><label>Pièces par plateau</label><input id="qQty" type="number" min="1" value="1"></div><div><label>Imprimante</label><select id="qPr"></select></div></div>'
   +'<div class="g2"><div><label>Heures</label><input id="qH" type="number" min="0" value="1"></div><div><label>Minutes</label><input id="qM" type="number" min="0" max="59" value="0"></div></div>')
- +qSec("sFil","🧵 Filaments",'<div id="qLines"></div><div class="row" style="margin-top:8px"><button id="qAddL" style="flex:2">+ Ajouter une couleur</button><button class="qsc" style="flex:1">📷 Scanner</button></div>')
+ +qSec("sFil","🧵 Filaments",'<div id="qLines"></div><div class="row" style="margin-top:8px"><button id="qAddL" style="flex:2">+ Ajouter une couleur</button><button class="qsc" style="flex:1">📷 Scanner</button></div><button class="qsi" style="width:100%;margin-top:8px">🖼 Lire une capture / photo de Bambu Studio</button><input type="file" id="qiFile" accept="image/*" hidden>')
  +qSec("sPt","🔌 Pièces connexes",'<p class="hint" style="margin:8px 0 0">Électronique, quincaillerie… pour tout le plateau.</p><div id="qParts"></div><div class="row" style="margin-top:8px"><button id="qAddPt" style="flex:2">+ Ajouter une pièce</button><button class="qsc" style="flex:1">📷 Scanner</button></div>')
  +qSec("sPx","💲 Temps et marge",'<div class="g2"><div><label>Temps de travail (min)</label><input id="qLab" type="number" min="0"></div><div><label>Marge visée (%)</label><input id="qMar" type="number" min="0" max="90"></div></div>'
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qTax" style="width:auto"> Ajouter TPS + TVQ au prix de vente</label>')
@@ -894,6 +896,69 @@ function qScanAdd(t){t=String(t||"").trim();
   if(j<0){var e1=PT.length&&!PT[PT.length-1].eid&&!PT[PT.length-1].label&&!PT[PT.length-1].n;if(e1)PT.pop();PT.push({eid:el.id,label:eLabel(el),n:1,u:el.prix||0,unit:el.unit||""});j=PT.length-1;toast("Pièce ajoutée : "+eLabel(el))}else toast("Déjà dans la soumission");
   $("sPt").open=true;qRenderParts();qRes();qBtns();var n=$("qParts").querySelectorAll(".qpart")[j].querySelector(".pn");if(n){n.scrollIntoView({block:"center"});n.focus();n.select()}return}
  toast("Code inconnu : "+t.slice(0,30))}
+
+/* --- lecture d'une capture / photo du résultat de découpe (Bambu Studio) --- */
+function qLab(r,g,b){function f(c){c/=255;return c>.04045?Math.pow((c+.055)/1.055,2.4):c/12.92}r=f(r);g=f(g);b=f(b);
+ var x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+ function t(v){return v>.008856?Math.pow(v,1/3):7.787*v+16/116}return[116*t(y)-16,500*(t(x)-t(y)),200*(t(y)-t(z))]}
+function qDE(a,b){var A=qLab(a[0],a[1],a[2]),B=qLab(b[0],b[1],b[2]);return Math.sqrt(Math.pow(A[1]-B[1],2)+Math.pow(A[2]-B[2],2))+.35*Math.abs(A[0]-B[0])}
+function hexRgb(h){h=String(h||"").replace("#","");if(h.length===3)h=h.replace(/(.)/g,"$1$1");if(!/^[0-9a-f]{6}$/i.test(h))return null;return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function rgbHex(c){return"#"+c.map(function(v){return("0"+Math.round(v).toString(16)).slice(-2)}).join("")}
+function qMed(a){a=a.slice().sort(function(x,y){return x-y});return a[Math.floor(a.length/2)]}
+function qPatch(cx,x,y,w,h){x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));
+ var d=cx.getImageData(x,y,Math.min(w,cx.canvas.width-x)||1,Math.min(h,cx.canvas.height-y)||1).data,R=[],G=[],B=[];for(var i=0;i<d.length;i+=4){R.push(d[i]);G.push(d[i+1]);B.push(d[i+2])}return[qMed(R),qMed(G),qMed(B)]}
+function qSwatch(cx,wb){var W=cx.canvas.width,H=cx.canvas.height,yc=Math.round((wb.y0+wb.y1)/2),x0=Math.round(wb.x0),T=20;
+ var bg=qPatch(cx,x0-Math.round(.03*W),yc-6,Math.round(.02*W),12),far=Math.max(0,x0-Math.round(.4*W)),len=x0-6-far;if(len<20)return null;
+ var row=cx.getImageData(far,Math.max(0,yc-1),len,3).data;
+ function nb(i){var p=0,q=0;for(var k=0;k<3;k++){var o=(k*len+i)*4;p=Math.max(p,Math.abs(row[o]-bg[0]),Math.abs(row[o+1]-bg[1]),Math.abs(row[o+2]-bg[2]))}return p>T}
+ var i=len-1,xr=-1;for(;i>=2;i--){if(nb(i)&&nb(i-1)&&nb(i-2)){xr=i;break}}if(xr<0)return null;
+ var bw=Math.round(1.25*(wb.y1-wb.y0)),bx1=far+xr,bx0=bx1-bw,bh=bw,by0=yc-bw/2;if(bw<10||bw>.2*W)return null;
+ var P=[[.27,.3],[.73,.3],[.27,.7],[.73,.7]].map(function(p){return qPatch(cx,bx0+bw*p[0]-2,by0+bh*p[1]-2,5,5)});
+ var c=[0,1,2].map(function(k){return qMed(P.map(function(p){return p[k]}))});return{rgb:c,hex:rgbHex(c),box:[bx0,by0,bw,bh]}}
+function qNum(a,b){return parseFloat(a+"."+b)}
+var QRX=/(\d{1,4})[.,](\d{2})\s*[g9qQ]?\s*[\/|Il1]\s*(\d{1,4})[.,](\d{2})\s*m/;
+async function qReadImg(file){
+ var u=URL.createObjectURL(file),im=await new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ko(new Error("image illisible"))};i.src=u});
+ var L=Math.max(im.width,im.height),k=L<2400?Math.min(2.5,2400/L):(L>3200?3200/L:1),cc=document.createElement("canvas");
+ cc.width=Math.round(im.width*k);cc.height=Math.round(im.height*k);var cx=cc.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0,cc.width,cc.height);URL.revokeObjectURL(u);
+ var oc=document.createElement("canvas");oc.width=cc.width;oc.height=cc.height;var ox=oc.getContext("2d");ox.drawImage(cc,0,0);
+ var d=ox.getImageData(0,0,oc.width,oc.height),a=d.data,sm=0,n=0,j;for(j=0;j<a.length;j+=64){sm+=a[j]*.3+a[j+1]*.59+a[j+2]*.11;n++}
+ if(sm/n<110){for(j=0;j<a.length;j+=4){a[j]=255-a[j];a[j+1]=255-a[j+1];a[j+2]=255-a[j+2]}ox.putImageData(d,0,0)}
+ var w=await getWorker(),res=await w.recognize(oc),dd=res.data,words=dd.words;
+ if(!words&&dd.blocks){words=[];dd.blocks.forEach(function(b){b.paragraphs.forEach(function(p){p.lines.forEach(function(l){l.words.forEach(function(x){words.push(x)})})})})}
+ words=(words||[]).filter(function(x){return x.text&&x.text.trim()&&x.bbox});
+ var hs=words.map(function(x){return x.bbox.y1-x.bbox.y0}).sort(function(p,q){return p-q}),mh=hs[Math.floor(hs.length/2)]||10,rows=[];
+ words.sort(function(p,q){return(p.bbox.y0+p.bbox.y1)-(q.bbox.y0+q.bbox.y1)});
+ words.forEach(function(x){var cy=(x.bbox.y0+x.bbox.y1)/2,r=rows[rows.length-1];if(r&&Math.abs(cy-r.cy)<=mh*.6){r.w.push(x);r.cy=(r.cy*(r.w.length-1)+cy)/r.w.length}else rows.push({cy:cy,w:[x]})});
+ var out={fil:[],total:null,time:null,sum:0};
+ rows.forEach(function(r){r.w.sort(function(p,q){return p.bbox.x0-q.bbox.x0});var tx=r.w.map(function(x){return x.text}).join(" "),m=QRX.exec(tx);
+  if(/total\s*time/i.test(tx)){var tm=/(\d{1,3})\s*h\s*([0-9OoIl]{1,2})\s*m/i.exec(tx);if(tm)out.time={h:+tm[1],m:+tm[2].replace(/[Oo]/g,"0").replace(/[Il]/g,"1")}}
+  if(!m)return;var g=qNum(m[1],m[2]);
+  if(/^\W*total/i.test(tx)){out.total=g;if(!out.time){var t2=/(\d{1,3})\s*h\s*([0-9OoIl]{1,2})\s*m/i.exec(tx.slice(m.index+m[0].length));if(t2)out.time={h:+t2[1],m:+t2[2].replace(/[Oo]/g,"0").replace(/[Il]/g,"1")}}return}
+  var gw=r.w.filter(function(x){return/\d[.,]\d{2}/.test(x.text)})[0],sw=gw?qSwatch(cx,gw.bbox):null;
+  out.fil.push({g:g,hex:sw?sw.hex:null,rgb:sw?sw.rgb:null,box:sw?sw.box:null,wb:gw?gw.bbox:null})});
+ out.sum=out.fil.reduce(function(p,f){return p+f.g},0);return out}
+function qCandidates(rgb){var L=S.map(function(s){var h=hexRgb(s.hex),de=h&&rgb?qDE(rgb,h):99;return{s:s,de:de,rem:remG(s),sc:de+(remG(s)<=0?40:0)+remG(s)/1e5}});
+ L.sort(function(a,b){return Math.round(a.sc/4)-Math.round(b.sc/4)||(a.rem>0&&b.rem>0?a.rem-b.rem:b.rem-a.rem)||a.sc-b.sc});return L.slice(0,15)}
+var QI=null;
+function qiRender(){var o=QI;$("qiList").innerHTML=o.fil.map(function(f,i){var cand=qCandidates(f.rgb);
+  return'<div class="qir" data-i="'+i+'"><i class="sw2" style="background:'+(f.hex||"#888")+'"></i><div class="i"><select class="qis">'+cand.map(function(c,k){return'<option value="'+esc(c.s.id)+'"'+(k===0?" selected":"")+">"+esc(qSpoolLabel(c.s))+" — "+Math.round(c.rem)+" g"+(c.de<99?" · ΔE "+Math.round(c.de):"")+"</option>"}).join("")+'<option value="">✍️ Manuel (nom à saisir)</option><option value="-">⛔ Ne pas ajouter</option></select><small>Filament '+(i+1)+" · lu sur la capture"+(!cand.length||cand[0].de>=30?" · ⚠️ couleur incertaine, vérifie":"")+"</small></div>"
+  +'<input class="qig" type="number" step="0.01" min="0" value="'+f.g+'"></div>'}).join("");
+ var msg="";if(o.total!=null){var ok=Math.abs(o.sum-o.total)<=.6;msg=ok?"✓ La somme ("+num1(Math.round(o.sum*100)/100)+" g) correspond au total lu ("+num1(o.total)+" g).":"⚠️ La somme ("+num1(Math.round(o.sum*100)/100)+" g) ne correspond pas au total lu ("+num1(o.total)+" g) : vérifie les chiffres."}
+ $("qiMsg").textContent=(o.fil.length?o.fil.length+" filament(s) trouvé(s). Vérifie la bobine proposée et les grammes. ":"Aucun filament lisible dans cette image. ")+msg;
+ var lt=$("qiTime");if(o.time){lt.style.display="flex";$("qiT").checked=true;lt.lastChild.textContent="Mettre la durée d’impression à "+o.time.h+" h "+("0"+o.time.m).slice(-2)}else lt.style.display="none";
+ $("qiOk").style.display=o.fil.length?"":"none"}
+$("qiFile").onchange=async function(){var f=this.files[0];this.value="";if(!f)return;
+ QI={fil:[],total:null,time:null,sum:0};$("qiList").innerHTML="";$("qiTime").style.display="none";$("qiOk").style.display="none";$("qiMsg").textContent="Lecture de l’image… (la première fois, le module se télécharge : quelques secondes)";$("mQI").classList.add("on");
+ try{QI=await qReadImg(f);qiRender()}catch(e){$("qiMsg").textContent="Lecture impossible : "+(e&&e.message||e)+". Vérifie ta connexion."}};
+$("qiNo").onclick=function(){$("mQI").classList.remove("on")};
+$("qiOk").onclick=function(){var rows=$("qiList").querySelectorAll(".qir"),n=0;
+ rows.forEach(function(r){var v=r.querySelector(".qis").value,g=+r.querySelector(".qig").value||0;if(v==="-"||!g)return;
+  var e0=QL.length&&!QL[QL.length-1].sid&&!QL[QL.length-1].label&&!QL[QL.length-1].g;if(e0)QL.pop();
+  if(v){var sp=qSp(v),ex=QL.filter(function(l){return l.sid===v})[0];if(ex)ex.g=Math.round(((+ex.g||0)+g)*100)/100;else QL.push({sid:v,label:qSpoolLabel(sp),g:g,pkg:sp.prix||QC.pkg})}
+  else QL.push({sid:"",label:"Filament "+(+r.dataset.i+1),g:g,pkg:QC.pkg});n++});
+ if(QI&&QI.time&&$("qiT").checked){$("qH").value=QI.time.h;$("qM").value=QI.time.m}
+ $("mQI").classList.remove("on");$("sFil").open=true;qRenderLines();qRes();qBtns();toast(n+" filament(s) ajouté(s)")};
 function qRenderLines(){$("qLines").innerHTML=QL.length?QL.map(qLineHtml).join(""):'<div class="hint">Aucun filament. Appuie sur « Ajouter une couleur ».</div>';qWarnAll()}
 function qRes(){qSecInfo();var q=qFromForm(),c=qCalc(q),pk=qPick(q,c),tot=c.plate||1,
  rows=[["Filament",c.fil,"#2aa9ad"],["Électricité",c.elec,"#e9b949"],["Usure",c.wear,"#8f9cf0"],["Marge d’échec",c.fail,"#e27070"],["Ton temps",c.lab,"#74c48c"]].concat(c.pt?[["Pièces connexes",c.pt,"#c88be0"]]:[]),
@@ -933,6 +998,7 @@ $("qSheet").addEventListener("click",function(e){var t=e.target;
  if(t.closest("#qAddPt")){PT.push({eid:"",label:"",n:"",u:"",unit:""});qRenderParts();qRes();qeOpen(PT.length-1);return}
  if(t.closest("#qAddL")){QL.push({sid:"",label:"",g:"",pkg:QC.pkg});qRenderLines();qRes();qpOpen(QL.length-1);return}
  var qx=t.closest(".qx");if(qx){QL.splice(+qx.closest(".qline").dataset.i,1);qRenderLines();qRes();qBtns();return}
+ if(t.closest(".qsi")){$("qiFile").click();return}
  if(t.closest(".qsc")){startScan(qScanAdd);return}
  var qb=t.closest(".qs");if(qb){qpOpen(+qb.closest(".qline").dataset.i);return}
  var qp=t.closest(".qp");if(qp){qPk=qp.dataset.k;qRes();return}
