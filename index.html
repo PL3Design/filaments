@@ -138,6 +138,7 @@ header.nt .hc{transition:none}
 <div class="g2"><div><label>Quantité</label><input id="eQty" type="number" step="any" value="1"></div><div><label>Unité</label><select id="eUnit"><option>pièces</option><option>m</option></select></div></div>
 <div class="g2"><div><label>Prix unitaire ($ / pièce ou / m)</label><input id="ePrix" type="number" step="0.01" min="0" placeholder="ex. 1.50"></div><div></div></div>
 <div class="g2"><div><label>Seuil de stock bas</label><input id="eLow" type="number" step="any" value="0"></div><div><label>Emplacement</label><input id="eLoc" placeholder="ex. Tiroir 3"></div></div>
+<label>Couleur du câble</label><input id="eCable" list="cableCols" placeholder="ex. Noir, Blanc"><datalist id="cableCols"><option value="Noir"><option value="Blanc"><option value="Rouge"><option value="Transparent"></datalist>
 <label>Spécifications</label><input id="eSpec">
 <p class="hint" id="eHint"></p>
 <label>Notes / lien fiche technique</label><textarea id="eNotes" rows="2"></textarea>
@@ -375,13 +376,13 @@ var ICO={"Bande LED":"💡","Batterie LiPo":"🔋","Résistance":"🟫","Condens
 var HINT={"Bande LED":"ex. COB 320 LED/m, blanc chaud 3000K","Batterie LiPo":"ex. 2000 mAh, connecteur JST-PH"};
 function uniqE(k){var r=[];E.forEach(function(e){if(e[k]&&r.indexOf(e[k])<0)r.push(e[k])});return r.sort()}
 function fE(){var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
- return E.filter(function(e){return(!b||e.cat===b)&&(!m||e.volt===m)&&(!q||[e.name,e.cat,e.volt,e.code,e.id,e.loc,e.spec,e.notes].join(" ").toLowerCase().indexOf(q)>=0)})}
+ return E.filter(function(e){return(!b||e.cat===b)&&(!m||e.volt===m)&&(!q||[e.name,e.cat,e.volt,e.cable,e.code,e.id,e.loc,e.spec,e.notes].join(" ").toLowerCase().indexOf(q)>=0)})}
 function renderE(){
  opts($("fb"),"Toutes catégories",uniqE("cat"));opts($("fm"),"Toutes tensions",uniqE("volt"));
  var L=fE();$("count").textContent=L.length+"/"+E.length;
  $("list").innerHTML=L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
   var low=e.low>0&&e.qty<=e.low;
-  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · 📷 "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
+  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.cable?" · câble "+esc(e.cable).toLowerCase():"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · 📷 "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
 function setM(m){M=m;$("ttl").textContent=m==="e"?"🔌 Mon électronique":m==="p"?"⚙️ Mes réglages":m==="c"?"🎨 Mes couleurs":m==="q"?"💲 Mes prix":"🧵 Mes filaments";$("menu").classList.remove("on");$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tC").className=m==="c"?"p":"";$("tQ").className=m==="q"?"p":"";$("fm").style.display=m==="q"?"none":"";$("bOpenAll").parentNode.style.display=(m==="c"||m==="q")?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
  $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="c"||m==="q")?"none":"";
@@ -395,14 +396,14 @@ function openFormE(id,code){
  $("eTitle").textContent=curE?"Modifier le composant":"Nouveau composant";
  $("eCode").value=e.code||code||"";$("eName").value=e.name||"";$("eCat").value=e.cat||"Bande LED";$("eVolt").value=e.volt||"";
  $("eQty").value=e.qty==null?1:e.qty;$("eUnit").value=e.unit||"pièces";$("eLow").value=e.low||0;$("eLoc").value=e.loc||"";
- $("eSpec").value=e.spec||"";$("eNotes").value=e.notes||"";$("ePrix").value=e.prix||"";
+ $("eSpec").value=e.spec||"";$("eCable").value=e.cable||"";$("eNotes").value=e.notes||"";$("ePrix").value=e.prix||"";
  $("eQr").innerHTML=curE?qrSvg(curE.id)+'<div class="hint">'+curE.id+"</div>":"";
  $("eDel").style.display=curE?"":"none";catHint();
  EPH=[];EPHdel=[];(e.photos||[]).forEach(function(path){EPH.push({path:path,url:""})});renderEPh();$("eMsg").textContent="";
  $("mEl").classList.add("on");ePhUrls()}
 $("eSave").onclick=async function(){var btn=$("eSave");btn.disabled=true;
  try{var o={code:$("eCode").value.trim(),name:$("eName").value.trim()||$("eCat").value,cat:$("eCat").value,volt:$("eVolt").value.trim(),
-  qty:+$("eQty").value||0,unit:$("eUnit").value,low:+$("eLow").value||0,loc:$("eLoc").value.trim(),spec:$("eSpec").value.trim(),prix:+$("ePrix").value||0,notes:$("eNotes").value.trim()};
+  qty:+$("eQty").value||0,unit:$("eUnit").value,low:+$("eLow").value||0,loc:$("eLoc").value.trim(),spec:$("eSpec").value.trim(),cable:$("eCable").value.trim(),prix:+$("ePrix").value||0,notes:$("eNotes").value.trim()};
   var newB=EPH.filter(function(p){return p.blob&&!p.path});
   if(newB.length&&(!sb||!user||!navigator.onLine)){
    if(!confirm("Les photos ne s’enregistrent que connecté (☁️). Enregistrer le composant sans ces "+newB.length+" photo(s) ?")){btn.disabled=false;return}
