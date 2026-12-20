@@ -42,6 +42,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.htile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;cursor:pointer}.htile b{display:block;font-size:26px;line-height:1.1}.htile small{color:var(--mut)}.htile.warn b{color:var(--bad)}
 .hhi{padding:6px 2px 12px}.hhi h2{margin:0;font-size:22px}.hhi div{color:var(--mut);font-size:14px;text-transform:capitalize}
+.pcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px}.pcard .ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.pcard .ph span{font-size:13px;color:var(--mut)}.pslots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 6px}.pslot{text-align:center;cursor:pointer;min-width:0}.pslot .c{width:38px;height:38px;border-radius:50%;margin:0 auto 3px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);background-clip:padding-box}.pslot.e .c{border:1.5px dashed var(--mut);background:transparent}.pslot small{display:block;font-size:10px;line-height:1.15;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hsec{font-weight:700;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}.hsec span{font-weight:400;font-size:13px;color:var(--mut)}
 .hrow{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer}.hrow .sw{width:26px;height:26px;border-radius:50%;flex:none;border:1px solid var(--bd)}.hrow .m{flex:1;min-width:0}.hrow .m div:first-child{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow small{color:var(--mut)}
 .hq{display:flex;gap:8px;margin-bottom:4px}.hq button{flex:1}
@@ -226,6 +227,7 @@ body:has(.modal.on){overflow:hidden}
 <div class="modal" id="mCg"><div class="sheet" id="cgSheet"></div></div>
 <div class="modal" id="mQ"><div class="sheet" id="qSheet"></div></div>
 <div class="modal" id="mQI"><div class="sheet"><h3 style="margin:0 0 6px">Lecture de la capture</h3><p class="hint" id="qiMsg"></p><div id="qiList"></div><label id="qiTime" style="display:none;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qiT" style="width:auto"><span></span></label><div class="row" style="margin-top:14px"><button class="p" id="qiOk" style="flex:2">Ajouter à la soumission</button><button id="qiNo" style="flex:1">Annuler</button></div></div></div>
+<div class="modal" id="mSl"><div class="sheet"><h3 style="margin:0 0 4px" id="slT"></h3><p class="hint" id="slS" style="margin:0 0 8px"></p><div style="display:flex;gap:8px;margin-bottom:8px"><input id="slQ" type="search" placeholder="Chercher : marque, couleur, code…" autocomplete="off" style="flex:1"><button id="slScan" type="button"><i data-ic=scan></i>Scanner</button></div><div id="slList" style="max-height:48vh;overflow-y:auto"></div><button id="slClr" type="button" style="margin-top:8px;width:100%"><i data-ic=trash></i>Vider cet emplacement</button></div></div>
 <div class="modal" id="mQE"><div class="sheet"><h3 style="margin:0 0 8px">Choisir une pièce</h3><input id="qeQ" type="search" placeholder="Rechercher : nom, catégorie, tension, code…" autocomplete="off"><div id="qeChips" class="qpc"></div><div id="qeList" style="max-height:55vh;overflow-y:auto"></div><button id="qeMan" type="button" class="qpman"><i data-ic=pencil></i>Autre pièce (saisie manuelle)</button></div></div>
 <div class="modal" id="mQP"><div class="sheet" id="qpSheet"><h3 style="margin:0 0 8px">Choisir un filament</h3><input id="qpQ" type="search" placeholder="Rechercher : couleur, matière, fabricant…" autocomplete="off"><div id="qpChips" class="qpc"></div><div id="qpList"></div><button id="qpMan" type="button" class="qpman"><i data-ic=pencil></i>Autre filament (saisie manuelle)</button></div></div>
 <div class="modal" id="mPr"><div class="sheet" id="prSheet"></div></div>
@@ -1220,6 +1222,7 @@ function renderH(){$("count").textContent="";
   +'<div class="htile'+(lowS.length?" warn":"")+'" data-go="f" data-low="1"><small><i data-ic=alert></i>Filaments bas</small><b>'+lowS.length+"</b><small>20 % ou moins</small></div>"
   +'<div class="htile'+(lowE.length?" warn":"")+'" data-go="e"><small><i data-ic=alert></i>Stock bas élec.</small><b>'+lowE.length+"</b><small>sous le seuil</small></div></div>"
   +'<div class="hq"><button class="p" data-go="qnew"><i data-ic=plus></i>Nouvelle soumission</button><button data-go="p"><i data-ic=sliders></i>Réglages</button></div>'
+  +prHtml()
   +'<div class="hsec"><span class="hl"><i data-ic=printer></i>À imprimer</span><span>'+todo.length+"</span></div>"+(todo.length?todo.slice(0,6).map(qrow).join("")+(todo.length>6?'<div class="hint" style="text-align:center">+ '+(todo.length-6)+" autres dans Prix</div>":""):'<div class="hint" style="padding:4px 2px">Rien en attente. Crée une soumission dans Prix.</div>')
   +'<div class="hsec"><span class="hl"><i data-ic=checkCircle></i>Terminées récemment</span><span>'+done.length+"</span></div>"+(done.length?done.map(qrow).join(""):'<div class="hint" style="padding:4px 2px">Aucune impression terminée pour l’instant.</div>');
  var low=lowS.slice(0,5).map(function(x){return'<div class="hrow" data-go="fs" data-i="'+esc(x.id)+'"><div class="sw" style="background:'+esc(x.hex)+'"></div><div class="m"><div>'+esc([x.brand,x.mat,x.color].filter(Boolean).join(" · "))+"</div><small>"+Math.round((+x.net||0)*(+x.pct||0)/100)+" g restants</small></div><b style=\"color:var(--bad)\">"+x.pct+" %</b></div>"}).join("")
@@ -1230,11 +1233,34 @@ function renderH(){$("count").textContent="";
  if(act.length)h+='<div class="hsec"><span class="hl"><i data-ic=clock></i>Dernières modifications</span><span>sur cet appareil</span></div>'+act.map(function(a){var ic="<i data-ic="+(a.t==="spools"?"spool":a.t==="electronics"?"cpu":"calc")+"></i>",g=a.t==="spools"?"fs":a.t==="electronics"?"ee":"q";return'<div class="hrow" data-go="'+g+'" data-i="'+esc(a.id)+'"><div class="m"><div>'+ic+" "+esc(a.l)+"</div><small>"+agoTxt(a.ts)+"</small></div></div>"}).join("");
  $("list").innerHTML=h}
 function goH(el){var g=el.dataset.go,i=el.dataset.i;
+ if(g==="slot"){slOpen(el.dataset.k,+el.dataset.n);return}
  if(g==="qnew"){setM("q");openFormQ();return}
  if(g==="q"){setM("q");if(i)openFormQ(i);return}
  if(g==="fs"){setM("f");if(i&&S.some(function(x){return x.id===i}))openForm(i);return}
  if(g==="ee"){setM("e");if(i&&E.some(function(x){return x.id===i}))openFormE(i);return}
  setM(g);window.scrollTo(0,0)}
+
+var PSL={h3c:9,h2d:5,p1s:4},slK="",slN=0;
+function prLoad(k){var L=(QC.load&&QC.load[k])||[],n=PSL[k]||4,r=[];for(var i=0;i<n;i++)r.push(L[i]||"");return r}
+function prHtml(){var h='<div class="hsec"><span class="hl"><i data-ic=printer></i>Imprimantes</span><span>filaments chargés</span></div>';
+ QC.printers.forEach(function(p){var L=prLoad(p.k),c=0;
+  var sl=L.map(function(id,i){var f=id?S.filter(function(x){return x.id===id})[0]:null;if(f)c++;
+   return'<div class="pslot'+(f?"":" e")+'" data-go="slot" data-k="'+esc(p.k)+'" data-n="'+i+'"><div class="c" style="'+(f?"background:"+esc(f.hex):"")+'">'+(f?"":"+")+'</div><small>'+(f?esc(f.color||f.mat||"?"):"vide")+"</small></div>"}).join("");
+  h+='<div class="pcard"><div class="ph"><b>'+esc(p.n.replace(/^Bambu Lab /,""))+"</b><span>"+c+" / "+L.length+'</span></div><div class="pslots">'+sl+"</div></div>"});
+ return h}
+function slOpen(k,n){slK=k;slN=n;var p=qPrinter(k);$("slT").textContent=p.n.replace(/^Bambu Lab /,"")+" · emplacement "+(n+1);$("slQ").value="";slRender();$("mSl").classList.add("on")}
+function slRender(){var qs=$("slQ").value.toLowerCase().split(/\s+/).filter(Boolean),cur=prLoad(slK)[slN],where={};
+ QC.printers.forEach(function(p){prLoad(p.k).forEach(function(id,i){if(id)where[id]=p.n.replace(/^Bambu Lab /,"")+" "+(i+1)})});
+ var L=S.filter(function(x){var h=[x.brand,x.mat,x.color,x.code,x.notes,x.cs,x.cv].join(" ").toLowerCase();return qs.every(function(t){return h.indexOf(t)>=0})});
+ L.sort(function(a,b){return(+(b.pct>0)-+(a.pct>0))||String(a.color).localeCompare(b.color)});
+ $("slS").textContent=cur?"Actuel : "+(function(){var f=S.filter(function(x){return x.id===cur})[0];return f?[f.brand,f.mat,f.color].filter(Boolean).join(" · "):"?"})():"Choisis la bobine chargée ici.";
+ $("slList").innerHTML=L.length?L.slice(0,80).map(function(x){return'<div class="hrow" data-id="'+esc(x.id)+'"><div class="sw" style="background:'+esc(x.hex)+'"></div><div class="m"><div>'+esc([x.brand,x.mat,x.color].filter(Boolean).join(" · "))+"</div><small>"+Math.round((+x.net||0)*(+x.pct||0)/100)+" g"+(where[x.id]?" · déjà dans "+esc(where[x.id]):"")+"</small></div></div>"}).join(""):'<div class="hint">Aucun résultat.</div>';
+ if(window.icons)icons()}
+function slSet(id){QC.load=QC.load||{};var L=prLoad(slK);L[slN]=id;QC.load[slK]=L;saveQ();push("quotes",QC);$("mSl").classList.remove("on");if(M==="h")renderH()}
+$("slQ").addEventListener("input",slRender);
+$("slList").addEventListener("click",function(e){var r=e.target.closest(".hrow");if(r)slSet(r.dataset.id)});
+$("slClr").onclick=function(){slSet("")};
+$("slScan").onclick=function(){$("mSl").classList.remove("on");startScan(function(t){var f=S.filter(function(x){return x.id===t||x.code===t})[0];if(f){slSet(f.id);toast("Chargé : "+(f.color||f.mat||"bobine"))}else{toast("Bobine introuvable");$("mSl").classList.add("on")}})};
 (function(){var ORD=["h","f","e","c","q","p"],x0,y0,t0,ok=false;
 function hscroll(n){while(n&&n!==document.body){if(n.scrollWidth>n.clientWidth+4){var o=getComputedStyle(n).overflowX;if(o==="auto"||o==="scroll")return true}n=n.parentNode}return false}
 document.addEventListener("touchstart",function(e){var t=e.target;ok=e.touches.length===1&&!document.querySelector(".modal.on")&&!$("menu").classList.contains("on")&&!/INPUT|SELECT|TEXTAREA/.test(t.tagName)&&!hscroll(t);if(ok){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()}},{passive:true});
