@@ -151,7 +151,7 @@ header.nt .hc{transition:none}
 <div class="modal" id="mLab"><div class="sheet">
 <div class="noprint"><b>Planche d’étiquettes QR</b>
 <p class="hint">Choisis le format puis crée le PDF. Sur téléphone, il s’ouvre dans le menu de partage (imprimante, enregistrer, courriel).</p>
-<label>Format</label><select id="labFmt"><option value="a4">Feuille A4 autocollante (3×7, 63,5×38,1 mm)</option><option value="50x30">Rouleau 50×30 mm</option><option value="40x30">Rouleau 40×30 mm</option></select>
+<label>Format</label><select id="labFmt"><option value="a4">Feuille A4 autocollante (3×7, 63,5×38,1 mm)</option><option value="50x30">Rouleau 50×30 mm</option><option value="40x30">Rouleau 40×30 mm</option><option value="76x51">Rouleau MUNBYN 3×2 po (76×51 mm)</option><option value="rond51">Rouleau MUNBYN rond 2 po (51 mm)</option></select>
 <div class="row" style="margin:10px 0 8px"><button class="p" id="labPdf" style="flex:1">📄 Créer le PDF</button><button id="labPrint">🖨️ Imprimer</button></div>
 <button id="labClose">Fermer</button> <button id="labClear">Tout désélectionner</button></div>
 <div class="labels" id="labels" style="margin-top:12px"></div>
@@ -330,24 +330,37 @@ $("labClear").onclick=function(){SEL={};selUpd();render();$("mLab").classList.re
 var LABS=[];
 function drawLab(doc,l,x,y,W,H,box){
  var q=qrcode(0,"M");q.addData(l.id);q.make();
- var n=q.getModuleCount(),vert=W/H<1.5,qs=vert?H*0.52:Math.min(H-5,W*0.45),
+ var n=q.getModuleCount(),vert=W/H<1.4,k=Math.max(1,Math.min(H/30,1.6)),qs=vert?H*0.52:Math.min(H-5,W*0.45),
   qx=vert?x+(W-qs)/2:x+2.5,qy=y+(vert?1.5:(H-qs)/2),m=qs/(n+4),ox=qx+2*m,oy=qy+2*m;
  if(box){doc.setDrawColor(200);doc.rect(x,y,W,H,"S")}
  doc.setFillColor(0,0,0);
  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))doc.rect(ox+c*m,oy+r*m,m+0.03,m+0.03,"F");
- var tx=vert?x+W/2:qx+qs+1.5,tw=vert?W-3:W-qs-5.5,ty=vert?qy+qs+3:y+7,al=vert?{align:"center"}:{};
- doc.setTextColor(0,0,0);doc.setFont("helvetica","bold");doc.setFontSize(vert?7:7.5);
- var a=doc.splitTextToSize(l.a,tw).slice(0,vert?1:2);doc.text(a,tx,ty,al);ty+=a.length*3.1;
- doc.setFont("helvetica","normal");doc.setFontSize(vert?6:6.5);
- var b=doc.splitTextToSize(l.b,tw).slice(0,vert?1:2);doc.text(b,tx,ty,al);ty+=b.length*2.8;
- doc.setFontSize(5);doc.text(l.id,tx,ty+0.6,al)}
+ var tx=vert?x+W/2:qx+qs+1.5*k,tw=vert?W-3:W-qs-4*k-1.5,ty=vert?qy+qs+3:(k>1?y+(H-qs)/2+4*k:y+7),al=vert?{align:"center"}:{};
+ doc.setTextColor(0,0,0);doc.setFont("helvetica","bold");doc.setFontSize((vert?7:7.5)*k);
+ var a=doc.splitTextToSize(l.a,tw).slice(0,vert?1:2);doc.text(a,tx,ty,al);ty+=a.length*3.1*k;
+ doc.setFont("helvetica","normal");doc.setFontSize((vert?6:6.5)*k);
+ var b=doc.splitTextToSize(l.b,tw).slice(0,vert?1:2);doc.text(b,tx,ty,al);ty+=b.length*2.8*k;
+ doc.setFontSize(5*k);doc.text(l.id,tx,ty+0.6*k,al)}
+function drawRound(doc,l,D){
+ var q=qrcode(0,"M");q.addData(l.id);q.make();
+ var n=q.getModuleCount(),qs=D*0.44,qx=(D-qs)/2,qy=D*0.11,m=qs/(n+4),ox=qx+2*m,oy=qy+2*m,cx=D/2;
+ doc.setFillColor(0,0,0);
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))doc.rect(ox+c*m,oy+r*m,m+0.03,m+0.03,"F");
+ var ty=qy+qs+3.4,tw=D*0.62,al={align:"center"};
+ doc.setTextColor(0,0,0);doc.setFont("helvetica","bold");doc.setFontSize(8);
+ var a=doc.splitTextToSize(l.a,tw).slice(0,1);doc.text(a,cx,ty,al);ty+=3.3;
+ doc.setFont("helvetica","normal");doc.setFontSize(7);
+ var b=doc.splitTextToSize(l.b,tw*0.92).slice(0,1);doc.text(b,cx,ty,al);ty+=3;
+ doc.setFontSize(5.5);doc.text(l.id,cx,ty,al)}
 function mkPdf(){
  if(!LABS.length)return toast("Aucune étiquette à imprimer");
  if(!window.jspdf)return toast("Bibliothèque PDF non chargée : vérifie ta connexion");
  var f=$("labFmt").value,J=window.jspdf.jsPDF,doc,W,H,pp=1,cols=3,mx=7.2,my=15.1,gx=2.5,gy=0;
- if(f==="a4"){doc=new J({unit:"mm",format:"a4"});W=63.5;H=38.1;pp=21}
+ if(f==="rond51"){var D=50.8;doc=new J({unit:"mm",format:[D,D],orientation:"portrait"});
+  LABS.forEach(function(l,i){if(i>0)doc.addPage([D,D],"portrait");drawRound(doc,l,D)})}
+ else if(f==="a4"){doc=new J({unit:"mm",format:"a4"});W=63.5;H=38.1;pp=21}
  else{var z=f.split("x");W=+z[0];H=+z[1];doc=new J({unit:"mm",format:[W,H],orientation:"landscape"})}
- LABS.forEach(function(l,i){var x=0,y=0,k=i%pp;
+ if(f!=="rond51")LABS.forEach(function(l,i){var x=0,y=0,k=i%pp;
   if(f==="a4"){if(i>0&&k===0)doc.addPage();x=mx+(k%cols)*(W+gx);y=my+Math.floor(k/cols)*(H+gy)}
   else if(i>0)doc.addPage([W,H],"landscape");
   drawLab(doc,l,x,y,W,H,f==="a4")});
