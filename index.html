@@ -261,7 +261,7 @@ function brandChips(){var v=$("fBrand").value.trim(),seen={},L=[],sel=$("fBrandS
  sel.value=v||"";$("fBrand").style.display="none"}
 $("fBrandSel").onchange=function(){var b=$("fBrand");if(this.value==="__o"){b.value="";b.style.display="";b.focus()}else{b.value=this.value;b.style.display="none"}};
 function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
-var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").innerHTML="<i data-ic=tag></i>Étiquettes"+(n?" ("+n+")":"")}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
+var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").innerHTML="<i data-ic=tag></i>Étiquettes"+(n?" ("+n+")":"")}function pickAll(L,A){var P=A.filter(function(x){return SEL[x.id]});return P.length?P:L}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
 function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
 function foldAll(shut){var f=foldGet();document.querySelectorAll("#list .grp").forEach(function(g){g.classList.toggle("shut",shut);if(g.nextElementSibling)g.nextElementSibling.classList.toggle("shut",shut);if(shut)f[g.dataset.k]=1;else delete f[g.dataset.k]});try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
 $("bOpenAll").onclick=function(){foldAll(false)};$("bShutAll").onclick=function(){foldAll(true)};
@@ -393,8 +393,8 @@ $("fScan").onclick=function(){startScan(function(t){$("fCode").value=t;toast("Co
 
 $("bLab").onclick=function(){
  var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
- var L=S.filter(function(s){return(!b||s.brand===b)&&(!m||s.mat===m)&&(!q||[s.brand,s.color,s.code,s.id,s.mat].join(" ").toLowerCase().indexOf(q)>=0)});
- L=pick(L);
+ var L=S.filter(function(s){return(!b||s.brand===b)&&(!m||s.mat===m)&&(!q||[s.brand,s.color,s.code,s.id,s.mat,s.notes,s.cs,s.cv].join(" ").toLowerCase().indexOf(q)>=0)});
+ L=pickAll(L,S);
  LABS=L.map(function(s){return{a:((s.brand||"")+" "+(s.mat||"")).trim(),b:s.color||"",id:s.id}});
  $("labels").innerHTML=L.length?L.map(function(s){return'<div class="lab">'+qrSvg(s.id)+"<div><b>"+esc(s.brand)+" "+esc(s.mat)+"</b></div><div>"+esc(s.color)+"</div><div>"+s.id+"</div></div>"}).join(""):'<div class="empty">Aucune bobine à étiqueter.</div>';
  $("mLab").classList.add("on")};
@@ -509,7 +509,7 @@ $("eDel").onclick=function(){if($("eDel").dataset.sure!=="1"){$("eDel").dataset.
 $("eScan").onclick=function(){startScan(function(t){$("eCode").value=t;toast("Code ajouté")})};
 var labF=$("bLab").onclick;
 $("bLab").onclick=function(){if(M!=="e")return labF();
- var L=pick(fE());
+ var L=pickAll(fE(),E);
  LABS=L.map(function(e){return{a:e.name||"",b:((e.cat||"")+" "+(e.volt||"")).trim(),id:e.id}});
  $("labels").innerHTML=L.length?L.map(function(e){return'<div class="lab">'+qrSvg(e.id)+"<div><b>"+esc(e.name)+"</b></div><div>"+esc(e.cat)+" "+esc(e.volt)+"</div><div>"+e.id+"</div></div>"}).join(""):'<div class="empty">Aucun composant à étiqueter.</div>';
  $("mLab").classList.add("on")};
