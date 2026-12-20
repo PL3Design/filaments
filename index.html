@@ -902,7 +902,7 @@ function buildQ(){$("qSheet").innerHTML='<b id="qTitle">Nouvelle soumission</b>'
  +qSec("sPx","<i data-ic=calc></i>Temps et marge",'<div class="g2"><div><label>Temps de travail (min)</label><input id="qLab" type="number" min="0"></div><div><label>Marge visée (%)</label><input id="qMar" type="number" min="0" max="90"></div></div>'
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qTax" style="width:auto"> Ajouter TPS + TVQ au prix de vente</label>')
  +'<div id="qRes"></div>'
- +qSec("sPh","<i data-ic=camera></i>Photos et notes",'<div class="ph" id="qPh"></div><div class="row" style="margin-top:8px"><button id="qAddP" style="flex:1"><i data-ic=plus></i>Ajouter des photos</button></div><input type="file" id="qFile" accept="image/*" multiple hidden>'
+ +qSec("sPh","<i data-ic=camera></i>Photos et notes",'<div class="ph" id="qPh"></div><div class="row" style="margin-top:8px"><button id="qCamP" style="flex:1"><i data-ic=camera></i>Prendre une photo</button><button id="qAddP" style="flex:1"><i data-ic=plus></i>Galerie</button></div><input type="file" id="qFile" accept="image/*" multiple hidden><input type="file" id="qCam" accept="image/*" capture="environment" hidden>'
   +'<label>Notes</label><textarea id="qNotes" rows="2"></textarea>')
  +'<details class="sec"><summary><i data-ic=sliders></i>Paramètres du calcul</summary><div id="qCfg"></div></details>'
  +'<p class="hint" id="qMsg"></p>'
@@ -1098,6 +1098,7 @@ $("qSheet").addEventListener("click",function(e){var t=e.target;
  if(t.closest(".qsc")){startScan(qScanAdd);return}
  var qb=t.closest(".qs");if(qb){qpOpen(+qb.closest(".qline").dataset.i);return}
  var qp=t.closest(".qp");if(qp){qPk=qp.dataset.k;qRes();return}
+ if(t.closest("#qCamP")){$("qCam").click();return}
  if(t.closest("#qAddP")){$("qFile").click();return}
  var x=t.closest("#qPh .x"),v=t.closest("#qPh img");
  if(x){var it=QPH.splice(+x.dataset.x,1)[0];if(it.path)QPHdel.push(it.path);else if(it.url)URL.revokeObjectURL(it.url);qPhoto();return}
@@ -1105,7 +1106,7 @@ $("qSheet").addEventListener("click",function(e){var t=e.target;
  if(t.closest("#qCfgSave")){var inp=$("qCfg").querySelectorAll("input[data-c]");inp.forEach(function(el){var k=el.dataset.c,v=+el.value;
    if(k==="pw")QC.printers[+el.dataset.i].w=v;else if(k==="pu")QC.printers[+el.dataset.i].u=v;else QC[k]=v});
   saveQ();push("quotes",QC);qRes();toast("Paramètres enregistrés");return}});
-$("qFile").onchange=async function(){var fs=Array.prototype.slice.call(this.files);this.value="";
+$("qFile").onchange=$("qCam").onchange=async function(){var fs=Array.prototype.slice.call(this.files);this.value="";
  for(var i=0;i<fs.length;i++){try{var b=await compressImg(fs[i],1600,.82);QPH.push({blob:b,url:URL.createObjectURL(b)})}catch(e){toast("Photo ignorée : "+e.message)}}qPhoto()};
 async function qDoSave(){var btn=$("qSave");btn.disabled=true;
  try{var o=qFromForm();if(!o.name)o.name=(o.lines[0]&&o.lines[0].label)||"Impression";
