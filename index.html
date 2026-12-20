@@ -170,6 +170,7 @@ body:has(.modal.on){overflow:hidden}
 <div class="g2"><div><label>Diamètre</label><select id="fDia"><option>1.75</option><option>2.85</option></select></div>
 <div><label>Poids net (g)</label><input id="fNet" type="number" value="1000"></div></div>
 <div class="g2"><div><label>Prix au kg ($)</label><input id="fPrix" type="number" step="0.01" min="0" placeholder="ex. 25.99"></div><div></div></div>
+<div id="fQtyBox"><label>Quantité de bobines à ajouter</label><input id="fQty" type="number" min="1" max="50" value="1"><p class="hint">Chaque bobine reçoit son propre QR unique.</p></div>
 <label>Restant : <b id="pctTxt">100%</b></label>
 <input id="fPct" type="range" min="0" max="100" value="100">
 <div class="g2"><div><label>Poids de la bobine pesée (g)</label><input id="fWeigh" type="number" placeholder="optionnel"></div>
@@ -355,14 +356,18 @@ function openForm(id,code){
  $("fNet").value=s.net||1000;$("fPrix").value=s.prix||"";$("fTare").value=s.tare||250;$("fPct").value=s.pct==null?100:s.pct;
  $("fWeigh").value="";$("fNotes").value=s.notes||"";photoData=s.photo||"";showPhoto();
  $("fQr").innerHTML=cur?qrSvg(cur.id)+'<div class="hint">'+cur.id+"</div>":"";
- $("fDel").style.display=cur?"":"none";$("fPre").style.display=cur?"":"none";estimate();$("mForm").classList.add("on")}
+ $("fQty").value=1;$("fQtyBox").style.display=cur?"none":"";$("fDel").style.display=cur?"":"none";$("fPre").style.display=cur?"":"none";estimate();$("mForm").classList.add("on")}
 function saveF(){
  var o={code:$("fCode").value.trim(),brand:canonB($("fBrand").value),mat:$("fMat").value,color:$("fColor").value.trim(),hex:$("fHex").value,cs:$("fCs").value,cv:$("fCv").value.trim(),
   dia:$("fDia").value,net:+$("fNet").value||1000,tare:+$("fTare").value||0,pct:+$("fPct").value,prix:+$("fPrix").value||0,notes:$("fNotes").value.trim(),photo:photoData};
- if(cur)Object.assign(cur,o);else{o.id=uid();S.unshift(o)}
- save();push("spools",cur||o);render();$("mForm").classList.remove("on");return cur||o}
+ var added=[];
+ if(cur){Object.assign(cur,o);added=[cur]}else{var n=Math.min(50,Math.max(1,parseInt($("fQty").value)||1));
+  for(var i=0;i<n;i++){var c=Object.assign({},o);do{c.id=uid()}while(S.some(function(x){return x.id===c.id}));S.unshift(c);added.push(c)}
+  added.reverse()}
+ save();added.forEach(function(x){push("spools",x)});render();$("mForm").classList.remove("on");lastAdded=added;if(added.length>1)toast(added.length+" bobines ajoutées");return added[0]}
+var lastAdded=[];
 $("fSave").onclick=function(){saveF()};
-$("fSaveLab").onclick=function(){var s=saveF();labOne([{a:((s.brand||"")+" "+(s.mat||"")).trim(),b:s.color||"",id:s.id}],'<b>'+esc(s.brand)+" "+esc(s.mat)+"</b>",esc(s.color))};
+$("fSaveLab").onclick=function(){var s=saveF();labOne(lastAdded.map(function(x){return{a:((x.brand||"")+" "+(x.mat||"")).trim(),b:x.color||"",id:x.id}}),'<b>'+esc(s.brand)+" "+esc(s.mat)+"</b>",esc(s.color))};
 $("fCancel").onclick=function(){$("mForm").classList.remove("on")};
 $("fDel").onclick=function(){if($("fDel").dataset.sure!=="1"){$("fDel").dataset.sure="1";$("fDel").textContent="Confirmer ?";return}
  del("spools",cur.id);S=S.filter(function(s){return s!==cur});save();render();$("fDel").dataset.sure="";$("fDel").innerHTML="<i data-ic=trash></i>";$("mForm").classList.remove("on")};
