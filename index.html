@@ -165,7 +165,7 @@ body:has(.modal.on){overflow:hidden}
 <div class="g2"><div><label>Fabricant</label><select id="fBrandSel"></select><input id="fBrand" placeholder="Nom du fabricant" style="display:none;margin-top:6px"></div>
 <div><label>Matière</label><select id="fMat"><option>PLA</option><option>PLA+</option><option>PLA Silk</option><option>PLA Matte</option><option>PETG</option><option>PETG Silk</option><option>PETG Matte</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Nylon</option><option>PC</option><option>Autre</option></select></div></div>
 <datalist id="brands"></datalist>
-<div class="g2"><div><label>Couleur</label><input id="fColor" placeholder="ex. Noir mat"></div>
+<div class="g2"><div><label>Couleur</label><input id="fColor" list="colorsDl" placeholder="ex. Noir mat"><datalist id="colorsDl"></datalist></div>
 <div><label>Teinte</label><input id="fHex" type="color" value="#2563eb"></div></div>
 <button id="fPal" style="width:100%;margin-top:10px"><i data-ic=palette></i>Choisir dans un nuancier fabricant</button>
 <div class="g2"><div><label>Type de code couleur</label><select id="fCs"><option value="">Aucun</option><option>Bambu Lab</option><option>Polymaker</option><option>Sunlu</option><option>Elegoo</option><option>Pantone</option><option>RGB / HEX</option></select></div><div><label>Code couleur</label><input id="fCv"></div></div>
@@ -229,6 +229,7 @@ body:has(.modal.on){overflow:hidden}
 <div class="modal" id="mQ"><div class="sheet" id="qSheet"></div></div>
 <div class="modal" id="mQI"><div class="sheet"><h3 style="margin:0 0 6px">Lecture de la capture</h3><p class="hint" id="qiMsg"></p><div id="qiList"></div><label id="qiTime" style="display:none;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qiT" style="width:auto"><span></span></label><div class="row" style="margin-top:14px"><button class="p" id="qiOk" style="flex:2">Ajouter à la soumission</button><button id="qiNo" style="flex:1">Annuler</button></div></div></div>
 <div class="modal" id="mSl"><div class="sheet"><h3 style="margin:0 0 4px" id="slT"></h3><p class="hint" id="slS" style="margin:0 0 8px"></p><div style="display:flex;gap:8px;margin-bottom:8px"><input id="slQ" type="search" placeholder="Chercher : marque, couleur, code…" autocomplete="off" style="flex:1"><button id="slScan" type="button"><i data-ic=scan></i>Scanner</button></div><div id="slList" style="max-height:48vh;overflow-y:auto"></div><button id="slClr" type="button" style="margin-top:8px;width:100%"><i data-ic=trash></i>Vider cet emplacement</button></div></div>
+<div class="modal" id="mSc"><div class="sheet"><h3 style="margin:0 0 4px">Code déjà connu</h3><p class="hint" id="scT"></p><div id="scList"></div><button id="scAdd" type="button" class="p" style="width:100%;margin-top:8px"><i data-ic=plus></i>Ajouter une autre bobine identique</button><button id="scNo" type="button" style="width:100%;margin-top:8px">Annuler</button></div></div>
 <div class="modal" id="mQE"><div class="sheet"><h3 style="margin:0 0 8px">Choisir une pièce</h3><input id="qeQ" type="search" placeholder="Rechercher : nom, catégorie, tension, code…" autocomplete="off"><div id="qeChips" class="qpc"></div><div id="qeList" style="max-height:55vh;overflow-y:auto"></div><button id="qeMan" type="button" class="qpman"><i data-ic=pencil></i>Autre pièce (saisie manuelle)</button></div></div>
 <div class="modal" id="mQP"><div class="sheet" id="qpSheet"><h3 style="margin:0 0 8px">Choisir un filament</h3><input id="qpQ" type="search" placeholder="Rechercher : couleur, matière, fabricant…" autocomplete="off"><div id="qpChips" class="qpc"></div><div id="qpList"></div><button id="qpMan" type="button" class="qpman"><i data-ic=pencil></i>Autre filament (saisie manuelle)</button></div></div>
 <div class="modal" id="mPr"><div class="sheet" id="prSheet"></div></div>
@@ -351,12 +352,12 @@ $("fPhoto").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileR
   photoData=c.toDataURL("image/jpeg",.7);showPhoto()};im.src=r.result};r.readAsDataURL(f)};
 function showPhoto(){var p=$("photo");if(photoData){p.src=photoData;p.style.display="block"}else p.style.display="none"}
 
-function openForm(id,code){
- cur=id?S.filter(function(s){return s.id===id})[0]:null;var s=cur||{};
- $("fTitle").textContent=cur?"Modifier la bobine":"Nouvelle bobine";
+function openForm(id,code,tpl){
+ cur=id?S.filter(function(s){return s.id===id})[0]:null;var s=cur||tpl||{};
+ $("fTitle").textContent=cur?"Modifier la bobine":tpl?"Nouvelle bobine (copie)":"Nouvelle bobine";var cd=document.getElementById("colorsDl");if(cd)cd.innerHTML=uniq("color").map(function(b){return'<option value="'+esc(b)+'">'}).join("");
  $("fCode").value=s.code||code||"";$("fBrand").value=s.brand||"";brandChips();$("fMat").value=s.mat||"PLA";
  $("fColor").value=s.color||"";$("fHex").value=s.hex||"#2563eb";$("fCs").value=s.cs||"";$("fCv").value=s.cv||"";csHint();$("fDia").value=s.dia||"1.75";
- $("fNet").value=s.net||1000;$("fPrix").value=s.prix||"";$("fTare").value=s.tare||250;$("fPct").value=s.pct==null?100:s.pct;
+ $("fNet").value=s.net||1000;$("fPrix").value=s.prix||"";$("fTare").value=s.tare||250;$("fPct").value=(tpl&&!cur)||s.pct==null?100:s.pct;
  $("fWeigh").value="";$("fNotes").value=s.notes||"";photoData=s.photo||"";showPhoto();
  $("fQr").innerHTML=cur?qrSvg(cur.id)+'<div class="hint">'+cur.id+"</div>":"";
  $("fQty").value=1;$("fQtyBox").style.display=cur?"none":"";$("fDel").style.display=cur?"":"none";$("fPre").style.display=cur?"":"none";estimate();$("mForm").classList.add("on")}
@@ -389,8 +390,18 @@ $("scanClose").onclick=stopScan;
 function handleScan(t){
  var e=E.filter(function(x){return x.id===t||x.code===t})[0];
  if(e){setM("e");toast("Composant retrouvé");return openFormE(e.id)}
- var s=S.filter(function(x){return x.id===t||x.code===t})[0];
- if(s){setM("f");toast("Bobine retrouvée");openForm(s.id)}else{toast("Nouveau code détecté");M==="e"?openFormE(null,t):openForm(null,t)}}
+ var s=S.filter(function(x){return x.id===t})[0];
+ if(s){setM("f");toast("Bobine retrouvée");return openForm(s.id)}
+ var m=S.filter(function(x){return x.code===t});
+ if(m.length){scOpen(m);return}
+ toast("Nouveau code détecté");M==="e"?openFormE(null,t):(setM("f"),openForm(null,t))}
+var scM=[];
+function scOpen(m){scM=m;$("scT").textContent=m.length+" bobine"+(m.length>1?"s":"")+" avec ce code-barres. Touche-en une pour ouvrir sa fiche, ou ajoute-en une nouvelle.";
+ $("scList").innerHTML=m.slice(0,8).map(function(x){return'<div class="hrow" data-id="'+esc(x.id)+'"><div class="sw" style="background:'+esc(x.hex)+'"></div><div class="m"><div>'+esc([x.brand,x.mat,x.color].filter(Boolean).join(" · "))+"</div><small>"+Math.round((+x.net||0)*(+x.pct||0)/100)+" g · "+esc(x.id)+"</small></div></div>"}).join("");
+ $("mSc").classList.add("on")}
+$("scList").addEventListener("click",function(e){var r=e.target.closest(".hrow");if(!r)return;$("mSc").classList.remove("on");setM("f");openForm(r.dataset.id)});
+$("scAdd").onclick=function(){$("mSc").classList.remove("on");setM("f");openForm(null,"",scM[0])};
+$("scNo").onclick=function(){$("mSc").classList.remove("on")};
 $("bScan").onclick=function(){startScan(handleScan)};
 $("fScan").onclick=function(){startScan(function(t){$("fCode").value=t;toast("Code ajouté")})};
 
