@@ -430,6 +430,8 @@ function drawRound(doc,l,D){
  doc.setFont("helvetica","normal");doc.setFontSize(7);
  var b=doc.splitTextToSize(l.b,tw*0.92).slice(0,1);doc.text(b,cx,ty,al);ty+=3;
  doc.setFontSize(5.5);doc.text(l.id,cx,ty,al)}
+function labUse(f){if(f!=="rond51")return;var it=E.filter(function(e){return e.labFmt==="rond51"})[0];if(!it)return;
+ it.qty=Math.max(0,(+it.qty||0)-LABS.length);saveE();push("electronics",it);if(M==="e")render();toast(LABS.length+" étiquette(s) retirée(s) du stock · reste "+it.qty)}
 function mkPdf(){
  if(!LABS.length)return toast("Aucune étiquette à imprimer");
  if(!window.jspdf)return toast("Bibliothèque PDF non chargée : vérifie ta connexion");
@@ -442,6 +444,7 @@ function mkPdf(){
   if(f==="a4"){if(i>0&&k===0)doc.addPage();x=mx+(k%cols)*(W+gx);y=my+Math.floor(k/cols)*(H+gy)}
   else if(i>0)doc.addPage([W,H],"landscape");
   drawLab(doc,l,x,y,W,H,f==="a4")});
+ labUse(f);
  var name="etiquettes-qr.pdf",file=new File([doc.output("blob")],name,{type:"application/pdf"});
  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Étiquettes QR"}).catch(function(e){if(e&&e.name!=="AbortError")doc.save(name)});
  else doc.save(name)}
