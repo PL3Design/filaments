@@ -129,6 +129,7 @@ header.nt .hc{transition:none}
 <textarea id="fNotes" rows="2"></textarea>
 <button id="fPre" style="width:100%;margin-top:10px">⚙️ Réglages d’impression de cette bobine</button>
 <div class="qrbox" id="fQr"></div>
+<button id="fSaveLab" style="width:100%;margin-top:14px">🏷️ Enregistrer et imprimer l’étiquette</button>
 <div class="row" style="margin-top:14px"><button class="p" id="fSave" style="flex:2">Enregistrer</button><button id="fCancel" style="flex:1">Annuler</button><button class="d" id="fDel">🗑</button></div>
 </div></div>
 
@@ -151,6 +152,7 @@ header.nt .hc{transition:none}
 <button id="eAdd" style="width:100%;margin-top:8px">＋ Ajouter des photos</button>
 <input type="file" id="eFile" accept="image/*" multiple hidden><p class="hint" id="eMsg"></p>
 <div class="qrbox" id="eQr"></div>
+<button id="eSaveLab" style="width:100%;margin-top:14px">🏷️ Enregistrer et imprimer l’étiquette</button>
 <div class="row" style="margin-top:14px"><button class="p" id="eSave" style="flex:2">Enregistrer</button><button id="eCancel" style="flex:1">Annuler</button><button class="d" id="eDel">🗑</button></div>
 </div></div>
 
@@ -296,11 +298,13 @@ function openForm(id,code){
  $("fWeigh").value="";$("fNotes").value=s.notes||"";photoData=s.photo||"";showPhoto();
  $("fQr").innerHTML=cur?qrSvg(cur.id)+'<div class="hint">'+cur.id+"</div>":"";
  $("fDel").style.display=cur?"":"none";$("fPre").style.display=cur?"":"none";estimate();$("mForm").classList.add("on")}
-$("fSave").onclick=function(){
+function saveF(){
  var o={code:$("fCode").value.trim(),brand:canonB($("fBrand").value),mat:$("fMat").value,color:$("fColor").value.trim(),hex:$("fHex").value,cs:$("fCs").value,cv:$("fCv").value.trim(),
   dia:$("fDia").value,net:+$("fNet").value||1000,tare:+$("fTare").value||0,pct:+$("fPct").value,prix:+$("fPrix").value||0,notes:$("fNotes").value.trim(),photo:photoData};
  if(cur)Object.assign(cur,o);else{o.id=uid();S.unshift(o)}
- save();push("spools",cur||o);render();$("mForm").classList.remove("on")};
+ save();push("spools",cur||o);render();$("mForm").classList.remove("on");return cur||o}
+$("fSave").onclick=function(){saveF()};
+$("fSaveLab").onclick=function(){var s=saveF();labOne([{a:((s.brand||"")+" "+(s.mat||"")).trim(),b:s.color||"",id:s.id}],'<b>'+esc(s.brand)+" "+esc(s.mat)+"</b>",esc(s.color))};
 $("fCancel").onclick=function(){$("mForm").classList.remove("on")};
 $("fDel").onclick=function(){if($("fDel").dataset.sure!=="1"){$("fDel").dataset.sure="1";$("fDel").textContent="Confirmer ?";return}
  del("spools",cur.id);S=S.filter(function(s){return s!==cur});save();render();$("fDel").dataset.sure="";$("fDel").textContent="🗑";$("mForm").classList.remove("on")};
@@ -334,6 +338,11 @@ $("bLab").onclick=function(){
 $("labClose").onclick=function(){$("mLab").classList.remove("on")};
 $("labClear").onclick=function(){SEL={};selUpd();render();$("mLab").classList.remove("on")};
 var LABS=[];
+function labOne(L,t1,t2){LABS=L;
+ $("labels").innerHTML=L.map(function(l){return'<div class="lab">'+qrSvg(l.id)+"<div>"+t1+"</div><div>"+t2+"</div><div>"+l.id+"</div></div>"}).join("");
+ $("mLab").classList.add("on")}
+try{var lf=localStorage.getItem("labFmt");if(lf)$("labFmt").value=lf}catch(e){}
+$("labFmt").onchange=function(){try{localStorage.setItem("labFmt",this.value)}catch(e){}};
 function drawLab(doc,l,x,y,W,H,box){
  var q=qrcode(0,"M");q.addData(l.id);q.make();
  var n=q.getModuleCount(),vert=W/H<1.4,k=Math.max(1,Math.min(H/30,1.6)),qs=vert?H*0.52:Math.min(H-5,W*0.45),
@@ -421,9 +430,12 @@ $("eSave").onclick=async function(){var btn=$("eSave");btn.disabled=true;
   if(curE)Object.assign(curE,o);else{o.id=id;E.unshift(o)}
   saveE();push("electronics",curE||o);
   if(EPHdel.length&&sb&&user)sb.storage.from(BUCKET).remove(EPHdel).catch(function(){});
-  render();$("mEl").classList.remove("on")
+  render();$("mEl").classList.remove("on");if(eAfter)eAfter(curE||o)
  }catch(e){$("eMsg").textContent="Enregistrement impossible : "+(e&&e.message||e)}
  btn.disabled=false};
+var eAfter=null;
+$("eSaveLab").onclick=function(){eAfter=function(e){labOne([{a:e.name||"",b:((e.cat||"")+" "+(e.volt||"")).trim(),id:e.id}],"<b>"+esc(e.name)+"</b>",esc(e.cat)+" "+esc(e.volt))};
+ $("eSave").onclick().finally(function(){eAfter=null})};
 $("eCancel").onclick=function(){$("mEl").classList.remove("on")};
 $("eDel").onclick=function(){if($("eDel").dataset.sure!=="1"){$("eDel").dataset.sure="1";$("eDel").textContent="Confirmer ?";return}
  var eps=(curE&&curE.photos)||[];if(eps.length&&sb&&user)sb.storage.from(BUCKET).remove(eps).catch(function(){});
