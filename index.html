@@ -43,6 +43,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.htile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;cursor:pointer}.htile b{display:block;font-size:26px;line-height:1.1}.htile small{color:var(--mut)}.htile.warn b{color:var(--bad)}
 .hhi{padding:6px 2px 12px}.hhi h2{margin:0;font-size:22px}.hhi div{color:var(--mut);font-size:14px;text-transform:capitalize}
 .pcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px}.pcard .ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.pcard .ph span{font-size:13px;color:var(--mut)}.pslots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 6px}.pslot{text-align:center;cursor:pointer;min-width:0}.pslot .c{width:38px;height:38px;border-radius:50%;margin:0 auto 3px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);background-clip:padding-box}.pslot.e .c{border:1.5px dashed var(--mut);background:transparent}.pslot small{display:block;font-size:10px;line-height:1.15;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}.selbar span{flex:1;min-width:90px;color:var(--mut)}.selbar button{padding:7px 12px;font-size:13px}
 .hsec{font-weight:700;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}.hsec span{font-weight:400;font-size:13px;color:var(--mut)}
 .hrow{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer}.hrow .sw{width:26px;height:26px;border-radius:50%;flex:none;border:1px solid var(--bd)}.hrow .m{flex:1;min-width:0}.hrow .m div:first-child{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow small{color:var(--mut)}
 .hq{display:flex;gap:8px;margin-bottom:4px}.hq button{flex:1}
@@ -145,7 +146,7 @@ body:has(.modal.on){overflow:hidden}
 </div></div>
 </header>
 <div id="hSp"></div>
-<main><div id="list"></div></main>
+<main><div id="selBar" class="selbar" style="display:none"></div><div id="list"></div></main>
 <div class="fab"><button id="bLab"><i data-ic=tag></i>Étiquettes</button><button id="bScan" class="p"><i data-ic=scan></i>Scanner</button><button id="bAdd" class="p" aria-label="Ajouter"><i data-ic=plus></i></button></div>
 
 <div class="modal" id="mScan"><div class="sheet">
@@ -263,7 +264,7 @@ function brandChips(){var v=$("fBrand").value.trim(),seen={},L=[],sel=$("fBrandS
  sel.value=v||"";$("fBrand").style.display="none"}
 $("fBrandSel").onchange=function(){var b=$("fBrand");if(this.value==="__o"){b.value="";b.style.display="";b.focus()}else{b.value=this.value;b.style.display="none"}};
 function foldGet(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
-var SEL={};function selUpd(){var n=Object.keys(SEL).length;$("bLab").innerHTML="<i data-ic=tag></i>Étiquettes"+(n?" ("+n+")":"")}function pickAll(L,A){var P=A.filter(function(x){return SEL[x.id]});return P.length?P:L}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
+var SEL={};function selUpd(){selBar();var n=Object.keys(SEL).length;$("bLab").innerHTML="<i data-ic=tag></i>Étiquettes"+(n?" ("+n+")":"")}function pickAll(L,A){var P=A.filter(function(x){return SEL[x.id]});return P.length?P:L}function pick(L){var P=L.filter(function(x){return SEL[x.id]});return P.length?P:L}
 function foldSet(k,v){var f=foldGet();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
 function foldAll(shut){var f=foldGet();document.querySelectorAll("#list .grp").forEach(function(g){g.classList.toggle("shut",shut);if(g.nextElementSibling)g.nextElementSibling.classList.toggle("shut",shut);if(shut)f[g.dataset.k]=1;else delete f[g.dataset.k]});try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
 $("bOpenAll").onclick=function(){foldAll(false)};$("bShutAll").onclick=function(){foldAll(true)};
@@ -1240,6 +1241,14 @@ function goH(el){var g=el.dataset.go,i=el.dataset.i;
  if(g==="ee"){setM("e");if(i&&E.some(function(x){return x.id===i}))openFormE(i);return}
  setM(g);window.scrollTo(0,0)}
 
+
+function selIds(){return Array.prototype.map.call($("list").querySelectorAll(".card[data-id] .sel"),function(x){return x.closest(".card").dataset.id})}
+function selBar(){var b=$("selBar");if(!b)return;var ids=(M==="f"||M==="e")?selIds():[],n=Object.keys(SEL).length;
+ if(!ids.length&&!n){b.style.display="none";return}
+ var all=ids.length&&ids.every(function(i){return SEL[i]});
+ b.style.display="flex";b.innerHTML="<span>"+(n?n+" sélectionné"+(n>1?"s":""):"Aucune sélection")+"</span>"+(ids.length&&!all?'<button type="button" id="sbAll">Tout sélectionner ('+ids.length+")</button>":"")+(n?'<button type="button" id="sbNone" class="p">Tout désélectionner</button>':"")}
+$("selBar").addEventListener("click",function(e){var t=e.target.id;if(t==="sbAll"){selIds().forEach(function(i){SEL[i]=1})}else if(t==="sbNone"){SEL={}}else return;selUpd();render()});
+new MutationObserver(selBar).observe($("list"),{childList:true});
 var PSL={h3c:9,h2d:5,p1s:4},slK="",slN=0;
 function prLoad(k){var L=(QC.load&&QC.load[k])||[],n=PSL[k]||4,r=[];for(var i=0;i<n;i++)r.push(L[i]||"");return r}
 function prHtml(){var h='<div class="hsec"><span class="hl"><i data-ic=printer></i>Imprimantes</span><span>filaments chargés</span></div>';
