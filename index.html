@@ -370,7 +370,7 @@ function saveF(){
  save();added.forEach(function(x){push("spools",x)});render();$("mForm").classList.remove("on");lastAdded=added;if(added.length>1)toast(added.length+" bobines ajoutées");return added[0]}
 var lastAdded=[];
 $("fSave").onclick=function(){saveF()};
-$("fSaveLab").onclick=function(){var s=saveF();labOne(lastAdded.map(function(x){return{a:((x.brand||"")+" "+(x.mat||"")).trim(),b:x.color||"",id:x.id}}),'<b>'+esc(s.brand)+" "+esc(s.mat)+"</b>",esc(s.color))};
+$("fSaveLab").onclick=function(){var s=saveF();labOne(lastAdded.map(function(x){return{a:((x.brand||"")+" "+(x.mat||"")).trim(),b:lbC(x),id:x.id}}),'<b>'+esc(s.brand)+" "+esc(s.mat)+"</b>",esc(lbC(s)))};
 $("fCancel").onclick=function(){$("mForm").classList.remove("on")};
 $("fDel").onclick=function(){if($("fDel").dataset.sure!=="1"){$("fDel").dataset.sure="1";$("fDel").textContent="Confirmer ?";return}
  del("spools",cur.id);S=S.filter(function(s){return s!==cur});save();render();$("fDel").dataset.sure="";$("fDel").innerHTML="<i data-ic=trash></i>";$("mForm").classList.remove("on")};
@@ -398,12 +398,13 @@ $("bLab").onclick=function(){
  var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
  var L=S.filter(function(s){return(!b||s.brand===b)&&(!m||s.mat===m)&&(!q||[s.brand,s.color,s.code,s.id,s.mat,s.notes,s.cs,s.cv].join(" ").toLowerCase().indexOf(q)>=0)});
  L=pickAll(L,S);
- LABS=L.map(function(s){return{a:((s.brand||"")+" "+(s.mat||"")).trim(),b:s.color||"",id:s.id}});
- $("labels").innerHTML=L.length?L.map(function(s){return'<div class="lab">'+qrSvg(s.id)+"<div><b>"+esc(s.brand)+" "+esc(s.mat)+"</b></div><div>"+esc(s.color)+"</div><div>"+s.id+"</div></div>"}).join(""):'<div class="empty">Aucune bobine à étiqueter.</div>';
+ LABS=L.map(function(s){return{a:((s.brand||"")+" "+(s.mat||"")).trim(),b:lbC(s),id:s.id}});
+ $("labels").innerHTML=L.length?L.map(function(s){return'<div class="lab">'+qrSvg(s.id)+"<div><b>"+esc(s.brand)+" "+esc(s.mat)+"</b></div><div>"+esc(lbC(s))+"</div><div>"+s.id+"</div></div>"}).join(""):'<div class="empty">Aucune bobine à étiqueter.</div>';
  $("mLab").classList.add("on")};
 $("labClose").onclick=function(){$("mLab").classList.remove("on")};
 $("labClear").onclick=function(){SEL={};selUpd();render();$("mLab").classList.remove("on")};
 var LABS=[];
+function lbC(s){return[s.color||"",s.cv||""].filter(Boolean).join(" · ")}
 function labOne(L,t1,t2){LABS=L;
  $("labels").innerHTML=L.map(function(l){return'<div class="lab">'+qrSvg(l.id)+"<div>"+t1+"</div><div>"+t2+"</div><div>"+l.id+"</div></div>"}).join("");
  $("mLab").classList.add("on")}
