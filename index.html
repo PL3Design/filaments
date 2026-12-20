@@ -90,7 +90,14 @@ input,select{min-height:44px}textarea{min-height:44px}
 input[type=range]{min-height:0}input[type=checkbox]{min-height:0}
 #q{padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat 12px 50%/18px}
 h1{font-size:21px;letter-spacing:-.01em}
-#ttl{display:inline-flex;align-items:center;gap:10px}
+h1{gap:8px;flex-wrap:nowrap}
+#ttl{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+#ttl .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn{display:flex;align-items:center;gap:4px;flex:none}
+#count{font-size:12px;white-space:nowrap;padding:3px 8px}
+#bOpenAll,#bShutAll{white-space:nowrap;font-size:14px;padding:8px 10px;min-height:40px}
+#fb,#fm{font-size:15px}
+@media (max-width:400px){h1{font-size:19px}.ib{width:36px;height:36px}#ttl i[data-ic]{width:32px;height:32px;padding:6px}}
 #ttl i[data-ic]{width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:10px;background:var(--acs);color:var(--ac)}
 .ib{width:40px;height:40px;padding:0;color:var(--tx)}.ib i[data-ic]{width:20px;height:20px}
 #count{background:var(--bd);border-radius:999px;padding:3px 10px;font-weight:500}#count:empty{display:none}
@@ -127,7 +134,7 @@ body:has(.modal.on){overflow:hidden}
 <body>
 <header>
 <div class="hc" id="hT1"><div>
-<h1><span id="ttl"><i data-ic=home></i>Accueil</span> <span><span class="hint" id="count"></span> <button id="bSync" class="ib" aria-label="Synchroniser"><i data-ic=cloud></i></button> <button id="bMenu" class="ib" aria-label="Menu"><i data-ic=more></i></button></span></h1>
+<h1><span id="ttl"><i data-ic=home></i><span class="tt">Accueil</span></span><span class="hbtn"><span class="hint" id="count"></span> <button id="bSync" class="ib" aria-label="Synchroniser"><i data-ic=cloud></i></button> <button id="bMenu" class="ib" aria-label="Menu"><i data-ic=more></i></button></span></h1>
 </div></div>
 <div id="menu"><button id="tH" class="p"><i data-ic=home></i>Accueil</button><button id="tF"><i data-ic=spool></i>Filaments</button><button id="tE"><i data-ic=cpu></i>Électronique</button><button id="tC"><i data-ic=palette></i>Couleurs</button><button id="tQ"><i data-ic=calc></i>Prix</button><button id="tP"><i data-ic=sliders></i>Réglages</button></div>
 <input id="q" type="search" placeholder="Rechercher : couleur, code, fabricant…">
@@ -449,7 +456,7 @@ function renderE(){
   var low=e.low>0&&e.qty<=e.low;
   return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||ICO.Autre)+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.cable?" · câble "+esc(e.cable).toLowerCase():"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · <i data-ic=camera></i> "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur + ou Scanner pour commencer.")+"</div>"}
-function setM(m){M=m;$("ttl").innerHTML=m==="h"?"<i data-ic=home></i>Accueil":m==="e"?"<i data-ic=cpu></i>Mon électronique":m==="p"?"<i data-ic=sliders></i>Mes réglages":m==="c"?"<i data-ic=palette></i>Mes couleurs":m==="q"?"<i data-ic=calc></i>Mes prix":"<i data-ic=spool></i>Mes filaments";if(window.navTab)navTab(m);$("menu").classList.remove("on");$("tH").className=m==="h"?"p":"";$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tC").className=m==="c"?"p":"";$("tQ").className=m==="q"?"p":"";$("fm").style.display=m==="q"?"none":"";$("bOpenAll").parentNode.style.display=(m==="c"||m==="q")?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
+function setM(m){M=m;$("ttl").innerHTML=m==="h"?"<i data-ic=home></i><span class=tt>Accueil</span>":m==="e"?"<i data-ic=cpu></i><span class=tt>Électronique</span>":m==="p"?"<i data-ic=sliders></i><span class=tt>Réglages</span>":m==="c"?"<i data-ic=palette></i><span class=tt>Couleurs</span>":m==="q"?"<i data-ic=calc></i><span class=tt>Prix</span>":"<i data-ic=spool></i><span class=tt>Filaments</span>";if(window.navTab)navTab(m);$("menu").classList.remove("on");$("tH").className=m==="h"?"p":"";$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tC").className=m==="c"?"p":"";$("tQ").className=m==="q"?"p":"";$("fm").style.display=m==="q"?"none":"";$("bOpenAll").parentNode.style.display=(m==="c"||m==="q")?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
  $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="c"||m==="q")?"none":"";$("q").style.display=$("hT2").style.display=document.querySelector(".fab").style.display=m==="h"?"none":"";
  $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":m==="p"?"Rechercher : matière, fabricant, imprimante, valeur…":m==="c"?"Rechercher une couleur…":m==="q"?"Rechercher : nom, couleur, imprimante…":"Rechercher : couleur, code, fabricant…";render();var hh=document.querySelector("header");hh.classList.remove("hid");window.scrollTo(0,0);if(window.measureHdr)measureHdr();setTimeout(function(){if(window.measureHdr)measureHdr()},60)}
 $("tH").onclick=function(){setM("h")};$("tF").onclick=function(){setM("f")};$("tC").onclick=function(){setM("c")};$("tE").onclick=function(){setM("e")};
