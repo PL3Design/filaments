@@ -39,6 +39,11 @@ main{padding:12px 14px 90px;max-width:760px;margin:auto}
 .sheet{background:var(--bg);width:100%;max-width:620px;max-height:94%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.htile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;cursor:pointer}.htile b{display:block;font-size:26px;line-height:1.1}.htile small{color:var(--mut)}.htile.warn b{color:var(--bad)}
+.hhi{padding:6px 2px 12px}.hhi h2{margin:0;font-size:22px}.hhi div{color:var(--mut);font-size:14px;text-transform:capitalize}
+.hsec{font-weight:700;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}.hsec span{font-weight:400;font-size:13px;color:var(--mut)}
+.hrow{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer}.hrow .sw{width:26px;height:26px;border-radius:50%;flex:none;border:1px solid var(--bd)}.hrow .m{flex:1;min-width:0}.hrow .m div:first-child{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow small{color:var(--mut)}
+.hq{display:flex;gap:8px;margin-bottom:4px}.hq button{flex:1}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
 .grp{display:flex;align-items:center;gap:8px;padding:10px 4px;margin:6px 0;cursor:pointer;border-bottom:1px solid var(--bd);user-select:none}.grp .sum{margin-left:auto;font-size:14px;color:var(--mut);text-align:right}.arr{display:inline-block;transition:transform .15s}.grp.shut .arr{transform:rotate(-90deg)}.gb.shut{display:none}.grp.sub{padding-left:20px;font-size:15px;margin:2px 0;border-bottom:1px dashed var(--bd)}.gb.sub{padding-left:8px}.sel,.gsel{width:22px;height:22px;flex:none;padding:0;accent-color:var(--ac)}
 #photo{max-width:100%;max-height:200px;border-radius:10px;margin-top:8px;display:none}
@@ -77,9 +82,9 @@ header.nt .hc{transition:none}
 <body>
 <header>
 <div class="hc" id="hT1"><div>
-<h1><span id="ttl">🧵 Mes filaments</span> <span><span class="hint" id="count"></span> <button id="bSync" style="padding:4px 10px;font-size:13px">☁️</button> <button id="bMenu" aria-label="Menu" style="padding:4px 12px;font-size:20px;line-height:1">⋮</button></span></h1>
+<h1><span id="ttl">🏠 Accueil</span> <span><span class="hint" id="count"></span> <button id="bSync" style="padding:4px 10px;font-size:13px">☁️</button> <button id="bMenu" aria-label="Menu" style="padding:4px 12px;font-size:20px;line-height:1">⋮</button></span></h1>
 </div></div>
-<div id="menu"><button id="tF" class="p">🧵 Filaments</button><button id="tE">🔌 Électronique</button><button id="tC">🎨 Couleurs</button><button id="tQ">💲 Prix</button><button id="tP">⚙️ Réglages</button></div>
+<div id="menu"><button id="tH" class="p">🏠 Accueil</button><button id="tF">🧵 Filaments</button><button id="tE">🔌 Électronique</button><button id="tC">🎨 Couleurs</button><button id="tQ">💲 Prix</button><button id="tP">⚙️ Réglages</button></div>
 <input id="q" type="search" placeholder="Rechercher : couleur, code, fabricant…">
 <div class="hc" id="hT2"><div>
 <div class="row" style="margin-top:8px"><select id="fb" style="flex:1"></select><select id="fm" style="flex:1"></select></div>
@@ -213,7 +218,7 @@ function plur(n,a,b){return n+" "+(n>1?b:a)}
 function rsumTxt(a){var f=0,e=0,v=0,g=0;a.forEach(function(x){g+=Math.round(x.net*x.pct/100);if(x.pct<=0)v++;else if(x.pct>=98)f++;else e++});
  var p=[];if(f)p.push(plur(f,"pleine","pleines"));if(e)p.push(plur(e,"entamée","entamées"));if(v)p.push(plur(v,"vide","vides"));
  return'<div class="rsum">🧵 '+plur(a.length,"bobine","bobines")+" : "+p.join(", ")+" · "+g+" g en tout</div>"}
-function render(){if(M==="q")return renderQ();if(M==="c")return renderC();if(M==="e")return renderE();if(M==="p")return renderP();
+function render(){if(M==="h")return renderH();if(M==="q")return renderQ();if(M==="c")return renderC();if(M==="e")return renderE();if(M==="p")return renderP();
  opts($("fb"),"Tous les fabricants",uniq("brand"));opts($("fm"),"Toutes matières",uniq("mat"));
  $("brands").innerHTML=uniq("brand").map(function(b){return'<option value="'+esc(b)+'">'}).join("");
  var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
@@ -256,7 +261,7 @@ function cgShow(kk,refresh){var g=S.filter(function(x){return cgKey(x)===kk});if
  $("mCg").classList.add("on")}
 $("cgSheet").onclick=function(e){if(e.target.closest("#cgClose")){$("mCg").classList.remove("on");return}var c=e.target.closest(".card");if(c){$("mCg").classList.add("hid");openForm(c.dataset.id)}};
 new MutationObserver(function(){if(!$("mForm").classList.contains("on"))$("mCg").classList.remove("hid")}).observe($("mForm"),{attributes:true,attributeFilter:["class"]});
-$("list").onclick=function(e){var t=e.target;
+$("list").onclick=function(e){var t=e.target;if(M==="h"){var hg=t.closest("[data-go]");if(hg)goH(hg);return}
  var up=function(gb){while(gb){var h=gb.previousElementSibling.querySelector(".gsel");h.checked=Array.prototype.every.call(gb.querySelectorAll(".sel"),function(x){return x.checked});gb=gb.parentElement.closest(".gb")}};
  if(t.classList.contains("sel")){var id=t.closest(".card").dataset.id;if(t.checked)SEL[id]=1;else delete SEL[id];up(t.closest(".gb"));selUpd();return}
  if(t.classList.contains("gsel")){var gh=t.closest(".grp"),gb2=gh.nextElementSibling;
@@ -369,7 +374,7 @@ function mkPdf(){
  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Étiquettes QR"}).catch(function(e){if(e&&e.name!=="AbortError")doc.save(name)});
  else doc.save(name)}
 $("labPdf").onclick=mkPdf;$("labPrint").onclick=function(){window.print()};
-var M="f",E=[],curE=null;
+var M="h",E=[],curE=null;
 try{E=JSON.parse(localStorage.getItem("elec3d")||"[]")}catch(e){E=[]}
 function saveE(){try{localStorage.setItem("elec3d",JSON.stringify(E))}catch(e){toast("Stockage plein")}}
 var ICO={"Bande LED":"💡","Batterie LiPo":"🔋","Résistance":"🟫","Condensateur":"⚡","Capteur":"📡","Connecteur":"🔌","Câble":"🧵","Microcontrôleur":"🧠","Diode":"🔻","Transistor":"🔀","Interrupteur":"🔘","Quincaillerie":"🔩","Écran":"🖥️","Autre":"📦"};
@@ -384,10 +389,10 @@ function renderE(){
   var low=e.low>0&&e.qty<=e.low;
   return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||"📦")+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.cable?" · câble "+esc(e.cable).toLowerCase():"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · 📷 "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+e.qty+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Appuie sur ＋ ou 📷 pour commencer.")+"</div>"}
-function setM(m){M=m;$("ttl").textContent=m==="e"?"🔌 Mon électronique":m==="p"?"⚙️ Mes réglages":m==="c"?"🎨 Mes couleurs":m==="q"?"💲 Mes prix":"🧵 Mes filaments";$("menu").classList.remove("on");$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tC").className=m==="c"?"p":"";$("tQ").className=m==="q"?"p":"";$("fm").style.display=m==="q"?"none":"";$("bOpenAll").parentNode.style.display=(m==="c"||m==="q")?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
- $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="c"||m==="q")?"none":"";
+function setM(m){M=m;$("ttl").textContent=m==="h"?"🏠 Accueil":m==="e"?"🔌 Mon électronique":m==="p"?"⚙️ Mes réglages":m==="c"?"🎨 Mes couleurs":m==="q"?"💲 Mes prix":"🧵 Mes filaments";$("menu").classList.remove("on");$("tH").className=m==="h"?"p":"";$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tC").className=m==="c"?"p":"";$("tQ").className=m==="q"?"p":"";$("fm").style.display=m==="q"?"none":"";$("bOpenAll").parentNode.style.display=(m==="c"||m==="q")?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
+ $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="c"||m==="q")?"none":"";$("q").style.display=$("hT2").style.display=document.querySelector(".fab").style.display=m==="h"?"none":"";
  $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":m==="p"?"Rechercher : matière, fabricant, imprimante, valeur…":m==="c"?"Rechercher une couleur…":m==="q"?"Rechercher : nom, couleur, imprimante…":"Rechercher : couleur, code, fabricant…";render()}
-$("tF").onclick=function(){setM("f")};$("tC").onclick=function(){setM("c")};$("tE").onclick=function(){setM("e")};
+$("tH").onclick=function(){setM("h")};$("tF").onclick=function(){setM("f")};$("tC").onclick=function(){setM("c")};$("tE").onclick=function(){setM("e")};
 function catHint(){var c=$("eCat").value;$("eSpec").placeholder=HINT[c]||"";
  $("eHint").textContent=c==="Batterie LiPo"?"⚠️ LiPo : contrôle régulièrement l’absence de gonflement, stocke-la vers 3,8 V par élément et ne la décharge jamais à fond.":""}
 $("eCat").onchange=catHint;
@@ -465,7 +470,9 @@ var SB_URL="https://pptqioprphtbaqmjlmkn.supabase.co",SB_KEY="sb_publishable_1OL
 try{pend=JSON.parse(localStorage.getItem("q3d")||"[]")}catch(e){pend=[]}
 function savePend(){try{localStorage.setItem("q3d",JSON.stringify(pend))}catch(e){}}
 function setSync(t){$("bSync").textContent=t}
-function push(t,o){pend=pend.filter(function(p){return!(p.t===t&&p.id===o.id)});pend.push({t:t,id:o.id,op:"up",o:o});savePend();flush()}
+function actLog(t,id,l){try{if(id==="CFG-QUOTE"||t==="presets")return;var a=JSON.parse(localStorage.getItem("act3d")||"[]");a=a.filter(function(x){return!(x.t===t&&x.id===id)});a.unshift({t:t,id:id,l:l,ts:Date.now()});localStorage.setItem("act3d",JSON.stringify(a.slice(0,30)))}catch(e){}}
+function actLabel(t,o){return t==="spools"?[o.brand,o.mat,o.color].filter(Boolean).join(" · "):(o.name||"")}
+function push(t,o){actLog(t,o.id,actLabel(t,o));pend=pend.filter(function(p){return!(p.t===t&&p.id===o.id)});pend.push({t:t,id:o.id,op:"up",o:o});savePend();flush()}
 function del(t,id){pend=pend.filter(function(p){return!(p.t===t&&p.id===id)});pend.push({t:t,id:id,op:"del"});savePend();flush()}
 async function flush(){if(!sb||!user||flushing||!pend.length)return;flushing=true;
  try{while(pend.length){var p=pend[0],r;
@@ -1111,14 +1118,45 @@ $("tQ").onclick=function(){setM("q")};
  document.querySelectorAll(".modal").forEach(function(m){if(m.id!=="mAuth")ob.observe(m,{attributes:true,attributeFilter:["class"]})});
  window.addEventListener("popstate",function(){if(ign>0){ign--;return}
   var id=st.pop();if(id){closeM(id);var o=$("menu");if(o)o.classList.remove("on")}})})();
-(function(){var ORD=["f","e","c","q","p"],x0,y0,t0,ok=false;
+
+function agoTxt(ts){var d=(Date.now()-ts)/1000;if(d<90)return"à l’instant";if(d<3600)return"il y a "+Math.round(d/60)+" min";if(d<86400)return"il y a "+Math.round(d/3600)+" h";var j=Math.round(d/86400);return j===1?"hier":"il y a "+j+" jours"}
+function renderH(){$("count").textContent="";
+ var now=new Date(),hr=now.getHours(),hi=hr<5||hr>=18?"Bonsoir":hr<12?"Bonjour":"Bon après-midi";
+ var gr=0,lowS=S.filter(function(x){return x.pct<=20});S.forEach(function(x){gr+=Math.round((+x.net||0)*(+x.pct||0)/100)});
+ var lowE=E.filter(function(e){return+e.low>0&&+e.qty<=+e.low});
+ var todo=Q.filter(function(x){return x.ts!=="done"}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}),
+  done=Q.filter(function(x){return x.ts==="done"}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,4);
+ function qrow(x){var hx=(x.lines||[]).map(function(l){var z=S.filter(function(y){return y.id===l.sid})[0];return z?z.hex:"#888888"}),bg=hx.length>1?"linear-gradient(135deg,"+hx.join(",")+")":(hx[0]||"#888"),sn=x.snap||{};
+  return'<div class="hrow" data-go="q" data-i="'+esc(x.id)+'"><div class="sw" style="background:'+bg+'"></div><div class="m"><div>'+esc(x.name||"Impression")+'</div><small>'+esc(qPrinter(x.printer).n)+" · "+qTime((+x.h||0)+(+x.m||0)/60)+" · "+num1(sn.g||0)+" g · "+new Date(x.date).toLocaleDateString("fr-CA")+"</small></div><b>"+money(sn.price||0)+"</b></div>"}
+ var h='<div class="hhi"><h2>'+hi+' 👋</h2><div>'+now.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})+"</div></div>"
+  +'<div class="hgrid"><div class="htile" data-go="f"><small>🧵 Bobines</small><b>'+S.length+"</b><small>"+num1(gr/1000)+" kg restants</small></div>"
+  +'<div class="htile" data-go="e"><small>🔌 Composants</small><b>'+E.length+"</b><small>références</small></div>"
+  +'<div class="htile'+(lowS.length?" warn":"")+'" data-go="f" data-low="1"><small>⚠️ Filaments bas</small><b>'+lowS.length+"</b><small>20 % ou moins</small></div>"
+  +'<div class="htile'+(lowE.length?" warn":"")+'" data-go="e"><small>⚠️ Stock bas élec.</small><b>'+lowE.length+"</b><small>sous le seuil</small></div></div>"
+  +'<div class="hq"><button class="p" data-go="qnew">＋ Nouvelle soumission</button><button data-go="p">⚙️ Réglages</button></div>'
+  +'<div class="hsec">🖨 À imprimer<span>'+todo.length+"</span></div>"+(todo.length?todo.slice(0,6).map(qrow).join("")+(todo.length>6?'<div class="hint" style="text-align:center">+ '+(todo.length-6)+" autres dans 💲 Prix</div>":""):'<div class="hint" style="padding:4px 2px">Rien en attente. Crée une soumission dans 💲 Prix.</div>')
+  +'<div class="hsec">✅ Terminées récemment<span>'+done.length+"</span></div>"+(done.length?done.map(qrow).join(""):'<div class="hint" style="padding:4px 2px">Aucune impression terminée pour l’instant.</div>');
+ var low=lowS.slice(0,5).map(function(x){return'<div class="hrow" data-go="fs" data-i="'+esc(x.id)+'"><div class="sw" style="background:'+esc(x.hex)+'"></div><div class="m"><div>'+esc([x.brand,x.mat,x.color].filter(Boolean).join(" · "))+"</div><small>"+Math.round((+x.net||0)*(+x.pct||0)/100)+" g restants</small></div><b style=\"color:var(--bad)\">"+x.pct+" %</b></div>"}).join("")
+  +lowE.slice(0,5).map(function(e){return'<div class="hrow" data-go="ee" data-i="'+esc(e.id)+'"><div class="m"><div>'+esc(e.name)+"</div><small>"+esc(e.cat||"")+'</small></div><b style="color:var(--bad)">'+num1(+e.qty)+" "+esc(e.unit||"")+"</b></div>"}).join("");
+ if(low)h+='<div class="hsec">⚠️ À surveiller</div>'+low;
+ var act=[];try{act=JSON.parse(localStorage.getItem("act3d")||"[]")}catch(e){}
+ act=act.filter(function(a){return a.l}).slice(0,8);
+ if(act.length)h+='<div class="hsec">🕒 Dernières modifications<span>sur cet appareil</span></div>'+act.map(function(a){var ic=a.t==="spools"?"🧵":a.t==="electronics"?"🔌":"💲",g=a.t==="spools"?"fs":a.t==="electronics"?"ee":"q";return'<div class="hrow" data-go="'+g+'" data-i="'+esc(a.id)+'"><div class="m"><div>'+ic+" "+esc(a.l)+"</div><small>"+agoTxt(a.ts)+"</small></div></div>"}).join("");
+ $("list").innerHTML=h}
+function goH(el){var g=el.dataset.go,i=el.dataset.i;
+ if(g==="qnew"){setM("q");openFormQ();return}
+ if(g==="q"){setM("q");if(i)openFormQ(i);return}
+ if(g==="fs"){setM("f");if(i&&S.some(function(x){return x.id===i}))openForm(i);return}
+ if(g==="ee"){setM("e");if(i&&E.some(function(x){return x.id===i}))openFormE(i);return}
+ setM(g);window.scrollTo(0,0)}
+(function(){var ORD=["h","f","e","c","q","p"],x0,y0,t0,ok=false;
 function hscroll(n){while(n&&n!==document.body){if(n.scrollWidth>n.clientWidth+4){var o=getComputedStyle(n).overflowX;if(o==="auto"||o==="scroll")return true}n=n.parentNode}return false}
 document.addEventListener("touchstart",function(e){var t=e.target;ok=e.touches.length===1&&!document.querySelector(".modal.on")&&!$("menu").classList.contains("on")&&!/INPUT|SELECT|TEXTAREA/.test(t.tagName)&&!hscroll(t);if(ok){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()}},{passive:true});
 document.addEventListener("touchend",function(e){if(!ok)return;ok=false;var c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
  if(Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2||Date.now()-t0>700)return;
  var i=ORD.indexOf(M)+(dx<0?1:-1);if(i<0||i>=ORD.length)return;$("q").value="";setM(ORD[i]);window.scrollTo(0,0)},{passive:true});
 })();
-load();render();initSync();measureHdr();
+load();setM("h");initSync();measureHdr();
 </script>
 </body>
 </html>
