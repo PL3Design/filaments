@@ -421,7 +421,7 @@ function drawLab(doc,l,x,y,W,H,box){
  doc.setFontSize(5*k);doc.text(l.id,tx,ty+0.6*k,al)}
 function drawRound(doc,l,D){
  var q=qrcode(0,"M");q.addData(l.id);q.make();
- var n=q.getModuleCount(),qs=D*0.44,qx=(D-qs)/2,qy=D*0.11,m=qs/(n+4),ox=qx+2*m,oy=qy+2*m,cx=D/2;
+ var n=q.getModuleCount(),qs=D*0.5,qx=(D-qs)/2,m=qs/(n+4),qy=D/2-2*m-(qs-2*m+9.7)/2,ox=qx+2*m,oy=qy+2*m,cx=D/2;
  doc.setFillColor(0,0,0);
  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))doc.rect(ox+c*m,oy+r*m,m+0.03,m+0.03,"F");
  var ty=qy+qs+3.4,tw=D*0.62,al={align:"center"};
