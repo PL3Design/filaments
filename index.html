@@ -45,6 +45,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .pcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px}.pcard .ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.pcard .ph span{font-size:13px;color:var(--mut)}.pslots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 6px}.pslot{text-align:center;cursor:pointer;min-width:0}.pslot .c{width:38px;height:38px;border-radius:50%;margin:0 auto 3px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);background-clip:padding-box}.pslot.e .c{border:1.5px dashed var(--mut);background:transparent}.pslot small{display:block;font-size:10px;line-height:1.15;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}.selbar span{flex:1;min-width:90px;color:var(--mut)}.selbar button{padding:7px 12px;font-size:13px}
 .qplh{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:12px 0 4px}.qplh .x{padding:2px 8px}
+.pst{font-size:13px;color:var(--mut);margin:-2px 0 6px}.pbar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin:2px 0 10px}.pbar i{display:block;height:100%;background:#2aa9ad}.pslot small+small{margin-top:1px}
 .hsec{font-weight:700;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}.hsec span{font-weight:400;font-size:13px;color:var(--mut)}
 .hrow{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer}.hrow .sw{width:26px;height:26px;border-radius:50%;flex:none;border:1px solid var(--bd)}.hrow .m{flex:1;min-width:0}.hrow .m div:first-child{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow small{color:var(--mut)}
 .hq{display:flex;gap:8px;margin-bottom:4px}.hq button{flex:1}
@@ -585,7 +586,7 @@ async function pull(){if(!sb||!user)return;
  var a=await sb.from("spools").select("id,data"),b=await sb.from("electronics").select("id,data"),c=await sb.from("presets").select("id,data"),d=await sb.from("quotes").select("id,data");
  if(a.error||b.error||c.error||d.error){setSync("☁️⚠️");toast("Synchro impossible : "+(a.error||b.error||c.error||d.error).message);return}
  S=merge(a.data,"spools");S.forEach(function(x){x.brand=canonB(x.brand)});E=merge(b.data,"electronics");P=merge(c.data,"presets");qSplit(merge(d.data,"quotes"));save();saveE();saveP();saveQ();render();setSync("☁️✓")}
-async function onUser(u){user=u;$("mAuth").classList.remove("on");setSync("☁️…");
+async function onUser(u){user=u;setTimeout(function(){if(window.plFetch)plFetch()},1200);$("mAuth").classList.remove("on");setSync("☁️…");
  if(!localStorage.getItem("mig3d")){S.forEach(function(x){pend.push({t:"spools",id:x.id,op:"up",o:x})});E.forEach(function(x){pend.push({t:"electronics",id:x.id,op:"up",o:x})});P.forEach(function(x){pend.push({t:"presets",id:x.id,op:"up",o:x})});savePend();localStorage.setItem("mig3d","1")}
  if(!localStorage.getItem("migq3d")){if(Q.length){Q.concat([QC]).forEach(function(x){pend.push({t:"quotes",id:x.id,op:"up",o:x})});savePend()}localStorage.setItem("migq3d","1")}
  await flush();await pull();
@@ -1241,7 +1242,7 @@ $("tQ").onclick=function(){setM("q")};
   if(tab){tab=false;fromPop=true;try{setM("h")}finally{fromPop=false}}})})();
 
 function agoTxt(ts){var d=(Date.now()-ts)/1000;if(d<90)return"à l’instant";if(d<3600)return"il y a "+Math.round(d/60)+" min";if(d<86400)return"il y a "+Math.round(d/3600)+" h";var j=Math.round(d/86400);return j===1?"hier":"il y a "+j+" jours"}
-function renderH(){$("count").textContent="";
+function renderH(){$("count").textContent="";plFetch();
  var now=new Date(),hr=now.getHours(),hi=hr<5||hr>=18?"Bonsoir":hr<12?"Bonjour":"Bon après-midi";
  var gr=0,lowS=S.filter(function(x){return x.pct<=20});S.forEach(function(x){gr+=Math.round((+x.net||0)*(+x.pct||0)/100)});
  var lowE=E.filter(function(e){return+e.low>0&&+e.qty<=+e.low});
@@ -1283,11 +1284,22 @@ $("selBar").addEventListener("click",function(e){var t=e.target.id;if(t==="sbAll
 new MutationObserver(selBar).observe($("list"),{childList:true});
 var PSL={h3c:9,h2d:5,p1s:4},slK="",slN=0;
 function prLoad(k){var L=(QC.load&&QC.load[k])||[],n=PSL[k]||4,r=[];for(var i=0;i<n;i++)r.push(L[i]||"");return r}
+var PLIVE={},plSig="",plT=0;
+function plFresh(k){var x=PLIVE[k];return x&&Date.now()-x.t<150000?x.d:null}
+function plFetch(){if(!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data)return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
+setInterval(function(){if(M==="h"&&!document.hidden)plFetch()},15000);
+var PST={RUNNING:["En impression","#3fb950"],PAUSE:["En pause","#e9b949"],FINISH:["Terminée","#58a6ff"],IDLE:["Inactive","#8b949e"],FAILED:["Échec","#e27070"],PREPARE:["Préparation","#3fb950"],SLICING:["Préparation","#3fb950"]};
+function plAuto(t){if(!t||!t.color)return null;var m=S.filter(function(x){return String(x.hex||"").toLowerCase()===t.color&&(!x.mat||!t.type||x.mat.toLowerCase()===t.type.toLowerCase())});m.sort(function(a,b){return remG(b)-remG(a)});return m[0]||null}
 function prHtml(){var h='<div class="hsec"><span class="hl"><i data-ic=printer></i>Imprimantes</span><span>filaments chargés</span></div>';
- QC.printers.forEach(function(p){var L=prLoad(p.k),c=0;
-  var sl=L.map(function(id,i){var f=id?S.filter(function(x){return x.id===id})[0]:null;if(f)c++;
-   return'<div class="pslot'+(f?"":" e")+'" data-go="slot" data-k="'+esc(p.k)+'" data-n="'+i+'"><div class="c" style="'+(f?"background:"+esc(f.hex):"")+'">'+(f?"":"+")+'</div><small>'+(f?esc(f.color||f.mat||"?"):"vide")+"</small></div>"}).join("");
-  h+='<div class="pcard"><div class="ph"><b>'+esc(p.n.replace(/^Bambu Lab /,""))+"</b><span>"+c+" / "+L.length+'</span></div><div class="pslots">'+sl+"</div></div>"});
+ QC.printers.forEach(function(p){var L=prLoad(p.k),lv=plFresh(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d,tr=la&&la.plateaux?la.plateaux:null,n=tr?tr.length:L.length,c=0,sl="";
+  for(var i=0;i<n;i++){var t=tr?tr[i]:null,f=L[i]?S.filter(function(x){return x.id===L[i]})[0]:null;if(!f&&t&&!t.vide)f=plAuto(t);
+   var col=t?(t.vide?"":(t.color||(f&&f.hex)||"")):(f?f.hex:""),vide=!col&&!f,nm=vide?"vide":(f?(f.color||f.mat||"?"):(t&&(t.sub||t.type))||"?");
+   if(!vide)c++;var rem=t&&!t.vide&&t.remain>=0?'<small>'+Math.round(t.remain)+" %</small>":"";
+   sl+='<div class="pslot'+(vide?" e":"")+'" data-go="slot" data-k="'+esc(p.k)+'" data-n="'+i+'"><div class="c" style="'+(col?"background:"+esc(col):"")+'">'+(vide?"+":"")+"</div><small>"+esc(nm)+"</small>"+rem+"</div>"}
+  var st="";if(lv){var s0=PST[lv.etat]||[lv.etat||"?","#8b949e"],run=lv.etat==="RUNNING"||lv.etat==="PAUSE"||lv.etat==="PREPARE";
+   st='<div class="pst"><b style="color:'+s0[1]+'">● '+s0[0]+"</b>"+(lv.tache?" · "+esc(String(lv.tache).replace(/^Bambu_Lab_/,"").replace(/_plate_\d+$/,"").replace(/_/g," ")):"")+(run&&lv.pct!=null?" · "+lv.pct+" %"+(lv.reste_min?" · "+qTime(lv.reste_min/60)+" restantes":""):"")+"</div>"+(run&&lv.pct!=null?'<div class="pbar"><i style="width:'+Math.min(100,lv.pct)+'%"></i></div>':"")}
+  else if(PLIVE[p.k])st='<div class="pst"><b style="color:#8b949e">● Hors ligne</b> · le pont du PC ne répond plus</div>';
+  h+='<div class="pcard"><div class="ph"><b>'+esc(p.n.replace(/^Bambu Lab /,""))+"</b><span>"+c+" / "+n+"</span></div>"+st+'<div class="pslots">'+sl+"</div></div>"});
  return h}
 function slOpen(k,n){slK=k;slN=n;var p=qPrinter(k);$("slT").textContent=p.n.replace(/^Bambu Lab /,"")+" · emplacement "+(n+1);$("slQ").value="";slRender();$("mSl").classList.add("on")}
 function slRender(){var qs=$("slQ").value.toLowerCase().split(/\s+/).filter(Boolean),cur=prLoad(slK)[slN],where={};
