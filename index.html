@@ -233,6 +233,7 @@ body:has(.modal.on){overflow:hidden}
 <div class="modal" id="mQI"><div class="sheet"><h3 style="margin:0 0 6px">Lecture de la capture</h3><p class="hint" id="qiMsg"></p><div id="qiList"></div><label id="qiTime" style="display:none;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qiT" style="width:auto"><span></span></label><div class="row" style="margin-top:14px"><button class="p" id="qiOk" style="flex:2">Ajouter à la soumission</button><button id="qiNo" style="flex:1">Annuler</button></div></div></div>
 <div class="modal" id="mSl"><div class="sheet"><h3 style="margin:0 0 4px" id="slT"></h3><p class="hint" id="slS" style="margin:0 0 8px"></p><div style="display:flex;gap:8px;margin-bottom:8px"><input id="slQ" type="search" placeholder="Chercher : marque, couleur, code…" autocomplete="off" style="flex:1"><button id="slScan" type="button"><i data-ic=scan></i>Scanner</button></div><div id="slList" style="max-height:48vh;overflow-y:auto"></div><button id="slClr" type="button" style="margin-top:8px;width:100%"><i data-ic=trash></i>Vider cet emplacement</button></div></div>
 <div class="modal" id="mSc"><div class="sheet"><h3 style="margin:0 0 4px">Code déjà connu</h3><p class="hint" id="scT"></p><div id="scList"></div><button id="scAdd" type="button" class="p" style="width:100%;margin-top:8px"><i data-ic=plus></i>Ajouter une autre bobine identique</button><button id="scNo" type="button" style="width:100%;margin-top:8px">Annuler</button></div></div>
+<div class="modal" id="mPd"><div class="sheet"><div id="pdBody"></div><button id="pdClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
 <div class="modal" id="mQE"><div class="sheet"><h3 style="margin:0 0 8px">Choisir une pièce</h3><input id="qeQ" type="search" placeholder="Rechercher : nom, catégorie, tension, code…" autocomplete="off"><div id="qeChips" class="qpc"></div><div id="qeList" style="max-height:55vh;overflow-y:auto"></div><button id="qeMan" type="button" class="qpman"><i data-ic=pencil></i>Autre pièce (saisie manuelle)</button></div></div>
 <div class="modal" id="mQP"><div class="sheet" id="qpSheet"><h3 style="margin:0 0 8px">Choisir un filament</h3><input id="qpQ" type="search" placeholder="Rechercher : couleur, matière, fabricant…" autocomplete="off"><div id="qpChips" class="qpc"></div><div id="qpList"></div><button id="qpMan" type="button" class="qpman"><i data-ic=pencil></i>Autre filament (saisie manuelle)</button></div></div>
 <div class="modal" id="mPr"><div class="sheet" id="prSheet"></div></div>
@@ -1268,6 +1269,7 @@ function renderH(){$("count").textContent="";plFetch();
  $("list").innerHTML=h}
 function goH(el){var g=el.dataset.go,i=el.dataset.i;
  if(g==="slot"){slOpen(el.dataset.k,+el.dataset.n);return}
+ if(g==="pinfo"){pdOpen(el.dataset.k);return}
  if(g==="qnew"){setM("q");openFormQ();return}
  if(g==="q"){setM("q");if(i)openFormQ(i);return}
  if(g==="fs"){setM("f");if(i&&S.some(function(x){return x.id===i}))openForm(i);return}
@@ -1284,10 +1286,30 @@ $("selBar").addEventListener("click",function(e){var t=e.target.id;if(t==="sbAll
 new MutationObserver(selBar).observe($("list"),{childList:true});
 var PSL={h3c:9,h2d:5,p1s:4},slK="",slN=0;
 function prLoad(k){var L=(QC.load&&QC.load[k])||[],n=PSL[k]||4,r=[];for(var i=0;i<n;i++)r.push(L[i]||"");return r}
+
+var pdK="",SPD=["","Silencieux","Standard","Sport","Ludique"];
+function pdClean(t){return String(t||"").replace(/^Bambu_Lab_/,"").replace(/_plate_\d+$/,"").replace(/_/g," ")}
+function pdAgo(t){var s=Math.round((Date.now()-t)/1000);return s<90?"il y a "+s+" s":"il y a "+Math.round(s/60)+" min"}
+function pdRender(){var p=qPrinter(pdK),x=PLIVE[pdK],lv=plFresh(pdK);if(!x){$("pdBody").innerHTML='<h3 style="margin:0 0 6px">'+esc(p.n)+'</h3><div class="hint">Pas encore de données : le pont du PC doit être lancé.</div>';return}
+ var d=x.d,s0=lv?(PST[d.etat]||[d.etat||"?","#8b949e"]):["Hors ligne","#8b949e"],run=lv&&(d.etat==="RUNNING"||d.etat==="PAUSE"||d.etat==="PREPARE"),rows=[];
+ function R(l,v){if(v!==null&&v!==undefined&&v!=="")rows.push('<div class="qrow"><span>'+l+"</span><b>"+v+"</b></div>")}
+ var tmp=function(a,b){return a==null?"":Math.round(a)+" °C"+(b>0&&run?" / "+Math.round(b)+" °C":"")};
+ if(d.couches)R("Couche",(d.couche||0)+" / "+d.couches);
+ if(run&&d.reste_min!=null){R("Temps restant",qTime(d.reste_min/60));R("Fin estimée",new Date(x.t+d.reste_min*60000).toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit"}).replace(":"," h "))}
+ R("Buse",tmp(d.buse,d.buse_cible));R("Plateau chauffant",tmp(d.lit,d.lit_cible));if(d.chambre!=null&&d.chambre>0)R("Chambre",Math.round(d.chambre)+" °C");
+ if(d.vitesse&&SPD[d.vitesse])R("Vitesse",SPD[d.vitesse]);R("Wi-Fi",esc(d.wifi||""));
+ if(d.erreur)R("Erreur","code "+d.erreur);
+ var fil=(d.plateaux||[]).filter(function(t){return!t.vide&&t.color}).map(function(t){return'<i class="sw2" style="background:'+esc(t.color)+';display:inline-block;margin-right:4px"></i>'}).join("");
+ $("pdBody").innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">'+esc(p.n)+'</h3><b style="color:'+s0[1]+'">● '+s0[0]+"</b></div>"
+  +(d.tache?'<div style="margin:10px 0 2px;font-weight:600">'+esc(pdClean(d.tache))+"</div>":"")
+  +(d.pct!=null?'<div style="font-size:34px;font-weight:700;margin-top:6px">'+d.pct+' %</div><div class="pbar" style="height:10px"><i style="width:'+Math.min(100,d.pct)+'%"></i></div>':"")
+  +rows.join("")+(fil?'<div style="margin-top:10px">'+fil+"</div>":"")+'<div class="hint" style="margin-top:10px">Mis à jour '+pdAgo(x.t)+"</div>"}
+function pdOpen(k){pdK=k;pdRender();$("mPd").classList.add("on")}
+$("pdClose").onclick=function(){$("mPd").classList.remove("on")};
 var PLIVE={},plSig="",plT=0;
 function plFresh(k){var x=PLIVE[k];return x&&Date.now()-x.t<150000?x.d:null}
-function plFetch(){if(!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data)return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
-setInterval(function(){if(M==="h"&&!document.hidden)plFetch()},15000);
+function plFetch(){if(!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data)return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
+setInterval(function(){if((M==="h"||$("mPd").classList.contains("on"))&&!document.hidden)plFetch()},15000);
 var PST={RUNNING:["En impression","#3fb950"],PAUSE:["En pause","#e9b949"],FINISH:["Terminée","#58a6ff"],IDLE:["Inactive","#8b949e"],FAILED:["Échec","#e27070"],PREPARE:["Préparation","#3fb950"],SLICING:["Préparation","#3fb950"]};
 function plAuto(t){if(!t||!t.color)return null;var m=S.filter(function(x){return String(x.hex||"").toLowerCase()===t.color&&(!x.mat||!t.type||x.mat.toLowerCase()===t.type.toLowerCase())});m.sort(function(a,b){return remG(b)-remG(a)});return m[0]||null}
 function prHtml(){var h='<div class="hsec"><span class="hl"><i data-ic=printer></i>Imprimantes</span><span>filaments chargés</span></div>';
@@ -1299,7 +1321,7 @@ function prHtml(){var h='<div class="hsec"><span class="hl"><i data-ic=printer><
   var st="";if(lv){var s0=PST[lv.etat]||[lv.etat||"?","#8b949e"],run=lv.etat==="RUNNING"||lv.etat==="PAUSE"||lv.etat==="PREPARE";
    st='<div class="pst"><b style="color:'+s0[1]+'">● '+s0[0]+"</b>"+(lv.tache?" · "+esc(String(lv.tache).replace(/^Bambu_Lab_/,"").replace(/_plate_\d+$/,"").replace(/_/g," ")):"")+(run&&lv.pct!=null?" · "+lv.pct+" %"+(lv.reste_min?" · "+qTime(lv.reste_min/60)+" restantes":""):"")+"</div>"+(run&&lv.pct!=null?'<div class="pbar"><i style="width:'+Math.min(100,lv.pct)+'%"></i></div>':"")}
   else if(PLIVE[p.k])st='<div class="pst"><b style="color:#8b949e">● Hors ligne</b> · le pont du PC ne répond plus</div>';
-  h+='<div class="pcard"><div class="ph"><b>'+esc(p.n.replace(/^Bambu Lab /,""))+"</b><span>"+c+" / "+n+"</span></div>"+st+'<div class="pslots">'+sl+"</div></div>"});
+  h+='<div class="pcard"><div class="ph" data-go="pinfo" data-k="'+esc(p.k)+'" style="cursor:pointer"><b>'+esc(p.n.replace(/^Bambu Lab /,""))+" ›</b><span>"+c+" / "+n+"</span></div>"+st+'<div class="pslots">'+sl+"</div></div>"});
  return h}
 function slOpen(k,n){slK=k;slN=n;var p=qPrinter(k);$("slT").textContent=p.n.replace(/^Bambu Lab /,"")+" · emplacement "+(n+1);$("slQ").value="";slRender();$("mSl").classList.add("on")}
 function slRender(){var qs=$("slQ").value.toLowerCase().split(/\s+/).filter(Boolean),cur=prLoad(slK)[slN],where={};
