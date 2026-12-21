@@ -1303,7 +1303,7 @@ function pdRender(){var p=qPrinter(pdK),x=PLIVE[pdK],lv=plFresh(pdK);if(!x){$("p
  $("pdBody").innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">'+esc(p.n)+'</h3><b style="color:'+s0[1]+'">● '+s0[0]+"</b></div>"
   +(d.tache?'<div style="margin:10px 0 2px;font-weight:600">'+esc(pdClean(d.tache))+"</div>":"")
   +(d.pct!=null?'<div style="font-size:34px;font-weight:700;margin-top:6px">'+d.pct+' %</div><div class="pbar" style="height:10px"><i style="width:'+Math.min(100,d.pct)+'%"></i></div>':"")
-  +rows.join("")+(fil?'<div style="margin-top:10px">'+fil+"</div>":"")+'<div class="hint" style="margin-top:10px">Mis à jour '+pdAgo(x.t)+"</div>"}
+  +rows.join("")+'<div class="hint" style="margin:12px 0 4px">Emplacements (ce que l’imprimante détecte)</div>'+(d.plateaux||[]).map(function(t,i){return'<div class="qrow"><span><i class="sw2" style="background:'+(t.vide?"transparent":esc(t.color||"#999"))+';display:inline-block;margin-right:6px;'+(t.vide?"border:1px dashed #888":"")+'"></i>'+(i+1)+" · "+(t.vide?"vide":esc((t.sub||t.type||"?")+(t.color?" "+t.color:"")))+"</span><b>"+(!t.vide&&t.remain>=0?Math.round(t.remain)+" %":"")+"</b></div>"}).join("")+'<div class="hint" style="margin-top:10px">Mis à jour '+pdAgo(x.t)+"</div>"}
 function pdOpen(k){pdK=k;pdRender();$("mPd").classList.add("on")}
 $("pdClose").onclick=function(){$("mPd").classList.remove("on")};
 var PLIVE={},plSig="",plT=0;
@@ -1311,10 +1311,12 @@ function plFresh(k){var x=PLIVE[k];return x&&Date.now()-x.t<150000?x.d:null}
 function plFetch(){if(!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data)return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
 setInterval(function(){if((M==="h"||$("mPd").classList.contains("on"))&&!document.hidden)plFetch()},15000);
 var PST={RUNNING:["En impression","#3fb950"],PAUSE:["En pause","#e9b949"],FINISH:["Terminée","#58a6ff"],IDLE:["Inactive","#8b949e"],FAILED:["Échec","#e27070"],PREPARE:["Préparation","#3fb950"],SLICING:["Préparation","#3fb950"]};
-function plAuto(t){if(!t||!t.color)return null;var m=S.filter(function(x){return String(x.hex||"").toLowerCase()===t.color&&(!x.mat||!t.type||x.mat.toLowerCase()===t.type.toLowerCase())});m.sort(function(a,b){return remG(b)-remG(a)});return m[0]||null}
+function hx(c){c=String(c||"").replace("#","");return c.length>=6?[parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]:null}
+function hxD(a,b){var x=hx(a),y=hx(b);return x&&y?Math.sqrt(Math.pow(x[0]-y[0],2)+Math.pow(x[1]-y[1],2)+Math.pow(x[2]-y[2],2)):999}
+function plAuto(t){if(!t||!t.color)return null;var m=S.filter(function(x){return hxD(x.hex,t.color)<=28&&(!x.mat||!t.type||x.mat.toLowerCase()===t.type.toLowerCase())});m.sort(function(a,b){return hxD(a.hex,t.color)-hxD(b.hex,t.color)||remG(b)-remG(a)});return m[0]||null}
 function prHtml(){var h='<div class="hsec"><span class="hl"><i data-ic=printer></i>Imprimantes</span><span>filaments chargés</span></div>';
  QC.printers.forEach(function(p){var L=prLoad(p.k),lv=plFresh(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d,tr=la&&la.plateaux?la.plateaux:null,n=tr?tr.length:L.length,c=0,sl="";
-  for(var i=0;i<n;i++){var t=tr?tr[i]:null,f=L[i]?S.filter(function(x){return x.id===L[i]})[0]:null;if(!f&&t&&!t.vide)f=plAuto(t);
+  for(var i=0;i<n;i++){var t=tr?tr[i]:null,f=L[i]?S.filter(function(x){return x.id===L[i]})[0]:null;if(t){if(t.vide)f=null;else{if(f&&hxD(f.hex,t.color)>60)f=null;if(!f)f=plAuto(t)}}
    var col=t?(t.vide?"":(t.color||(f&&f.hex)||"")):(f?f.hex:""),vide=!col&&!f,nm=vide?"vide":(f?(f.color||f.mat||"?"):(t&&(t.sub||t.type))||"?");
    if(!vide)c++;var rem=t&&!t.vide&&t.remain>=0?'<small>'+Math.round(t.remain)+" %</small>":"";
    sl+='<div class="pslot'+(vide?" e":"")+'" data-go="slot" data-k="'+esc(p.k)+'" data-n="'+i+'"><div class="c" style="'+(col?"background:"+esc(col):"")+'">'+(vide?"+":"")+"</div><small>"+esc(nm)+"</small>"+rem+"</div>"}
