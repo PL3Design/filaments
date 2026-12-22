@@ -1307,17 +1307,24 @@ $("tQ").onclick=function(){setM("q")};
    toastUndo("Modifications enregistrées",function(){var arr=A.arr();for(var i=0;i<arr.length;i++)if(arr[i].id===tid){arr[i]=before;break}A.sv();push(A.tbl,before);render();toast("Modifications annulées")})})}
  var OK={mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1};
  document.querySelectorAll(".modal").forEach(function(m){var sh=m.querySelector(".sheet");if(!sh||!OK[m.id])return;
-  var anc=null,dy=0,drag=false,skip=false;
+  var anc=null,ax=0,dy=0,drag=false,skip=false,top0=false,lastSc=0,t0=0,lastY=0,lastT=0,vel=0,raf=0,GO=24;
   function ta(){sh.style.touchAction=sh.scrollHeight<=sh.clientHeight+1?"none":""}
+  function put(v){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){raf=0;sh.style.transform=v?"translateY("+v+"px)":""})}
   new MutationObserver(function(){if(m.classList.contains("on")){ta();setTimeout(ta,150)}}).observe(m,{attributes:true,attributeFilter:["class"]});
-  sh.addEventListener("touchstart",function(e){ta();anc=null;dy=0;drag=false;skip=e.touches.length!==1||!!e.target.closest("input[type=range],textarea")},{passive:true});
-  sh.addEventListener("touchmove",function(e){if(skip)return;var y=e.touches[0].clientY;
-   if(!drag){if(sh.scrollTop>0){anc=y;return}if(anc===null)anc=y;dy=y-anc;if(dy<-6){skip=true;return}if(dy>0&&e.cancelable)e.preventDefault();if(dy>14)drag=true;else return}
-   dy=Math.max(0,y-anc);if(e.cancelable)e.preventDefault();sh.style.transition="none";sh.style.transform="translateY("+dy+"px)"},{passive:false});
-  sh.addEventListener("touchend",function(){if(!drag)return;drag=false;sh.style.transition="transform .18s ease";
-   if(dy>Math.min(110,sh.offsetHeight*.4)){sh.style.transform="translateY(100%)";setTimeout(function(){sh.style.transition="";sh.style.transform="";swClose(m.id)},180)}
-   else{sh.style.transform="";setTimeout(function(){sh.style.transition=""},200)}});
-  sh.addEventListener("touchcancel",function(){drag=false;sh.style.transition="";sh.style.transform=""})});
+  sh.addEventListener("scroll",function(){lastSc=Date.now()},{passive:true});
+  /* glisser pour fermer : seulement si la fiche est déjà tout en haut AU DÉBUT du geste (pas pendant un défilement qui arrive en haut) */
+  sh.addEventListener("touchstart",function(e){ta();dy=0;drag=false;vel=0;skip=e.touches.length!==1||!!e.target.closest("input[type=range],textarea");
+   var t=e.touches[0];anc=t.clientY;ax=t.clientX;lastY=anc;lastT=t0=Date.now();top0=sh.scrollTop<=0&&Date.now()-lastSc>150},{passive:true});
+  sh.addEventListener("touchmove",function(e){if(skip)return;var t=e.touches[0],y=t.clientY,now=Date.now();
+   if(!drag){if(!top0||sh.scrollTop>0){skip=true;return}var d=y-anc,dx=Math.abs(t.clientX-ax);
+    if(d<-4||(dx>12&&dx>Math.abs(d))){skip=true;return}
+    if(d>0&&e.cancelable)e.preventDefault();if(d<GO)return;drag=true;anc+=GO;sh.style.transition="none"}
+   if(now>lastT)vel=(y-lastY)/(now-lastT);lastY=y;lastT=now;
+   dy=Math.max(0,y-anc);if(e.cancelable)e.preventDefault();put(dy)},{passive:false});
+  sh.addEventListener("touchend",function(){if(!drag)return;drag=false;if(raf){cancelAnimationFrame(raf);raf=0}sh.style.transition="transform .22s cubic-bezier(.2,.8,.2,1)";
+   if(dy>Math.max(120,sh.offsetHeight*.3)||(vel>.7&&dy>50)){sh.style.transform="translateY(100%)";setTimeout(function(){sh.style.transition="";sh.style.transform="";swClose(m.id)},210)}
+   else{sh.style.transform="";setTimeout(function(){sh.style.transition=""},240)}});
+  sh.addEventListener("touchcancel",function(){drag=false;if(raf){cancelAnimationFrame(raf);raf=0}sh.style.transition="";sh.style.transform=""})});
 })();
 function agoTxt(ts){var d=(Date.now()-ts)/1000;if(d<90)return"à l’instant";if(d<3600)return"il y a "+Math.round(d/60)+" min";if(d<86400)return"il y a "+Math.round(d/3600)+" h";var j=Math.round(d/86400);return j===1?"hier":"il y a "+j+" jours"}
 function renderH(){$("count").textContent="";plFetch();
