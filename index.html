@@ -170,6 +170,9 @@ body:has(.modal.on){overflow:hidden}
 <datalist id="brands"></datalist>
 <div class="g2"><div><label>Couleur</label><input id="fColor" list="colorsDl" placeholder="ex. Noir mat"><datalist id="colorsDl"></datalist></div>
 <div><label>Teinte</label><input id="fHex" type="color" value="#2563eb"></div></div>
+<div id="cpBox" style="margin-top:8px"><div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px"><div><label>HEX</label><input id="cpH" maxlength="7" autocapitalize="off" placeholder="#4d3324"></div><div><label>R</label><input id="cpR" type="number" min="0" max="255" inputmode="numeric"></div><div><label>V</label><input id="cpG" type="number" min="0" max="255" inputmode="numeric"></div><div><label>B</label><input id="cpB" type="number" min="0" max="255" inputmode="numeric"></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><div><label>Teinte (0-360)</label><input id="cpT" type="number" min="0" max="360" inputmode="numeric"></div><div><label>Satur. (0-100)</label><input id="cpS" type="number" min="0" max="100" inputmode="numeric"></div><div><label>Lum. (0-100)</label><input id="cpL" type="number" min="0" max="100" inputmode="numeric"></div></div>
+<div id="cpAms" style="display:none;margin-top:8px"><div class="hint" id="cpAmsT" style="margin:0 0 6px"></div><button id="cpAmsB" type="button" style="width:100%">Copier la couleur de l’AMS</button></div></div>
 <button id="fPal" style="width:100%;margin-top:10px"><i data-ic=palette></i>Choisir dans un nuancier fabricant</button>
 <div class="g2"><div><label>Type de code couleur</label><select id="fCs"><option value="">Aucun</option><option>Bambu Lab</option><option>Polymaker</option><option>Sunlu</option><option>Elegoo</option><option>Pantone</option><option>RGB / HEX</option></select></div><div><label>Code couleur</label><input id="fCv"></div></div>
 <div class="g2"><div><label>Diamètre</label><select id="fDia"><option>1.75</option><option>2.85</option></select></div>
@@ -1246,6 +1249,24 @@ $("tQ").onclick=function(){setM("q")};
   if(tab){tab=false;fromPop=true;try{setM("h")}finally{fromPop=false}}})})();
 
 
+
+/* ===== Codes couleur (HEX / RGB / TSL) + couleur détectée par l'AMS ===== */
+(function(){var last="",ids=["cpH","cpR","cpG","cpB","cpT","cpS","cpL"];
+ function h2(n){return Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0")}
+ function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,d=mx-mn;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[Math.round(h),Math.round(s*100),Math.round(l*100)]}
+ function hsl2rgb(h,s,l){s/=100;l/=100;var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return[(r+m)*255,(g+m)*255,(b+m)*255]}
+ function fill(hex,skip){var c=hx(hex);if(!c)return;var t=rgb2hsl(c[0],c[1],c[2]),v={cpH:hex.toLowerCase(),cpR:c[0],cpG:c[1],cpB:c[2],cpT:t[0],cpS:t[1],cpL:t[2]};ids.forEach(function(i){if(i!==skip&&document.activeElement!==$(i))$(i).value=v[i]})}
+ function set(hex,skip){$("fHex").value=hex;last=hex;fill(hex,skip);ams()}
+ function ams(){var box=$("cpAms");box.style.display="none";if(typeof cur==="undefined"||!cur)return;var found=null;QC.printers.forEach(function(p){if(found)return;for(var i=0;i<(PSL[p.k]||4);i++){var r=plSlot(p.k,i);if(r.t&&r.t.color&&!r.t.vide&&((r.f&&r.f.id===cur.id)||prLoad(p.k)[i]===cur.id)){found={n:p.n.replace(/^Bambu Lab /,"")+" "+(i+1),c:"#"+String(r.t.color).replace("#","").substr(0,6).toLowerCase()};return}}});
+  if(!found){/* pas chargée : cherche la couleur de l'emplacement le plus proche de même matériau */return}
+  var d=hxD($("fHex").value,found.c);$("cpAmsT").innerHTML='L’AMS ('+esc(found.n)+') voit <b style="color:'+found.c+'">'+found.c+'</b> · '+(d<=12?"très proche":d<=28?"proche":"différent")+" de ta fiche (écart "+Math.round(d)+")";box.style.display="";$("cpAmsB").onclick=function(){set(found.c);toast("Couleur copiée depuis l’AMS")}}
+ $("cpH").addEventListener("input",function(){var v=this.value.trim();if(v[0]!=="#")v="#"+v;if(/^#[0-9a-f]{6}$/i.test(v))set(v.toLowerCase(),"cpH");else if(/^#[0-9a-f]{3}$/i.test(v))set("#"+v[1]+v[1]+v[2]+v[2]+v[3]+v[3],"cpH")});
+ ["cpR","cpG","cpB"].forEach(function(i){$(i).addEventListener("input",function(){var r=+$("cpR").value,g=+$("cpG").value,b=+$("cpB").value;if($("cpR").value===""||$("cpG").value===""||$("cpB").value==="")return;set("#"+h2(r)+h2(g)+h2(b),i)})});
+ ["cpT","cpS","cpL"].forEach(function(i){$(i).addEventListener("input",function(){if($("cpT").value===""||$("cpS").value===""||$("cpL").value==="")return;var c=hsl2rgb(Math.min(360,+$("cpT").value)%360,Math.min(100,+$("cpS").value),Math.min(100,+$("cpL").value));set("#"+h2(c[0])+h2(c[1])+h2(c[2]),i)})});
+ $("fHex").addEventListener("input",function(){set($("fHex").value)});
+ setInterval(function(){if(!$("mForm").classList.contains("on"))return;var v=$("fHex").value;if(v!==last){last=v;fill(v);ams()}},350);
+ new MutationObserver(function(){if($("mForm").classList.contains("on")){last="";}}).observe($("mForm"),{attributes:true,attributeFilter:["class"]});
+})();
 /* ===== Glisser vers le bas pour fermer (enregistre si modifié, avec annulation) ===== */
 (function(){var SN={};
  function vals(m){var o=[];m.querySelectorAll("input,select,textarea").forEach(function(e){o.push(e.type==="checkbox"?e.checked:e.value)});return o.join("\u0001")}
