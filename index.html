@@ -1369,8 +1369,8 @@ function slEditBtn(){var o=plSlot(slK,slN),b=$("slEdit");b.style.display="none";
 $("slEdit").onclick=function(){var b=$("slEdit"),o=plSlot(slK,slN);$("mSl").classList.remove("on");
  if(b.dataset.id){openForm(b.dataset.id)}
  else if(o.t){openForm(null,"",{mat:o.t.type||"PLA",hex:o.t.color||"",brand:o.t.sub?"Bambu Lab":"",color:"",pct:o.t.remain>=0?Math.round(o.t.remain):100,_p:1});toast("Complète la marque et la couleur, puis enregistre")}};
-function slRender(){var qs=$("slQ").value.toLowerCase().split(/\s+/).filter(Boolean),cur=prLoad(slK)[slN],where={};
- QC.printers.forEach(function(p){prLoad(p.k).forEach(function(id,i){if(id)where[id]=p.n.replace(/^Bambu Lab /,"")+" "+(i+1)})});
+function slRender(){var qs=$("slQ").value.toLowerCase().split(/\s+/).filter(Boolean),cur=(plSlot(slK,slN).f||{}).id||"",where={};
+ QC.printers.forEach(function(p){for(var i=0;i<(PSL[p.k]||4);i++){var ff=plSlot(p.k,i).f;if(ff)where[ff.id]=p.n.replace(/^Bambu Lab /,"")+" "+(i+1)}});
  var L=S.filter(function(x){var h=[x.brand,x.mat,x.color,x.code,x.notes,x.cs,x.cv].join(" ").toLowerCase();return qs.every(function(t){return h.indexOf(t)>=0})});
  L.sort(function(a,b){return(+(b.pct>0)-+(a.pct>0))||String(a.color).localeCompare(b.color)});
  $("slS").textContent=cur?"Actuel : "+(function(){var f=S.filter(function(x){return x.id===cur})[0];return f?[f.brand,f.mat,f.color].filter(Boolean).join(" · "):"?"})():"Choisis la bobine chargée ici.";
