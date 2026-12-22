@@ -927,7 +927,7 @@ function buildQ(){$("qSheet").innerHTML='<b id="qTitle">Nouvelle soumission</b>'
  +qSec("sImp","<i data-ic=printer></i>Impression",'<label>Nom (facultatif)</label><input id="qName" placeholder="ex. Support de manette">'
   +'<div class="g2"><div><label id="qQtyL">Pièces par plateau</label><input id="qQty" type="number" min="1" value="1"></div><div><label>Imprimante</label><select id="qPr"></select></div></div>'
   +'<div class="qplh" id="qP1" style="display:none">Plaque 1</div><div class="g2"><div><label>Heures</label><input id="qH" type="number" min="0" value="1"></div><div><label>Minutes</label><input id="qM" type="number" min="0" max="59" value="0"></div></div><div id="qPlates"></div><button id="qAddPl" type="button" style="width:100%;margin-top:10px">+ Ajouter une plaque (projet plus gros)</button>')
- +qSec("sFil","<i data-ic=spool></i>Filaments",'<div id="qLines"></div><div class="row" style="margin-top:8px"><button id="qAddL" style="flex:2">+ Ajouter une couleur</button><button class="qsc" style="flex:1"><i data-ic=scan></i>Scanner</button></div><button class="qsi" style="width:100%;margin-top:8px"><i data-ic=image></i>Lire une capture / photo de Bambu Studio</button><input type="file" id="qiFile" accept="image/*" hidden>')
+ +qSec("sFil","<i data-ic=spool></i>Filaments",'<div id="qLines"></div><div class="row" style="margin-top:8px"><button id="qAddL" style="flex:2">+ Ajouter une couleur</button><button class="qsc" style="flex:1"><i data-ic=scan></i>Scanner</button></div><button id="qAms" type="button" style="width:100%;margin-top:8px"><i data-ic=printer></i>Charger depuis l’AMS</button><button class="qsi" style="width:100%;margin-top:8px"><i data-ic=image></i>Lire une capture / photo de Bambu Studio</button><input type="file" id="qiFile" accept="image/*" hidden>')
  +qSec("sPt","<i data-ic=cpu></i>Pièces connexes",'<p class="hint" style="margin:8px 0 0">Électronique, quincaillerie… pour tout le plateau.</p><div id="qParts"></div><div class="row" style="margin-top:8px"><button id="qAddPt" style="flex:2">+ Ajouter une pièce</button><button class="qsc" style="flex:1"><i data-ic=scan></i>Scanner</button></div>')
  +qSec("sPx","<i data-ic=calc></i>Temps et marge",'<div class="g2"><div><label>Temps de travail (min)</label><input id="qLab" type="number" min="0"></div><div><label>Marge visée (%)</label><input id="qMar" type="number" min="0" max="90"></div></div>'
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qTax" style="width:auto"> Ajouter TPS + TVQ au prix de vente</label>')
@@ -974,16 +974,28 @@ function qLineHtml(l,i){var sp=l.sid&&S.filter(function(x){return x.id===l.sid})
   +'<input class="qg" type="number" min="0" step="0.1" placeholder="Grammes" value="'+(l.g||"")+'"><input class="qk" type="number" min="0" step="0.01" placeholder="$/kg" value="'+(l.pkg||"")+'"><button class="x qx" type="button" aria-label="Retirer"><i data-ic=x></i></button>'+warn+"</div>"}
 
 var qpI=-1,qpMat="";
-function qpOpen(i){qpI=i;qpMat="";$("qpQ").value="";qpRender();$("mQP").classList.add("on");setTimeout(function(){$("qpQ").focus()},150)}
+function qpOpen(i,ams){qpI=i;qpMat=ams?"__ams":"";$("qpQ").value="";qpRender();$("mQP").classList.add("on");if(ams){plT=0;plFetch()}else setTimeout(function(){$("qpQ").focus()},150)}
 function qpRender(){var qs=$("qpQ").value.toLowerCase().split(/\s+/).filter(Boolean),mats=[],seen={};
  S.forEach(function(s){if(s.mat&&!seen[s.mat]){seen[s.mat]=1;mats.push(s.mat)}});mats.sort();
- $("qpChips").innerHTML=["Tous"].concat(mats).map(function(m){return'<button type="button" data-m="'+(m==="Tous"?"":esc(m))+'" class="'+((m==="Tous"?"":m)===qpMat?"on":"")+'">'+esc(m)+"</button>"}).join("");
+ $("qpChips").innerHTML='<button type="button" data-m="__ams" class="'+(qpMat==="__ams"?"on":"")+'"><i data-ic=printer></i>Dans l’AMS</button>'+["Tous"].concat(mats).map(function(m){return'<button type="button" data-m="'+(m==="Tous"?"":esc(m))+'" class="'+((m==="Tous"?"":m)===qpMat?"on":"")+'">'+esc(m)+"</button>"}).join("");
+ if(qpMat==="__ams"){qpAms(qs);if(window.icons)icons();return}
  var L=S.filter(function(s){if(qpMat&&s.mat!==qpMat)return false;var h=[s.brand,s.mat,s.color,s.code,s.cs,s.cv].join(" ").toLowerCase();return qs.every(function(t){return h.indexOf(t)>=0})});
  L.sort(function(a,b){return (remG(b)>0)-(remG(a)>0)||String(a.mat).localeCompare(b.mat)||String(a.color).localeCompare(b.color)});
  $("qpList").innerHTML=L.length?L.map(function(s){var d=Math.round(remG(s)-resv(s.id,curQ&&curQ.id));return'<div class="qpi'+(remG(s)<=0?" no":"")+'" data-id="'+esc(s.id)+'"><i class="sw2" style="background:'+esc(s.hex||"#999")+'"></i><div class="i"><b>'+esc(s.color||"?")+"</b> · "+esc(s.mat||"")+"<small>"+esc(s.brand||"")+(s.prix?" · "+s.prix+" $/kg":"")+"</small></div><div>"+Math.round(remG(s))+" g"+(d!==Math.round(remG(s))?"<small>dispo "+d+"</small>":"")+"</div></div>"}).join(""):'<div class="hint" style="padding:14px">Aucune bobine trouvée.</div>'}
+function qpAms(qs){var sel=$("qPr")&&$("qPr").value,P=QC.printers.slice().sort(function(a,b){return(b.k===sel)-(a.k===sel)}),h="",nb=0;
+ P.forEach(function(p){var n=PSL[p.k]||4,la=PLIVE[p.k]&&PLIVE[p.k].d;if(la&&la.plateaux&&la.plateaux.length>n)n=la.plateaux.length;var rows="";
+  for(var i=0;i<n;i++){var o=plSlot(p.k,i),s=o.f,t=o.t,nm=p.n.replace(/^Bambu Lab /,"")+" · emplacement "+(i+1);
+   if(s){var hay=[s.brand,s.mat,s.color,s.code,s.cs,s.cv,nm].join(" ").toLowerCase();if(!qs.every(function(w){return hay.indexOf(w)>=0}))continue;
+    var d=Math.round(remG(s)-resv(s.id,curQ&&curQ.id));rows+='<div class="qpi'+(remG(s)<=0?" no":"")+'" data-id="'+esc(s.id)+'"><i class="sw2" style="background:'+esc(s.hex||"#999")+'"></i><div class="i"><b>'+esc(s.color||"?")+"</b> · "+esc(s.mat||"")+"<small>"+esc(nm)+(s.brand?" · "+esc(s.brand):"")+"</small></div><div>"+Math.round(remG(s))+" g"+(d!==Math.round(remG(s))?"<small>dispo "+d+"</small>":"")+"</div></div>";nb++}
+   else if(t&&!t.vide){var lab=[t.sub||t.type||"Filament",t.color||""].join(" ").trim(),hy=(lab+" "+nm).toLowerCase();if(!qs.every(function(w){return hy.indexOf(w)>=0}))continue;
+    rows+='<div class="qpi" data-lab="'+esc(lab)+'"><i class="sw2" style="background:'+esc(t.color||"#999")+'"></i><div class="i"><b>'+esc(t.sub||t.type||"?")+"</b><small>"+esc(nm)+" · pas dans l’inventaire</small></div><div>"+(t.remain>=0?Math.round(t.remain)+" %":"")+"</div></div>";nb++}}
+  if(rows)h+='<div class="hint" style="margin:10px 2px 2px"><b>'+esc(p.n.replace(/^Bambu Lab /,""))+"</b>"+(p.k===sel?" · imprimante de ce projet":"")+"</div>"+rows});
+ $("qpList").innerHTML=nb?h:'<div class="hint" style="padding:14px">Aucune bobine dans les AMS. Sur l’Accueil, touche un emplacement d’imprimante pour choisir la bobine qui y est chargée.</div>'}
 $("qpQ").addEventListener("input",qpRender);
-$("qpChips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;qpMat=b.dataset.m;qpRender()});
-$("qpList").addEventListener("click",function(e){var r=e.target.closest(".qpi");if(!r)return;var s=S.filter(function(x){return x.id===r.dataset.id})[0];if(!s||qpI<0)return;var i=qpI;
+$("qpChips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;qpMat=b.dataset.m;qpRender();if(qpMat==="__ams"){plT=0;plFetch()}});
+$("qpList").addEventListener("click",function(e){var r=e.target.closest(".qpi");if(!r)return;
+ if(r.dataset.lab&&qpI>=0){var j=qpI;QL[j].sid="";QL[j].label=r.dataset.lab;QL[j].pkg=QL[j].pkg||QC.pkg;$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var gg=$("qLines").querySelectorAll(".qline")[j].querySelector(".qg");if(gg)gg.focus();return}
+ var s=S.filter(function(x){return x.id===r.dataset.id})[0];if(!s||qpI<0)return;var i=qpI;
  QL[i].sid=s.id;QL[i].label=qSpoolLabel(s);QL[i].pkg=s.prix||QC.pkg;$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var g=$("qLines").querySelectorAll(".qline")[i].querySelector(".qg");if(g&&!g.value)g.focus()});
 $("qpMan").onclick=function(){if(qpI>=0){QL[qpI].sid="";QL[qpI].label=QL[qpI].label||"";}$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var l=$("qLines").querySelectorAll(".qline")[qpI];if(l){var n=l.querySelector(".ql");if(n)n.focus()}};
 
@@ -1135,6 +1147,7 @@ $("qSheet").addEventListener("change",function(e){var t=e.target,ln=t.closest(".
 $("qSheet").addEventListener("click",function(e){var t=e.target;
  if(t.closest("#qAddPt")){PT.push({eid:"",label:"",n:"",u:"",unit:""});qRenderParts();qRes();qeOpen(PT.length-1);return}
  if(t.closest("#qAddL")){var ix=qAddLine(qLast());qRenderLines();qRes();qpOpen(ix);return}
+ if(t.closest("#qAms")){var ia=qAddLine(qLast());qRenderLines();qRes();qpOpen(ia,1);return}
  var alp=t.closest(".qalp");if(alp){var ix2=qAddLine(+alp.dataset.p);qRenderLines();qRes();qpOpen(ix2);return}
  if(t.closest("#qAddPl")){QPL.push({h:0,m:0});$("sImp").open=true;qPlatesRender();qRenderLines();qRes();var hh=$("qPlates").querySelectorAll(".qph");if(hh.length)hh[hh.length-2].focus();return}
  var qpx=t.closest(".qpx");if(qpx){var pp=+qpx.dataset.p;if(QL.some(function(l){return(l.pl||0)===pp&&+l.g>0})&&!confirm("Retirer la plaque "+(pp+1)+" et ses filaments ?"))return;
@@ -1360,7 +1373,7 @@ function pdOpen(k){pdK=k;pdRender();$("mPd").classList.add("on")}
 $("pdClose").onclick=function(){$("mPd").classList.remove("on")};
 var PLIVE={},plSig="",plT=0;
 function plFresh(k){var x=PLIVE[k];return x&&Date.now()-x.t<150000?x.d:null}
-function plFetch(){if(!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data)return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
+function plFetch(){if(!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data)return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if($("mQP").classList.contains("on")&&qpMat==="__ams")qpRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
 setInterval(function(){if((M==="h"||$("mPd").classList.contains("on"))&&!document.hidden)plFetch()},15000);
 var PST={RUNNING:["En impression","#3fb950"],PAUSE:["En pause","#e9b949"],FINISH:["Terminée","#58a6ff"],IDLE:["Inactive","#8b949e"],FAILED:["Échec","#e27070"],PREPARE:["Préparation","#3fb950"],SLICING:["Préparation","#3fb950"]};
 function hx(c){c=String(c||"").replace("#","");return c.length>=6?[parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]:null}
