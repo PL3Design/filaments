@@ -64,7 +64,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 @media print{header,.fab,main>#list,.modal:not(#mLab),.toast{display:none!important}#mLab{position:static;display:block!important;background:none}#mLab .sheet{max-height:none;overflow:visible;padding:0}#mLab .noprint{display:none}}
 .auto{outline:2px solid #f59e0b;background:rgba(245,158,11,.14)}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}.pt{position:relative}.pt img,.pt .noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;background:var(--card);font-size:26px}.pt .x{position:absolute;top:3px;right:3px;padding:0 7px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;border:0}.pt .ok{position:absolute;left:5px;bottom:5px;background:var(--ok);color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
-details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;background:var(--card)}details.sec>summary{padding:12px;font-weight:600;cursor:pointer}details.sec .in{padding:0 12px 12px}details.sec .g2{display:grid}
+details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;background:var(--card)}details.sec>summary{padding:12px;font-weight:600;cursor:pointer}details.sec .in{padding:0 12px 12px}details.sec .g2{display:grid}details.sec>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:22px}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}details.sec[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.sei{font-weight:400;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}.sei:empty{display:none}details.sec[open] .sei{display:none}
 .xr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}.bchips button{padding:6px 10px;border-radius:16px;font-size:13px}.bchips button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 .hc{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease}.hc>div{overflow:hidden;min-height:0}header.hid .hc{grid-template-rows:0fr}
@@ -170,26 +170,27 @@ body:has(.modal.on){overflow:hidden}
 <datalist id="brands"></datalist>
 <div class="g2"><div><label>Couleur</label><input id="fColor" list="colorsDl" placeholder="ex. Noir mat"><datalist id="colorsDl"></datalist></div>
 <div><label>Teinte</label><input id="fHex" type="color" value="#2563eb"></div></div>
-<div id="cpBox" style="margin-top:8px"><div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px"><div><label>HEX</label><input id="cpH" maxlength="7" autocapitalize="off" placeholder="#4d3324"></div><div><label>R</label><input id="cpR" type="number" min="0" max="255" inputmode="numeric"></div><div><label>V</label><input id="cpG" type="number" min="0" max="255" inputmode="numeric"></div><div><label>B</label><input id="cpB" type="number" min="0" max="255" inputmode="numeric"></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><div><label>Teinte (0-360)</label><input id="cpT" type="number" min="0" max="360" inputmode="numeric"></div><div><label>Satur. (0-100)</label><input id="cpS" type="number" min="0" max="100" inputmode="numeric"></div><div><label>Lum. (0-100)</label><input id="cpL" type="number" min="0" max="100" inputmode="numeric"></div></div>
-<div id="cpAms" style="display:none;margin-top:8px"><div class="hint" id="cpAmsT" style="margin:0 0 6px"></div><button id="cpAmsB" type="button" style="width:100%">Copier la couleur de l’AMS</button></div></div>
-<button id="fPal" style="width:100%;margin-top:10px"><i data-ic=palette></i>Choisir dans un nuancier fabricant</button>
-<div class="g2"><div><label>Type de code couleur</label><select id="fCs"><option value="">Aucun</option><option>Bambu Lab</option><option>Polymaker</option><option>Sunlu</option><option>Elegoo</option><option>Pantone</option><option>RGB / HEX</option></select></div><div><label>Code couleur</label><input id="fCv"></div></div>
 <div class="g2"><div><label>Diamètre</label><select id="fDia"><option>1.75</option><option>2.85</option></select></div>
 <div><label>Poids net (g)</label><input id="fNet" type="number" value="1000"></div></div>
-<div class="g2"><div><label>Prix au kg ($)</label><input id="fPrix" type="number" step="0.01" min="0" placeholder="ex. 25.99"></div><div></div></div>
 <div id="fQtyBox"><label>Quantité de bobines à ajouter</label><input id="fQty" type="number" min="1" max="50" value="1"><p class="hint">Chaque bobine reçoit son propre QR unique.</p></div>
 <label>Restant : <b id="pctTxt">100%</b></label>
 <input id="fPct" type="range" min="0" max="100" value="100">
-<div class="g2"><div><label>Poids de la bobine pesée (g)</label><input id="fWeigh" type="number" placeholder="optionnel"></div>
-<div><label>Poids bobine vide (g)</label><input id="fTare" type="number" value="250"></div></div>
 <p class="hint" id="estim"></p>
-<label>Photo de la bobine (aide visuelle pour ajuster le restant)</label>
+<details class="sec" id="fsCol" data-sec><summary><i data-ic=palette></i>Couleur détaillée<span class="sei" id="fsColI"></span></summary><div class="in"><div id="cpBox"><div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px"><div><label>HEX</label><input id="cpH" maxlength="7" autocapitalize="off" placeholder="#4d3324"></div><div><label>R</label><input id="cpR" type="number" min="0" max="255" inputmode="numeric"></div><div><label>V</label><input id="cpG" type="number" min="0" max="255" inputmode="numeric"></div><div><label>B</label><input id="cpB" type="number" min="0" max="255" inputmode="numeric"></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><div><label>Teinte (0-360)</label><input id="cpT" type="number" min="0" max="360" inputmode="numeric"></div><div><label>Satur. (0-100)</label><input id="cpS" type="number" min="0" max="100" inputmode="numeric"></div><div><label>Lum. (0-100)</label><input id="cpL" type="number" min="0" max="100" inputmode="numeric"></div></div>
+<div id="cpAms" style="display:none;margin-top:8px"><div class="hint" id="cpAmsT" style="margin:0 0 6px"></div><button id="cpAmsB" type="button" style="width:100%">Copier la couleur de l’AMS</button></div></div>
+<button id="fPal" style="width:100%;margin-top:10px"><i data-ic=palette></i>Choisir dans un nuancier fabricant</button>
+<div class="g2"><div><label>Type de code couleur</label><select id="fCs"><option value="">Aucun</option><option>Bambu Lab</option><option>Polymaker</option><option>Sunlu</option><option>Elegoo</option><option>Pantone</option><option>RGB / HEX</option></select></div><div><label>Code couleur</label><input id="fCv"></div></div></div></details>
+<details class="sec" id="fsPx" data-sec><summary><i data-ic=calc></i>Prix et pesée<span class="sei" id="fsPxI"></span></summary><div class="in"><div class="g2"><div><label>Prix au kg ($)</label><input id="fPrix" type="number" step="0.01" min="0" placeholder="ex. 25.99"></div><div></div></div>
+<div class="g2"><div><label>Poids de la bobine pesée (g)</label><input id="fWeigh" type="number" placeholder="optionnel"></div>
+<div><label>Poids bobine vide (g)</label><input id="fTare" type="number" value="250"></div></div></div></details>
+<details class="sec" id="fsNt" data-sec><summary><i data-ic=camera></i>Photo et notes<span class="sei" id="fsNtI"></span></summary><div class="in"><label>Photo de la bobine (aide visuelle pour ajuster le restant)</label>
 <input type="file" id="fPhoto" accept="image/*" capture="environment"><img id="photo" alt="">
 <label>Notes (température, lieu de rangement…)</label>
-<textarea id="fNotes" rows="2"></textarea>
+<textarea id="fNotes" rows="2"></textarea></div></details>
 <button id="fPre" style="width:100%;margin-top:10px"><i data-ic=sliders></i>Réglages d’impression de cette bobine</button>
-<div class="qrbox" id="fQr"></div>
+<details class="sec" id="fsQr" data-sec><summary><i data-ic=tag></i>Code QR<span class="sei" id="fsQrI"></span></summary><div class="in"><div class="qrbox" id="fQr"></div></div></details>
+
 <button id="fSaveLab" style="width:100%;margin-top:14px"><i data-ic=tag></i>Enregistrer et imprimer l’étiquette</button>
 <button id="fDup" style="width:100%;margin-top:10px;display:none"><i data-ic=copy></i>Dupliquer cette bobine</button>
 <div class="row" style="margin-top:14px"><button class="p" id="fSave" style="flex:2">Enregistrer</button><button id="fCancel" style="flex:1">Annuler</button><button class="d" id="fDel" aria-label="Supprimer"><i data-ic=trash></i></button></div>
@@ -204,16 +205,17 @@ body:has(.modal.on){overflow:hidden}
 <div><label>Tension</label><input id="eVolt" list="volts" placeholder="ex. 12V"></div></div>
 <datalist id="volts"><option value="3.7V"><option value="5V"><option value="12V"><option value="24V"></datalist>
 <div class="g2"><div><label>Quantité</label><input id="eQty" type="number" step="any" value="1"></div><div><label>Unité</label><select id="eUnit"><option>pièces</option><option>m</option></select></div></div>
-<div class="g2"><div><label>Prix unitaire ($ / pièce ou / m)</label><input id="ePrix" type="number" step="0.01" min="0" placeholder="ex. 1.50"></div><div></div></div>
-<div class="g2"><div><label>Seuil de stock bas</label><input id="eLow" type="number" step="any" value="0"></div><div><label>Emplacement</label><input id="eLoc" placeholder="ex. Tiroir 3"></div></div>
-<label>Couleur du câble</label><input id="eCable" list="cableCols" placeholder="ex. Noir, Blanc"><datalist id="cableCols"><option value="Noir"><option value="Blanc"><option value="Rouge"><option value="Transparent"></datalist>
-<label>Spécifications</label><input id="eSpec">
+<label>Emplacement</label><input id="eLoc" placeholder="ex. Tiroir 3">
 <p class="hint" id="eHint"></p>
-<label>Notes / lien fiche technique</label><textarea id="eNotes" rows="2"></textarea>
-<label><i data-ic=camera></i>Photos de référence</label><div class="ph" id="ePh"></div>
+<details class="sec" id="esPx" data-sec><summary><i data-ic=calc></i>Prix et stock bas<span class="sei" id="esPxI"></span></summary><div class="in"><div class="g2"><div><label>Prix unitaire ($ / pièce ou / m)</label><input id="ePrix" type="number" step="0.01" min="0" placeholder="ex. 1.50"></div><div><label>Seuil de stock bas</label><input id="eLow" type="number" step="any" value="0"></div></div></div></details>
+<details class="sec" id="esDt" data-sec><summary><i data-ic=wrench></i>Détails et notes<span class="sei" id="esDtI"></span></summary><div class="in"><label>Couleur du câble</label><input id="eCable" list="cableCols" placeholder="ex. Noir, Blanc"><datalist id="cableCols"><option value="Noir"><option value="Blanc"><option value="Rouge"><option value="Transparent"></datalist>
+<label>Spécifications</label><input id="eSpec">
+<label>Notes / lien fiche technique</label><textarea id="eNotes" rows="2"></textarea></div></details>
+<details class="sec" id="esPh" data-sec><summary><i data-ic=camera></i>Photos de référence<span class="sei" id="esPhI"></span></summary><div class="in"><div class="ph" id="ePh"></div>
 <button id="eAdd" style="width:100%;margin-top:8px"><i data-ic=plus></i>Ajouter des photos</button>
-<input type="file" id="eFile" accept="image/*" multiple hidden><p class="hint" id="eMsg"></p>
-<div class="qrbox" id="eQr"></div>
+<input type="file" id="eFile" accept="image/*" multiple hidden><p class="hint" id="eMsg"></p></div></details>
+<details class="sec" id="esQr" data-sec><summary><i data-ic=tag></i>Code QR<span class="sei" id="esQrI"></span></summary><div class="in"><div class="qrbox" id="eQr"></div></div></details>
+
 <button id="eSaveLab" style="width:100%;margin-top:14px"><i data-ic=tag></i>Enregistrer et imprimer l’étiquette</button>
 <div class="row" style="margin-top:14px"><button class="p" id="eSave" style="flex:2">Enregistrer</button><button id="eCancel" style="flex:1">Annuler</button><button class="d" id="eDel" aria-label="Supprimer"><i data-ic=trash></i></button></div>
 </div></div>
@@ -1423,6 +1425,33 @@ document.addEventListener("touchend",function(e){if(!ok)return;ok=false;var c=e.
  var i=ORD.indexOf(M)+(dx<0?1:-1);if(i<0||i>=ORD.length)return;$("q").value="";setM(ORD[i]);window.scrollTo(0,0)},{passive:true});
 })();
 load();setM("h");initSync();measureHdr();
+</script>
+<script>
+/* Fiches : retour en haut à chaque ouverture, sections repliables mémorisées */
+(function(){var $=function(i){return document.getElementById(i)},K="filSecs",MEM={};
+ try{MEM=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){MEM={}}
+ function v(i){var e=$(i);return e?String(e.value||"").trim():""}
+ function cut(t,n){t=t.replace(/\s+/g," ");return t.length>n?t.slice(0,n-1)+"…":t}
+ var INFO={
+  fsCol:function(){var t=[];if(v("fCv"))t.push((v("fCs")?v("fCs")+" ":"")+v("fCv"));t.push(v("fHex").toUpperCase());if($("cpAms")&&$("cpAms").style.display!=="none")t.push("couleur de l’AMS dispo");return t.join(" · ")},
+  fsPx:function(){var t=[];if(v("fPrix"))t.push(String(v("fPrix")).replace(".",",")+" $/kg");if(v("fWeigh"))t.push("pesée "+v("fWeigh")+" g");return t.join(" · ")},
+  fsNt:function(){var t=[],im=$("photo");if(im&&im.getAttribute("src"))t.push("photo");if(v("fNotes"))t.push(cut(v("fNotes"),40));return t.join(" · ")},
+  fsQr:function(){var q=$("fQr");return q&&q.textContent?cut(q.textContent,30):""},
+  esPx:function(){var t=[];if(v("ePrix"))t.push(String(v("ePrix")).replace(".",",")+" $");if(+v("eLow")>0)t.push("alerte sous "+v("eLow"));return t.join(" · ")},
+  esDt:function(){var t=[];if(v("eSpec"))t.push(v("eSpec"));if(v("eCable"))t.push(v("eCable"));if(v("eNotes"))t.push(v("eNotes"));return cut(t.join(" · "),50)},
+  esPh:function(){var n=$("ePh")?$("ePh").querySelectorAll("img").length:0;return n?n+" photo"+(n>1?"s":""):""},
+  esQr:function(){var q=$("eQr");return q&&q.textContent?cut(q.textContent,30):""}};
+ function info(){for(var k in INFO){var d=$(k),e=$(k+"I");if(!d||!e)continue;var t="";try{t=INFO[k]()||""}catch(x){}e.textContent=t?"· "+t:""}
+  ["fsQr","esQr"].forEach(function(k){var d=$(k),q=$(k==="fsQr"?"fQr":"eQr");if(d&&q)d.style.display=q.innerHTML?"":"none"})}
+ document.querySelectorAll("details[data-sec]").forEach(function(d){if(d.id in MEM)d.open=!!MEM[d.id];
+  d.addEventListener("toggle",function(){MEM[d.id]=d.open;try{localStorage.setItem(K,JSON.stringify(MEM))}catch(e){}})});
+ document.querySelectorAll(".modal").forEach(function(m){
+  new MutationObserver(function(rs){var add=rs.some(function(r){return !/(^|\s)on(\s|$)/.test(r.oldValue||"")});
+   if(add&&m.classList.contains("on")){m.scrollTop=0;m.querySelectorAll(".sheet").forEach(function(sh){sh.scrollTop=0});info();setTimeout(info,400)}
+  }).observe(m,{attributes:true,attributeFilter:["class"],attributeOldValue:true});
+  m.addEventListener("input",info);m.addEventListener("change",info)});
+ ["ePh","photo","cpAms"].forEach(function(i){var e=$(i);if(e)new MutationObserver(info).observe(e,{childList:true,attributes:true,attributeFilter:["src","style"]})});
+})();
 </script>
 </body>
 </html>
