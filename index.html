@@ -212,7 +212,7 @@ body:has(.modal.on){overflow:hidden}
 <label>Spécifications</label><input id="eSpec">
 <label>Notes / lien fiche technique</label><textarea id="eNotes" rows="2"></textarea></div></details>
 <details class="sec" id="esPh" data-sec><summary><i data-ic=camera></i>Photos de référence<span class="sei" id="esPhI"></span></summary><div class="in"><div class="ph" id="ePh"></div>
-<button id="eAdd" style="width:100%;margin-top:8px"><i data-ic=plus></i>Ajouter des photos</button>
+<div class="row" style="margin-top:8px"><button id="eCam" type="button" style="flex:1"><i data-ic=camera></i>Prendre une photo</button><button id="eAdd" type="button" style="flex:1"><i data-ic=plus></i>Galerie</button></div><input type="file" id="eCamF" accept="image/*" capture="environment" hidden>
 <input type="file" id="eFile" accept="image/*" multiple hidden><p class="hint" id="eMsg"></p></div></details>
 <details class="sec" id="esQr" data-sec><summary><i data-ic=tag></i>Code QR<span class="sei" id="esQrI"></span></summary><div class="in"><div class="qrbox" id="eQr"></div></div></details>
 
@@ -638,8 +638,8 @@ function buildPr(){
  +'<div class="g2"><div><label>Nom</label><input id="pr_name" placeholder="ex. Silk rapide 0,4"></div><div><label>Matière</label><select id="pr_mat">'+$("fMat").innerHTML+'</select></div></div>'
  +'<div class="g2"><div><label>Fabricant</label><input id="pr_brand" list="brands"></div><div><label>Imprimante</label><input id="pr_printer" placeholder="ex. P1S, buse 0,4"></div></div>'
  +'<label><i data-ic=camera></i>Captures d’écran (autant que tu veux)</label><div class="ph" id="prPh"></div>'
- +'<div class="row" style="margin-top:8px"><button id="prAdd" style="flex:1"><i data-ic=plus></i>Ajouter des photos</button><button id="prRead" class="p" style="flex:1"><i data-ic=search></i>Lire les captures</button></div>'
- +'<input type="file" id="prFile" accept="image/*" multiple hidden><p class="hint" id="prMsg"></p>';
+ +'<div class="row" style="margin-top:8px"><button id="prCam" style="flex:1"><i data-ic=camera></i>Prendre une photo</button><button id="prAdd" style="flex:1"><i data-ic=plus></i>Galerie</button></div><div class="row" style="margin-top:8px"><button id="prRead" class="p" style="flex:1"><i data-ic=search></i>Lire les captures</button></div>'
+ +'<input type="file" id="prFile" accept="image/*" multiple hidden><input type="file" id="prCamF" accept="image/*" capture="environment" hidden><p class="hint" id="prMsg"></p>';
  PSEC.forEach(function(s,i){
   h+='<details class="sec" id="sec_'+s.id+'"'+(i===0?" open":"")+'><summary>'+s.t+'</summary><div class="in g2">';
   s.f.forEach(function(f){h+='<div><label>'+f[1]+'</label><input id="pr_'+f[0]+'" inputmode="decimal" autocomplete="off"></div>'});
@@ -696,7 +696,7 @@ function compressImg(file,max,q){return new Promise(function(ok,ko){var u=URL.cr
 function renderPh(){
  $("prPh").innerHTML=PH.length?PH.map(function(p,i){return'<div class="pt">'+(p.url?'<img data-v="'+i+'" src="'+esc(p.url)+'" alt="">':'<div class="noimg"><i data-ic=camera></i></div>')+(p.read?'<span class="ok"><i data-ic=check></i></span>':"")+'<button class="x" data-x="'+i+'" aria-label="Retirer"><i data-ic=x></i></button></div>'}).join("")
   :'<div class="hint" style="grid-column:1/-1">Aucune photo. Ajoute des captures de Bambu Studio.</div>'}
-$("prFile").onchange=async function(){var fs=Array.prototype.slice.call(this.files);this.value="";
+$("prFile").onchange=$("prCamF").onchange=async function(){var fs=Array.prototype.slice.call(this.files);this.value="";
  for(var i=0;i<fs.length;i++){try{var b=await compressImg(fs[i],2200,.85);if(b.size>4900000)b=await compressImg(fs[i],1800,.7);PH.push({blob:b,url:URL.createObjectURL(b),read:false})}catch(e){toast("Photo ignorée : "+e.message)}}
  renderPh();if(fs.length)setPrMsg("Appuie sur « Lire les captures » pour remplir les champs automatiquement.")};
 $("prPh").onclick=function(e){var x=e.target.closest(".x"),v=e.target.closest("img");
@@ -847,7 +847,7 @@ $("prCancel").onclick=function(){$("mPr").classList.remove("on")};
 $("prDel").onclick=function(){var b=$("prDel");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmer ?";return}
  var ps=(curP&&curP.photos)||[];if(ps.length&&sb&&user)sb.storage.from(BUCKET).remove(ps).catch(function(){});
  del("presets",curP.id);P=P.filter(function(x){return x!==curP});saveP();b.dataset.sure="";b.innerHTML="<i data-ic=trash></i>";$("mPr").classList.remove("on");render()};
-$("prAdd").onclick=function(){$("prFile").click()};
+$("prAdd").onclick=function(){$("prFile").click()};$("prCam").onclick=function(){$("prCamF").click()};
 // ---- photos des composants électroniques ----
 var EPH=[],EPHdel=[];
 function renderEPh(){
@@ -857,8 +857,8 @@ async function ePhUrls(){var paths=EPH.filter(function(x){return x.path}).map(fu
  if(!paths.length||!sb||!user)return;
  try{var r=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);
   if(r.data)r.data.forEach(function(d){var it=EPH.filter(function(x){return x.path===d.path})[0];if(it&&d.signedUrl)it.url=d.signedUrl});renderEPh()}catch(e){}}
-$("eAdd").onclick=function(){$("eFile").click()};
-$("eFile").onchange=async function(){var fs=Array.prototype.slice.call(this.files);this.value="";
+$("eAdd").onclick=function(){$("eFile").click()};$("eCam").onclick=function(){$("eCamF").click()};
+$("eFile").onchange=$("eCamF").onchange=async function(){var fs=Array.prototype.slice.call(this.files);this.value="";
  for(var i=0;i<fs.length;i++){try{var b=await compressImg(fs[i],1600,.82);EPH.push({blob:b,url:URL.createObjectURL(b)})}catch(e){toast("Photo ignorée : "+e.message)}}
  renderEPh();if(fs.length)$("eMsg").textContent="Appuie sur Enregistrer pour envoyer les photos."};
 $("ePh").onclick=function(e){var x=e.target.closest(".x"),v=e.target.closest("img");
