@@ -239,6 +239,7 @@ body:has(.modal.on){overflow:hidden}
 <div class="modal" id="mQI"><div class="sheet"><h3 style="margin:0 0 6px">Lecture de la capture</h3><p class="hint" id="qiMsg"></p><div id="qiList"></div><label id="qiTime" style="display:none;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qiT" style="width:auto"><span></span></label><div class="row" style="margin-top:14px"><button class="p" id="qiOk" style="flex:2">Ajouter à la soumission</button><button id="qiNo" style="flex:1">Annuler</button></div></div></div>
 <div class="modal" id="mSl"><div class="sheet"><h3 style="margin:0 0 4px" id="slT"></h3><p class="hint" id="slS" style="margin:0 0 8px"></p><div style="display:flex;gap:8px;margin-bottom:8px"><input id="slQ" type="search" placeholder="Chercher : marque, couleur, code…" autocomplete="off" style="flex:1"><button id="slScan" type="button"><i data-ic=scan></i>Scanner</button></div><div id="slList" style="max-height:48vh;overflow-y:auto"></div><button id="slEdit" type="button" class="p" style="display:none;width:100%;margin-bottom:8px"></button><button id="slClr" type="button" style="margin-top:8px;width:100%"><i data-ic=trash></i>Vider cet emplacement</button></div></div>
 <div class="modal" id="mSc"><div class="sheet"><h3 style="margin:0 0 4px">Code déjà connu</h3><p class="hint" id="scT"></p><div id="scList"></div><button id="scAdd" type="button" class="p" style="width:100%;margin-top:8px"><i data-ic=plus></i>Ajouter une autre bobine identique</button><button id="scNo" type="button" style="width:100%;margin-top:8px">Annuler</button></div></div>
+<div class="modal" id="mWk"><div class="sheet"><h3 style="margin:0 0 4px">Résumé par semaine</h3><p class="hint" style="margin:0 0 10px">Compte les soumissions marquées « imprimée », à la date où tu les as marquées.</p><div id="wkBody"></div><button id="wkClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
 <div class="modal" id="mPd"><div class="sheet"><div id="pdBody"></div><button id="pdClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
 <div class="modal" id="mQE"><div class="sheet"><h3 style="margin:0 0 8px">Choisir une pièce</h3><input id="qeQ" type="search" placeholder="Rechercher : nom, catégorie, tension, code…" autocomplete="off"><div id="qeChips" class="qpc"></div><div id="qeList" style="max-height:55vh;overflow-y:auto"></div><button id="qeMan" type="button" class="qpman"><i data-ic=pencil></i>Autre pièce (saisie manuelle)</button></div></div>
 <div class="modal" id="mQP"><div class="sheet" id="qpSheet"><h3 style="margin:0 0 8px">Choisir un filament</h3><input id="qpQ" type="search" placeholder="Rechercher : couleur, matière, fabricant…" autocomplete="off"><div id="qpChips" class="qpc"></div><div id="qpList"></div><button id="qpMan" type="button" class="qpman"><i data-ic=pencil></i>Autre filament (saisie manuelle)</button></div></div>
@@ -1246,16 +1247,39 @@ $("qPdf").onclick=async function(){
  var name=("soumission-"+((q.name||"impression").replace(/[^A-Za-z0-9À-ÿ ._-]/g,"").trim()||"impression")+".pdf").replace(/\s+/g,"-"),file=new File([doc.output("blob")],name,{type:"application/pdf"});
  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Soumission"}).catch(function(e){if(e&&e.name!=="AbortError")doc.save(name)});else doc.save(name)};
 /* --- liste / historique --- */
+
+/* ===== Résumé des impressions par semaine ===== */
+function wkMon(t){var d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function wkData(){var W={};Q.forEach(function(q){if(q.ts!=="done")return;var t=q.doneAt||q.date;if(!t)return;var mo=wkMon(t),k=mo.toISOString().slice(0,10),w=W[k]||(W[k]={k:k,mo:mo,jobs:0,pcs:0,g:0,h:0,kwh:0,rev:0,cost:0,pr:{},mat:{}});
+  var sn=q.snap||{},n=Math.max(1,+q.qty||1),h=qHours(q),pr=qPrinter(q.printer),pk=w.pr[pr.k]||(w.pr[pr.k]={n:pr.n.replace(/^Bambu Lab /,""),jobs:0,h:0,g:0});
+  w.jobs++;w.pcs+=n;w.g+=+sn.g||0;w.h+=h;w.kwh+=pr.w*h/1000;w.rev+=(+sn.price||0)*n;w.cost+=+sn.plate||0;pk.jobs++;pk.h+=h;pk.g+=+sn.g||0;
+  qEffL(q).forEach(function(l){var f=S.filter(function(z){return z.id===l.sid})[0],mt=f&&f.mat?f.mat:"Autre";w.mat[mt]=(w.mat[mt]||0)+(+l.g||0)})});
+ return Object.keys(W).sort().reverse().map(function(k){return W[k]})}
+function wkLbl(w){var e=new Date(w.mo);e.setDate(e.getDate()+6);var o={day:"numeric",month:"short"};return w.mo.toLocaleDateString("fr-CA",o)+" au "+e.toLocaleDateString("fr-CA",o)}
+function wkRows(w){return Object.keys(w.pr).map(function(k){return w.pr[k]}).sort(function(a,b){return b.h-a.h}).map(function(p){return'<div class="s" style="display:flex;justify-content:space-between"><span>'+esc(p.n)+" · "+p.jobs+" impr.</span><span>"+qTime(p.h)+" · "+num1(p.g)+" g</span></div>"}).join("")}
+function wkCard(){var W=wkData(),cur=wkMon(Date.now()).toISOString().slice(0,10),w=W.filter(function(x){return x.k===cur})[0];
+ var h='<div class="card" style="display:block;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Cette semaine</b><span class="s">'+wkLbl(w||{mo:wkMon(Date.now())})+"</span></div>";
+ if(w)h+='<div class="s" style="margin:6px 0">'+w.jobs+" impression"+(w.jobs>1?"s":"")+" · "+w.pcs+" pièce"+(w.pcs>1?"s":"")+" · <b>"+num1(w.g)+" g</b> · <b>"+qTime(w.h)+"</b></div>"+wkRows(w);
+ else h+='<div class="s" style="margin:6px 0">Rien de marqué « imprimée » cette semaine.</div>';
+ return h+'<button id="wkBtn" type="button" style="width:100%;margin-top:8px"'+(W.length?"":" disabled")+">Voir toutes les semaines ("+W.length+")</button></div>"}
+function wkOpen(){var W=wkData();$("wkBody").innerHTML=W.length?W.map(function(w,i){var pv=W[i+1],d=function(a,b,u){if(!pv)return"";var x=a-b;return x?' <span style="color:'+(x>0?"#22c55e":"#ef4444")+'">'+(x>0?"▲":"▼")+" "+num1(Math.abs(x))+u+"</span>":""};
+  var mats=Object.keys(w.mat).sort(function(a,b){return w.mat[b]-w.mat[a]}).map(function(k){return esc(k)+" "+num1(w.mat[k])+" g"}).join(" · ");
+  return'<div class="card" style="display:block;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+wkLbl(w)+'</b><span class="s">'+w.jobs+" impr. · "+w.pcs+" pièces</span></div>"
+   +'<div style="margin:6px 0"><b>'+num1(w.g)+" g</b>"+(pv?d(w.g,pv.g," g"):"")+" · <b>"+qTime(w.h)+"</b>"+(pv?d(w.h,pv.h," h"):"")+"</div>"+wkRows(w)
+   +'<div class="s" style="margin-top:6px">Valeur au prix retenu '+money(w.rev)+" · coût "+money(w.cost)+" · marge "+money(w.rev-w.cost)+"</div>"
+   +'<div class="s">Électricité '+num1(w.kwh)+" kWh"+(mats?" · "+mats:"")+"</div></div>"}).join(""):'<div class="empty">Aucune soumission « imprimée » pour le moment.</div>';
+ $("mWk").classList.add("on")}
+$("wkClose").onclick=function(){$("mWk").classList.remove("on")};
 function renderQ(){opts($("fb"),"Tous les statuts",["À produire","Imprimée"]);$("fm").style.display="none";
  var q=$("q").value.toLowerCase().trim(),st=$("fb").value;
  var L=Q.filter(function(x){var s=x.ts==="done"?"Imprimée":"À produire";if(st&&s!==st)return false;
   return!q||[x.name,x.notes,qPrinter(x.printer).n].concat((x.lines||[]).map(function(l){return l.label})).join(" ").toLowerCase().indexOf(q)>=0});
  L.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
  $("count").textContent=L.length+"/"+Q.length;
- $("list").innerHTML=L.length?groups(L,"q",function(x){return x.ts==="done"?"Imprimée":"À produire"},function(a){var t=0;a.forEach(function(x){t+=x.snap?x.snap.price*(x.qty||1):0});return t?money(t)+" au prix retenu":""},function(x){
+ $("list").innerHTML=(!q&&!st?wkCard():"")+(L.length?groups(L,"q",function(x){return x.ts==="done"?"Imprimée":"À produire"},function(a){var t=0;a.forEach(function(x){t+=x.snap?x.snap.price*(x.qty||1):0});return t?money(t)+" au prix retenu":""},function(x){
   var hx=(x.lines||[]).map(function(l){var s=S.filter(function(z){return z.id===l.sid})[0];return s?s.hex:"#888888"}),bg=hx.length>1?"linear-gradient(135deg,"+hx.join(",")+")":(hx[0]||"#888");
   var sn=x.snap||{};return'<div class="card" data-id="'+esc(x.id)+'"><div class="sw" style="background:'+bg+'"></div><div class="info"><div class="t">'+esc(x.name||"Impression")+'</div><div class="s">'+esc(qPrinter(x.printer).n)+" · "+qTime(qHours(x))+" · "+num1(sn.g||0)+" g"+((x.photos||[]).length?" · <i data-ic=camera></i> "+x.photos.length:"")+'</div><div class="s">'+new Date(x.date).toLocaleDateString("fr-CA")+(x.ts==="done"?" · <i data-ic=checkCircle></i> imprimée":" · <i data-ic=printer></i> à produire")+'</div></div><div style="text-align:right"><b>'+money(sn.price||0)+'</b><div class="s">coût '+money(sn.piece||0)+"</div></div></div>"},null)
-  :'<div class="empty">'+(Q.length?"Aucun résultat.":"Aucune soumission. Appuie sur + pour calculer un prix.")+"</div>"}
+  :'<div class="empty">'+(Q.length?"Aucun résultat.":"Aucune soumission. Appuie sur + pour calculer un prix.")+"</div>");if($("wkBtn"))$("wkBtn").onclick=wkOpen}
 $("tQ").onclick=function(){setM("q")};
 (function(){var st=[],ign=0,tab=false,fromPop=false,wait=0;
  // Une entrée ajoutée pendant qu'un « retour » interne est en cours attend la fin de ce retour (sinon le retour l'efface).
@@ -1305,7 +1329,7 @@ $("tQ").onclick=function(){setM("q")};
   var before=JSON.parse(JSON.stringify(it)),tid=it.id;
   Promise.resolve($(A.save).onclick()).then(function(){if(m.classList.contains("on"))return;
    toastUndo("Modifications enregistrées",function(){var arr=A.arr();for(var i=0;i<arr.length;i++)if(arr[i].id===tid){arr[i]=before;break}A.sv();push(A.tbl,before);render();toast("Modifications annulées")})})}
- var OK={mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1};
+ var OK={mWk:1,mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1};
  document.querySelectorAll(".modal").forEach(function(m){var sh=m.querySelector(".sheet");if(!sh||!OK[m.id])return;
   var anc=null,ax=0,dy=0,drag=false,skip=false,top0=false,lastSc=0,t0=0,lastY=0,lastT=0,vel=0,raf=0,GO=24;
   function ta(){sh.style.touchAction=sh.scrollHeight<=sh.clientHeight+1?"none":""}
