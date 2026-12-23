@@ -346,7 +346,7 @@ $("list").onclick=function(e){var t=e.target;if(M==="h"){var hg=t.closest("[data
   Array.prototype.forEach.call(gb2.querySelectorAll(".gsel"),function(x){x.checked=t.checked});
   Array.prototype.forEach.call(gb2.querySelectorAll(".sel"),function(x){x.checked=t.checked;var i=x.closest(".card").dataset.id;if(t.checked)SEL[i]=1;else delete SEL[i]});
   up(gh.parentElement.closest(".gb"));selUpd();return}
- var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var cs=e.target.closest(".cs");if(cs){if(+cs.dataset.n>1)cgShow(cs.dataset.k);else openForm(cs.dataset.id);return}var c=e.target.closest(".card");if(c)M==="q"?openFormQ(c.dataset.id):M==="p"?openFormP(c.dataset.id):M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
+ var g=e.target.closest(".grp");if(g){var sh=g.classList.toggle("shut");g.nextElementSibling.classList.toggle("shut",sh);foldSet(g.dataset.k,sh);return}var cs=e.target.closest(".cs");if(cs){if(+cs.dataset.n>1)cgShow(cs.dataset.k);else openForm(cs.dataset.id);return}if(M==="q"&&t.closest("#wkSum")){if(!t.closest("button"))wkOpen();return}var c=e.target.closest(".card");if(c&&c.dataset.id)M==="q"?openFormQ(c.dataset.id):M==="p"?openFormP(c.dataset.id):M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
 ["q","fb","fm"].forEach(function(i){$(i).oninput=render});
 
 function estimate(){
@@ -1258,7 +1258,7 @@ function wkData(){var W={};Q.forEach(function(q){if(q.ts!=="done")return;var t=q
 function wkLbl(w){var e=new Date(w.mo);e.setDate(e.getDate()+6);var o={day:"numeric",month:"short"};return w.mo.toLocaleDateString("fr-CA",o)+" au "+e.toLocaleDateString("fr-CA",o)}
 function wkRows(w){return Object.keys(w.pr).map(function(k){return w.pr[k]}).sort(function(a,b){return b.h-a.h}).map(function(p){return'<div class="s" style="display:flex;justify-content:space-between"><span>'+esc(p.n)+" · "+p.jobs+" impr.</span><span>"+qTime(p.h)+" · "+num1(p.g)+" g</span></div>"}).join("")}
 function wkCard(){var W=wkData(),cur=wkMon(Date.now()).toISOString().slice(0,10),w=W.filter(function(x){return x.k===cur})[0];
- var h='<div class="card" style="display:block;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Cette semaine</b><span class="s">'+wkLbl(w||{mo:wkMon(Date.now())})+"</span></div>";
+ var h='<div class="card" id="wkSum" style="display:block;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Cette semaine</b><span class="s">'+wkLbl(w||{mo:wkMon(Date.now())})+"</span></div>";
  if(w)h+='<div class="s" style="margin:6px 0">'+w.jobs+" impression"+(w.jobs>1?"s":"")+" · "+w.pcs+" pièce"+(w.pcs>1?"s":"")+" · <b>"+num1(w.g)+" g</b> · <b>"+qTime(w.h)+"</b></div>"+wkRows(w);
  else h+='<div class="s" style="margin:6px 0">Rien de marqué « imprimée » cette semaine.</div>';
  return h+'<button id="wkBtn" type="button" style="width:100%;margin-top:8px"'+(W.length?"":" disabled")+">Voir toutes les semaines ("+W.length+")</button></div>"}
