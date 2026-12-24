@@ -188,6 +188,7 @@ body:has(.modal.on){overflow:hidden}
 <label>Restant : <b id="pctTxt">100%</b></label>
 <input id="fPct" type="range" min="0" max="100" value="100">
 <p class="hint" id="estim"></p>
+<div id="fOrd" style="display:none"><div class="onote" id="fOrdS"></div><button id="fOrdB" type="button" style="width:100%;margin-top:8px"></button></div>
 <details class="sec" id="fsCol" data-sec><summary><i data-ic=palette></i>Couleur détaillée<span class="sei" id="fsColI"></span></summary><div class="in"><div id="cpBox"><div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px"><div><label>HEX</label><input id="cpH" maxlength="7" autocapitalize="off" placeholder="#4d3324"></div><div><label>R</label><input id="cpR" type="number" min="0" max="255" inputmode="numeric"></div><div><label>V</label><input id="cpG" type="number" min="0" max="255" inputmode="numeric"></div><div><label>B</label><input id="cpB" type="number" min="0" max="255" inputmode="numeric"></div></div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><div><label>Teinte (0-360)</label><input id="cpT" type="number" min="0" max="360" inputmode="numeric"></div><div><label>Satur. (0-100)</label><input id="cpS" type="number" min="0" max="100" inputmode="numeric"></div><div><label>Lum. (0-100)</label><input id="cpL" type="number" min="0" max="100" inputmode="numeric"></div></div>
 <div id="cpAms" style="display:none;margin-top:8px"><div class="hint" id="cpAmsT" style="margin:0 0 6px"></div><button id="cpAmsB" type="button" style="width:100%">Copier la couleur de l’AMS</button></div></div>
@@ -402,9 +403,9 @@ $("bSel").onclick=function(){selMode(true);FIL=false;filUpd();if(window.measureH
 
 function estimate(){
  var net=+$("fNet").value||0,pct=+$("fPct").value,d=+$("fDia").value,dn=DENS[$("fMat").value]||1.25;
- var g=net*pct/100,len=g/dn/1000/(Math.PI*Math.pow(d/2,2)/100)/100;
+ var g=net*pct/100,len=g/dn/(Math.PI*Math.pow(d/2,2)/100)/100;
  $("pctTxt").textContent=pct+"%";
- $("estim").textContent="≈ "+Math.round(g)+" g restants, environ "+Math.round(len)+" m de filament."}
+ $("estim").textContent="≈ "+Math.round(g)+" g restants, environ "+Math.round(len)+" m de filament.";fOrdUpd()}
 $("fPct").oninput=estimate;$("fNet").oninput=estimate;$("fMat").onchange=estimate;$("fDia").onchange=estimate;
 function fromWeigh(){var w=+$("fWeigh").value,t=+$("fTare").value||0,n=+$("fNet").value||1;if(!w)return;
  $("fPct").value=Math.max(0,Math.min(100,Math.round((w-t)/n*100)));estimate()}
@@ -1546,6 +1547,16 @@ function oAddFrom(id){var s=S.filter(function(x){return x.id===id})[0];if(!s)ret
  if(oFind(s)){render();toast("Déjà dans la liste à commander");return}
  var o=Object.assign({id:uid("ORD"),kind:"ord",st:"todo",qty:1,date:new Date().toISOString()},oFrom(s));
  oPut(o);render();toastUndo("Ajoutée à la liste à commander",function(){oDel(o.id);render()})}
+/* Fiche d'une bobine : ajout direct à la liste, selon ce qui est affiché dans la fiche */
+function fOrdX(){return Object.assign({},cur,{code:$("fCode").value.trim(),brand:canonB($("fBrand").value),mat:$("fMat").value,color:$("fColor").value.trim(),hex:$("fHex").value,cs:$("fCs").value,cv:$("fCv").value.trim(),dia:$("fDia").value,net:+$("fNet").value||1000,tare:+$("fTare").value||0,prix:+$("fPrix").value||0})}
+function fOrdUpd(){$("fOrd").style.display=cur?"":"none";if(!cur)return;var x=fOrdX(),n=oNew(x).length,c=oFind(x,"cmd"),t=oFind(x,"todo");
+ function l(k,m){return'<span><u style="background:var(--'+k+')"></u>'+m+"</span>"}
+ $("fOrdS").innerHTML=(n?l("ok",plur(n,"autre bobine neuve","autres bobines neuves")+" en inventaire"):l("warn","Aucune autre bobine neuve"))+(c?l("ac","En commande ("+(+c.qty||1)+")"):"")+(t?l("warn","Dans la liste à commander ("+(+t.qty||1)+")"):"");
+ $("fOrdB").innerHTML="<i data-ic=cart></i>"+(t?"En ajouter une autre à commander":"Ajouter à commander");$("fOrdB").disabled=!!t&&(+t.qty||1)>=50}
+$("mForm").addEventListener("input",fOrdUpd);$("mForm").addEventListener("change",fOrdUpd);
+$("fOrdB").onclick=function(){if(!cur)return;var x=fOrdX(),t=oFind(x,"todo"),o=t?Object.assign({},t,{qty:Math.min(50,(+t.qty||1)+1)}):Object.assign({id:uid("ORD"),kind:"ord",st:"todo",qty:1,date:new Date().toISOString()},oFrom(x));
+ oPut(o);render();fOrdUpd();
+ toastUndo(t?"Quantité à commander : "+o.qty:"Ajoutée à la liste à commander",function(){var a=oGet(o.id);if(a){if((+a.qty||1)>1)oPut(Object.assign({},a,{qty:(+a.qty||1)-1}));else oDel(a.id)}render();fOrdUpd()})};
 function oText(L){return"Bobines à commander :\n"+L.map(function(o){return"- "+(+o.qty||1)+" × "+qSpoolLabel(o)+(o.cv?" ("+o.cv+")":"")+(+o.net&&+o.net!==1000?", "+o.net+" g":"")}).join("\n")}
 function renderO(){var by=function(a,b){return String(a.date).localeCompare(String(b.date))||a.id.localeCompare(b.id)},
   T=O.filter(function(o){return o.st!=="cmd"}).sort(by),C=O.filter(function(o){return o.st==="cmd"}).sort(by),n=0;
