@@ -265,6 +265,13 @@ body:has(.modal.on){overflow:hidden}
 <div class="modal" id="mQE"><div class="sheet"><h3 style="margin:0 0 8px">Choisir une pièce</h3><input id="qeQ" type="search" placeholder="Rechercher : nom, catégorie, tension, code…" autocomplete="off"><div id="qeChips" class="qpc"></div><div id="qeList" style="max-height:55vh;overflow-y:auto"></div><button id="qeMan" type="button" class="qpman"><i data-ic=pencil></i>Autre pièce (saisie manuelle)</button></div></div>
 <div class="modal" id="mQP"><div class="sheet" id="qpSheet"><h3 style="margin:0 0 8px">Choisir un filament</h3><input id="qpQ" type="search" placeholder="Rechercher : couleur, matière, fabricant…" autocomplete="off"><div id="qpChips" class="qpc"></div><div id="qpList"></div><button id="qpMan" type="button" class="qpman"><i data-ic=pencil></i>Autre filament (saisie manuelle)</button></div></div>
 <div class="modal" id="mPr"><div class="sheet" id="prSheet"></div></div>
+<div class="modal" id="mFp" style="z-index:22"><div class="sheet"><b><i data-ic=file></i>Fiche PDF</b>
+<p class="hint">Un résumé clair, section par section. Les cases vides ne sont pas incluses. La fiche reprend ce qui est à l’écran, même si ce n’est pas encore enregistré.</p>
+<label id="fpPhL" style="display:flex;align-items:center;gap:10px;font-size:15px;color:var(--tx);min-height:44px;cursor:pointer"><input type="checkbox" id="fpPh" style="width:22px;height:22px;padding:0;flex:none;accent-color:var(--ac)"><span id="fpPhT"></span></label>
+<p class="hint" id="fpMsg"></p>
+<button class="p" id="fpSave" style="width:100%"><i data-ic=file></i>Enregistrer le PDF</button>
+<button id="fpShare" style="width:100%;margin-top:8px"><i data-ic=printer></i><span id="fpShareT"></span></button>
+<button id="fpClose" style="width:100%;margin-top:8px">Fermer</button></div></div>
 <div class="modal" id="mImg" style="z-index:40;align-items:center;justify-content:center"><img id="bigImg" alt="" style="max-width:96%;max-height:94%;border-radius:8px;background:#fff"></div>
 <div class="toast" id="toast"></div>
 
@@ -773,7 +780,8 @@ function buildPr(){
  h+='<details class="sec" id="sec_x"><summary><i data-ic=plusCircle></i>Autres réglages</summary><div class="in"><div id="prX"></div><button id="prXAdd" style="margin-top:8px"><i data-ic=plus></i>Ajouter une ligne</button></div></details>'
  +'<details class="sec" id="sec_raw"><summary><i data-ic=search></i>Texte lu sur les captures</summary><div class="in"><textarea id="pr_raw" rows="6" placeholder="Le texte reconnu apparaît ici. Il reste cherchable."></textarea></div></details>'
  +'<label>Notes</label><textarea id="pr_notes" rows="3" placeholder="ce qui marche, ce qui ne marche pas…"></textarea>'
- +'<div class="row" style="margin-top:14px"><button class="p" id="prSave" style="flex:2">Enregistrer</button><button id="prCancel" style="flex:1">Annuler</button><button class="d" id="prDel" aria-label="Supprimer"><i data-ic=trash></i></button></div>';
+ +'<button id="prPdf" type="button" style="width:100%;margin-top:14px"><i data-ic=file></i>Fiche PDF</button>'
+ +'<div class="row" style="margin-top:10px"><button class="p" id="prSave" style="flex:2">Enregistrer</button><button id="prCancel" style="flex:1">Annuler</button><button class="d" id="prDel" aria-label="Supprimer"><i data-ic=trash></i></button></div>';
  $("prSheet").innerHTML=h}
 buildPr();
 
@@ -979,6 +987,87 @@ $("prDel").onclick=function(){var b=$("prDel");if(b.dataset.sure!=="1"){b.datase
  var ps=(curP&&curP.photos)||[];if(ps.length&&sb&&user)sb.storage.from(BUCKET).remove(ps).catch(function(){});
  del("presets",curP.id);P=P.filter(function(x){return x!==curP});saveP();b.dataset.sure="";b.innerHTML="<i data-ic=trash></i>";$("mPr").classList.remove("on");render()};
 $("prAdd").onclick=function(){$("prFile").click()};$("prCam").onclick=function(){$("prCamF").click()};
+// ---- fiche PDF des réglages ----
+var FP=null,fpN=0,fpMob=/Android|iPhone|iPad/i.test(navigator.userAgent);
+/* les polices du PDF ne connaissent que l’alphabet occidental : on remplace ou retire le reste (flèches, émojis…) */
+function fpS(s){return String(s==null?"":s).normalize("NFC").replace(/\r\n?/g,"\n").replace(/[\u2000-\u200a\u202f\t]/g," ").replace(/[→⇒➜]/g,"->").replace(/←/g,"<-").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/≈/g,"~").replace(/−/g,"-").replace(/℃/g,"°C").replace(/[✓✔✅]/g,"OK").replace(/μ/g,"µ")
+ .replace(/[^\n\x20-\x7e\xa0-\xffŒœŠšŽžŸƒ‘’‚“”„†‡•…‰‹›€™–—]/gu,"")}
+/* « Buse (°C) » + 220 devient « Buse » : « 220 °C » */
+function fpVal(l,v){var u="",m=/^(.*) \((°C|mm\/s²|mm³\/s|mm\/s|mm|%)\)$/.exec(l);if(m){l=m[1];u=" "+m[2]}
+ return[l,String(v).replace(/^(-?\d+)\.(\d+)$/,"$1,$2")+u]}
+function fpSecs(o){var R=PSEC.map(function(s){var r=[];
+  (s.top||[]).forEach(function(t){if(o[t[0]])r.push([t[1],o[t[0]]])});
+  if(s.sel&&o[s.sel[0]])r.push([s.sel[1],o[s.sel[0]]]);
+  s.f.forEach(function(f){var v=o[f[0]];if(!v)return;r.push(f[0]==="fanOff"?["Sans ventilateur",+v===1?"1re couche":v+" premières couches"]:fpVal(f[1],v))});
+  (s.txt||[]).forEach(function(t){if(o[t[0]])r.push([t[1],o[t[0]]])});
+  return{t:s.t.replace(/<[^>]*>/g,""),r:r}});
+ R.push({t:"Autres réglages",r:(o.xtra||[]).map(function(x){return[x.k||"(sans nom)",x.v||"-"]})});
+ return R.filter(function(s){return s.r.length})}
+function fpDoc(o,imgs){
+ var J=window.jspdf.jsPDF,doc=new J({unit:"mm",format:"letter",compress:true}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),mx=15,B=H-16,y=16,G=8,CW=(W-2*mx-G)/2,LH=4.4;
+ function font(b,z,c){doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(z);doc.setTextColor(c||0)}
+ function need(h){if(y+h>B){doc.addPage();y=16;return true}return false}
+ function split(t,w){return doc.splitTextToSize(fpS(t),w)}
+ function head(t){font(1,11.5,30);doc.setFillColor(238,240,244);doc.rect(mx,y,W-2*mx,6.6,"F");doc.text(t,mx+2.5,y+4.7);y+=6.6}
+ /* en-tête */
+ var hexOk=/^#[0-9a-f]{6}$/i.test(o.hex||""),tx=mx+(hexOk?22:0),y0=y;
+ if(hexOk){doc.setFillColor(o.hex);doc.setDrawColor(120);doc.setLineWidth(.3);doc.circle(mx+8,y+8,8,"FD")}
+ font(1,18);var nl=split(o.name,W-mx-tx);doc.text(nl,tx,y+6);y+=6+(nl.length-1)*7.4+5.5;
+ font(0,10.5,60);
+ [["Matière",o.mat],["Fabricant",o.brand],["Couleur",o.color?o.color+(hexOk?" ("+o.hex.toUpperCase()+")":""):hexOk?o.hex.toUpperCase():"toutes"],["Imprimante",o.printer]].filter(function(a){return a[1]}).forEach(function(a){
+  split(a[0]+" : "+a[1],W-mx-tx).forEach(function(l){doc.text(l,tx,y);y+=4.8})});
+ font(0,9,110);doc.text("Fiche créée le "+new Date().toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"}),tx,y);y=Math.max(y,y0+16)+5;
+ /* sections : deux colonnes, la valeur en gras à droite */
+ var secs=fpSecs(o);
+ secs.forEach(function(s){
+  var cells=s.r.map(function(r){font(1,10);var v=split(r[1],CW*.5),vw=Math.max.apply(null,v.map(function(l){return doc.getTextWidth(l)}));font(0,10);var l=split(r[0],CW-vw-5);return{l:l,v:v,h:Math.max(l.length,v.length)*LH+2.2}});
+  var first=true;
+  for(var i=0;i<cells.length;i+=2){var a=cells[i],b=cells[i+1],h=Math.max(a.h,b?b.h:0);
+   if(need(h+(first?8:0))&&!first)head(s.t+" (suite)");
+   if(first){head(s.t);first=false}
+   [a,b].forEach(function(c,k){if(!c)return;var x=mx+k*(CW+G);font(0,10,70);doc.text(c.l,x+2.5,y+4.5);font(1,10);doc.text(c.v,x+CW-1,y+4.5,{align:"right"})});
+   y+=h;doc.setDrawColor(222);doc.setLineWidth(.15);doc.line(mx,y,W-mx,y)}
+  y+=4});
+ if(!secs.length){font(0,10.5,110);doc.text("Aucune valeur remplie dans cette fiche.",mx,y+3);y+=9}
+ if(o.notes){need(8+LH+3);head("Notes");y+=1.5;font(0,10);
+  split(o.notes,W-2*mx-5).forEach(function(l){if(need(LH+1)){head("Notes (suite)");y+=1.5;font(0,10)}doc.text(l,mx+2.5,y+3.4);y+=LH+.3});y+=4}
+ /* captures : les hautes deux par rangée, les larges pleine largeur */
+ if(imgs.length){doc.addPage();y=16;head("Captures de Bambu Studio");y+=4;
+  for(var i=0;i<imgs.length;){var row=[imgs[i++]];if(row[0].h>row[0].w&&i<imgs.length&&imgs[i].h>imgs[i].w)row.push(imgs[i++]);
+   var mw=row[0].h>row[0].w?CW:W-2*mx,mh=B-28,sz=row.map(function(m){var k=Math.min(mw/m.w,mh/m.h);return[m.w*k,m.h*k]}),rh=Math.max.apply(null,sz.map(function(z){return z[1]}));
+   need(rh);row.forEach(function(m,k){doc.addImage(m.d,"JPEG",mx+k*(CW+G),y,sz[k][0],sz[k][1])});y+=rh+5}}
+ var n=doc.getNumberOfPages();for(var p=1;p<=n;p++){doc.setPage(p);font(0,8,130);var ft=split(o.name,W-2*mx-30);doc.text(ft[0]+(ft.length>1?"…":""),mx,H-9);doc.text("Page "+p+" / "+n,W-mx,H-9,{align:"right"})}
+ return doc}
+async function fpImg(it){
+ if(it.pdf)return it.pdf;var b=it.blob;
+ if(!b&&it.path&&sb&&user){var r=await sb.storage.from(BUCKET).download(it.path);if(r.error)throw r.error;b=r.data}
+ if(!b)throw new Error("photo absente");
+ b=await compressImg(b,1800,.8);var d=await blobData(b);
+ var z=await new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok([i.width,i.height])};i.onerror=ko;i.src=d});
+ return it.pdf={d:d,w:z[0],h:z[1]}}
+/* le PDF est préparé d’avance : le partage Android doit partir tout de suite après l’appui */
+async function fpMake(){
+ var n=++fpN,o=readP(),L=$("fpPh").checked?PH.slice():[],imgs=[],miss=0;FP=null;$("fpSave").disabled=$("fpShare").disabled=true;$("fpMsg").textContent="Préparation du PDF…";
+ try{
+  for(var i=0;i<L.length;i++){$("fpMsg").textContent="Capture "+(i+1)+"/"+L.length+"…";try{imgs.push(await fpImg(L[i]))}catch(e){miss++}if(n!==fpN)return}
+  var doc=fpDoc(o,imgs),d=new Date(),day=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  var nm="reglages-"+(o.name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/(\d),(?=\d)/g,"$1.").replace(/[^A-Za-z0-9.]+/g,"-").replace(/^[-.]+|[-.]+$/g,"").slice(0,60)||"filament")+"-"+day+".pdf",bl=doc.output("blob"),pg=doc.getNumberOfPages();
+  FP={doc:doc,name:nm,blob:bl};
+  $("fpMsg").textContent=pg+" page"+(pg>1?"s":"")+" · "+(bl.size>1e6?(bl.size/1e6).toFixed(1).replace(".",",")+" Mo":Math.max(1,Math.round(bl.size/1e3))+" ko")+(miss?" · "+miss+" capture(s) introuvable(s) : vérifie ta connexion":"");
+  $("fpSave").disabled=$("fpShare").disabled=false
+ }catch(e){if(n===fpN)$("fpMsg").textContent="PDF impossible : "+(e&&e.message||e)}}
+$("prPdf").onclick=function(){
+ if(!window.jspdf)return toast("Bibliothèque PDF non chargée : vérifie ta connexion");
+ $("fpPh").checked=false;$("fpPhL").style.display=PH.length?"flex":"none";$("fpPhT").textContent="Ajouter "+(PH.length>1?"les "+PH.length+" captures":"la capture")+" à la fin (PDF plus lourd)";
+ $("fpShareT").textContent=fpMob?"Partager ou imprimer":"Imprimer";$("mFp").classList.add("on");fpMake()};
+$("fpPh").onchange=fpMake;
+$("fpClose").onclick=function(){$("mFp").classList.remove("on")};
+$("fpSave").onclick=function(){if(!FP)return;FP.doc.save(FP.name);$("fpMsg").textContent="PDF envoyé dans tes téléchargements : "+FP.name};
+$("fpShare").onclick=function(){if(!FP)return;var f=FP,file=new File([f.blob],f.name,{type:"application/pdf"});
+ if(fpMob){if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Fiche de réglages"}).catch(function(e){if(e&&e.name!=="AbortError")f.doc.save(f.name)});else f.doc.save(f.name);return}
+ /* PC : ouvre le PDF dans un onglet */
+ var u=URL.createObjectURL(f.blob),w=window.open(u,"_blank");if(!w){URL.revokeObjectURL(u);f.doc.save(f.name);toast("Fenêtre bloquée : ouvre le PDF téléchargé pour l’imprimer");return}
+ setTimeout(function(){URL.revokeObjectURL(u)},600000)};
 // ---- photos des composants électroniques ----
 var EPH=[],EPHdel=[];
 function renderEPh(){
@@ -1595,7 +1684,7 @@ $("oSave").onclick=function(){var f={brand:canonB($("oBrand").value),mat:$("oMat
   var before=JSON.parse(JSON.stringify(it)),tid=it.id;
   Promise.resolve($(A.save).onclick()).then(function(){if(m.classList.contains("on"))return;
    toastUndo("Modifications enregistrées",function(){var arr=A.arr();for(var i=0;i<arr.length;i++)if(arr[i].id===tid){arr[i]=before;break}A.sv();push(A.tbl,before);render();toast("Modifications annulées")})})}
- var OK={mOP:1,mOrd:1,mWk:1,mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1};
+ var OK={mOP:1,mOrd:1,mWk:1,mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1,mFp:1};
  document.querySelectorAll(".modal").forEach(function(m){var sh=m.querySelector(".sheet");if(!sh||!OK[m.id])return;
   var anc=null,ax=0,dy=0,drag=false,skip=false,top0=false,lastSc=0,t0=0,lastY=0,lastT=0,vel=0,raf=0,GO=24;
   function ta(){sh.style.touchAction=sh.scrollHeight<=sh.clientHeight+1?"none":""}
