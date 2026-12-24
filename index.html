@@ -1130,6 +1130,8 @@ function qPartHtml(p,i){var e=p.eid&&E.filter(function(x){return x.id===p.eid})[
   +'<input class="pn" type="number" min="0" step="any" placeholder="Quantité'+(p.unit?" ("+esc(p.unit)+")":"")+'" value="'+(p.n||"")+'"><input class="pp" type="number" min="0" step="0.01" placeholder="$ / unité" value="'+(p.u||"")+'"><button class="x px" type="button" aria-label="Retirer"><i data-ic=x></i></button>'+warn+"</div>"}
 function qRenderParts(){$("qParts").innerHTML=PT.length?PT.map(qPartHtml).join(""):'<div class="hint">Aucune pièce (LED COB, abaisseur de tension, fils…).</div>'}
 var qeI=-1,qeCat="";
+/* Comme pour les couleurs : la pièce n'est ajoutée qu'au moment du choix (qeI = -1 en attendant). */
+function qeTake(){if(qeI<0){for(var i=0;i<PT.length;i++){var p=PT[i];if(!p.eid&&!p.label&&!p.n&&!p.u){qeI=i;return i}}PT.push({eid:"",label:"",n:"",u:"",unit:""});qeI=PT.length-1}return qeI}
 function qeOpen(i){qeI=i;qeCat="";$("qeQ").value="";qeRender();$("mQE").classList.add("on");setTimeout(function(){$("qeQ").focus()},150)}
 function qeRender(){var qs=$("qeQ").value.toLowerCase().split(/\s+/).filter(Boolean),cats=[],seen={};
  E.forEach(function(e){if(e.cat&&!seen[e.cat]){seen[e.cat]=1;cats.push(e.cat)}});cats.sort();
@@ -1139,9 +1141,9 @@ function qeRender(){var qs=$("qeQ").value.toLowerCase().split(/\s+/).filter(Bool
  $("qeList").innerHTML=L.length?L.map(function(e){var d=+e.qty-resvE(e.id,curQ&&curQ.id);return'<div class="qpi'+(+e.qty<=0?" no":"")+'" data-id="'+esc(e.id)+'"><span class="ic">'+(ICO[e.cat]||ICO.Autre)+'</span><div class="i"><b>'+esc(e.name||"?")+"</b><small>"+esc(e.cat||"")+(e.volt?" · "+esc(e.volt):"")+(e.prix?" · "+money(e.prix):"")+"</small></div><div>"+num1(+e.qty)+" "+esc(e.unit||"")+(d!==+e.qty?"<small>dispo "+num1(d)+"</small>":"")+"</div></div>"}).join(""):'<div class="hint" style="padding:14px">Aucune pièce trouvée.</div>'}
 $("qeQ").addEventListener("input",qeRender);
 $("qeChips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;qeCat=b.dataset.m;qeRender()});
-$("qeList").addEventListener("click",function(ev){var r=ev.target.closest(".qpi");if(!r)return;var e=E.filter(function(x){return x.id===r.dataset.id})[0];if(!e||qeI<0)return;var i=qeI;
+$("qeList").addEventListener("click",function(ev){var r=ev.target.closest(".qpi");if(!r)return;var e=E.filter(function(x){return x.id===r.dataset.id})[0];if(!e)return;var i=qeTake();
  PT[i].eid=e.id;PT[i].label=eLabel(e);PT[i].u=e.prix||0;PT[i].unit=e.unit||"";if(!PT[i].n)PT[i].n=1;$("mQE").classList.remove("on");qRenderParts();qRes();qBtns();var n=$("qParts").querySelectorAll(".qpart")[i].querySelector(".pn");if(n){n.focus();n.select()}});
-$("qeMan").onclick=function(){if(qeI>=0){PT[qeI].eid="";PT[qeI].unit=""}$("mQE").classList.remove("on");qRenderParts();qRes();qBtns();var l=$("qParts").querySelectorAll(".qpart")[qeI];if(l){var n=l.querySelector(".pl");if(n)n.focus()}};
+$("qeMan").onclick=function(){qeTake();PT[qeI].eid="";PT[qeI].unit="";$("mQE").classList.remove("on");qRenderParts();qRes();qBtns();var l=$("qParts").querySelectorAll(".qpart")[qeI];if(l){var n=l.querySelector(".pl");if(n)n.focus()}};
 $("qParts").addEventListener("input",function(e){var t=e.target,w=t.closest(".qpart");if(!w)return;var i=+w.dataset.i;
  if(t.classList.contains("pn")){PT[i].n=t.value;var el=PT[i].eid&&E.filter(function(x){return x.id===PT[i].eid})[0],h=w.querySelector(".hint"),bad=el&&+t.value>+el.qty;if(h&&!bad)h.remove();else if(!h&&bad){var d=document.createElement("div");d.className="hint";d.style.color="var(--bad)";d.textContent="⚠️ Stock : seulement "+num1(+el.qty)+" "+(el.unit||"")+".";w.appendChild(d)}}
  else if(t.classList.contains("pp"))PT[i].u=t.value;else if(t.classList.contains("pl"))PT[i].label=t.value;qRes()});
@@ -1279,7 +1281,7 @@ $("qSheet").addEventListener("change",function(e){var t=e.target,ln=t.closest(".
  if(false){}
  else if(t.id==="qPr"||t.id==="qTax")qRes()});
 $("qSheet").addEventListener("click",function(e){var t=e.target;
- if(t.closest("#qAddPt")){PT.push({eid:"",label:"",n:"",u:"",unit:""});qRenderParts();qRes();qeOpen(PT.length-1);return}
+ if(t.closest("#qAddPt")){qeOpen(-1);return}
  if(t.closest("#qAddL")){qpNew(qLast());return}
  if(t.closest("#qAms")){qpNew(qLast(),1);return}
  var alp=t.closest(".qalp");if(alp){qpNew(+alp.dataset.p);return}
