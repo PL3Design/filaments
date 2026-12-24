@@ -86,6 +86,7 @@ header.nt .hc{transition:none}
 #qpList{max-height:55vh;overflow-y:auto}.qpart{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px;padding:8px;border:1px solid var(--bd);border-radius:12px}.qpart .qsb,.qpart .pl,.qpart .hint{grid-column:1/-1}.qpart .x{position:static;width:36px;height:36px}.qpi .ic{font-size:24px;width:30px;text-align:center;flex:none}
 .qir{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}.qir .sw2{width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);flex:none}.qir .i{flex:1;min-width:0}.qir select{width:100%}.qir small{color:var(--mut)}.qir input{width:92px;flex:none}
 .onote{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:13px;flex-wrap:wrap}.onote>span{display:inline-flex;align-items:center;gap:7px;min-height:32px}.onote u{width:9px;height:9px;border-radius:50%;flex:none}.onote button{min-height:36px;padding:5px 12px;font-size:13px;border-radius:18px;color:var(--ac);border-color:var(--ac)}
+#mOP .sheet{height:94%}.opt{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0 6px;border-bottom:1px solid var(--bd)}.opt .qpc{padding:8px 0 0;scrollbar-width:none}.opt .qpc::-webkit-scrollbar{display:none}.opt .qpc button{display:inline-flex;align-items:center;gap:7px;min-height:38px;font-size:14px}.opt .qpc u{width:14px;height:14px;border-radius:50%;border:1px solid var(--mut);flex:none}
 .ocard{display:block;cursor:default}.ocard .oh{display:flex;gap:12px;align-items:center;cursor:pointer}.ocard .s{white-space:normal}.oact{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.oqty{display:flex;align-items:center;gap:2px}.oqty button{width:44px;height:44px;padding:0;font-size:20px}.oqty b{min-width:34px;text-align:center}.ock{display:flex;align-items:center;gap:8px;margin:0 0 0 auto;min-height:44px;font-size:15px;color:var(--tx);cursor:pointer}.ock input{width:22px;height:22px;padding:0;flex:none;accent-color:var(--ac)}.oact .orx{width:44px;height:44px;padding:0}.oact .orc{flex:1 0 100%}#menu #tOn:not(:empty){margin-left:auto;background:var(--ac);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
 /* ===== Nouveau look (icônes Lucide) ===== */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acs:rgba(96,165,250,.15)}}:root[data-theme="dark"]{--acs:rgba(96,165,250,.15)}
@@ -166,8 +167,8 @@ body:has(.modal.on){overflow:hidden}
 <b>Scanner un code-barres ou QR</b>
 <div id="reader"></div>
 <p class="hint" id="scanMsg">Pointe la caméra vers le code.</p>
-<label>Caméra indisponible ? Prends une photo du code :</label>
-<input type="file" id="scanFile" accept="image/*" capture="environment">
+<div class="row" style="margin-top:10px"><button id="scanCam" type="button" style="flex:2;white-space:nowrap"><i data-ic=camera></i>Prendre en photo</button><button id="scanGal" type="button" style="flex:1"><i data-ic=image></i>Galerie</button></div>
+<input type="file" id="scanFile" accept="image/*" capture="environment" hidden><input type="file" id="scanFile2" accept="image/*" hidden>
 <div class="row" style="margin-top:12px"><button id="scanClose" style="flex:1">Fermer</button></div>
 </div></div>
 
@@ -250,12 +251,13 @@ body:has(.modal.on){overflow:hidden}
 <div class="modal" id="mSl"><div class="sheet"><h3 style="margin:0 0 4px" id="slT"></h3><p class="hint" id="slS" style="margin:0 0 8px"></p><div style="display:flex;gap:8px;margin-bottom:8px"><input id="slQ" type="search" placeholder="Chercher : marque, couleur, code…" autocomplete="off" style="flex:1"><button id="slScan" type="button"><i data-ic=scan></i>Scanner</button></div><div id="slList" style="max-height:48vh;overflow-y:auto"></div><button id="slEdit" type="button" class="p" style="display:none;width:100%;margin-bottom:8px"></button><button id="slClr" type="button" style="margin-top:8px;width:100%"><i data-ic=trash></i>Vider cet emplacement</button></div></div>
 <div class="modal" id="mSc"><div class="sheet"><h3 style="margin:0 0 4px">Code déjà connu</h3><p class="hint" id="scT"></p><div id="scList"></div><button id="scAdd" type="button" class="p" style="width:100%;margin-top:8px"><i data-ic=plus></i>Ajouter une autre bobine identique</button><button id="scNo" type="button" style="width:100%;margin-top:8px">Annuler</button></div></div>
 <div class="modal" id="mOrd"><div class="sheet"><b id="oT">Bobine à commander</b>
-<div id="oInvB"><label>Reprendre une bobine de l’inventaire (facultatif)</label><select id="oInv"></select></div>
+<div id="oInvB"><div class="row" style="margin-top:8px"><button id="oScan" type="button" style="flex:1"><i data-ic=scan></i>Scanner le code</button><button id="oFindB" type="button" style="flex:1"><i data-ic=search></i>Rechercher</button></div><p class="hint" id="oCodeT" style="margin:8px 0 0"></p></div>
 <div class="g2"><div><label>Fabricant</label><input id="oBrand" list="oBrands" placeholder="ex. Bambu Lab"><datalist id="oBrands"></datalist></div><div><label>Matière</label><input id="oMat" list="oMats" placeholder="ex. PLA"><datalist id="oMats"></datalist></div></div>
 <div class="g2"><div><label>Couleur</label><input id="oColor" placeholder="ex. Orange"></div><div><label>Teinte</label><input id="oHex" type="color" value="#2563eb"></div></div>
 <div class="g2"><div><label>Code couleur</label><input id="oCv" placeholder="ex. 10300"></div><div><label>Poids net (g)</label><input id="oNet" type="number" min="1" inputmode="numeric" value="1000"></div></div>
 <label>Quantité de bobines</label><input id="oQty" type="number" min="1" max="50" inputmode="numeric" value="1">
 <div class="row" style="margin-top:14px"><button class="p" id="oSave" style="flex:2">Enregistrer</button><button id="oCancel" style="flex:1">Annuler</button></div></div></div>
+<div class="modal" id="mOP"><div class="sheet"><div class="opt"><h3 style="margin:0 0 8px">Choisir une bobine</h3><input id="opQ" type="search" placeholder="Couleur, fabricant, matière, code…" autocomplete="off"><div id="opB" class="qpc"></div><div id="opM" class="qpc"></div><div id="opC" class="qpc"></div></div><div id="opL"></div></div></div>
 <div class="modal" id="mWk"><div class="sheet"><h3 style="margin:0 0 4px">Résumé par semaine</h3><p class="hint" style="margin:0 0 10px">Compte les soumissions marquées « imprimée », à la date où tu les as marquées.</p><div id="wkBody"></div><button id="wkClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
 <div class="modal" id="mNt"><div class="sheet"><b><i data-ic=bell></i>Notifications</b><p class="hint" id="ntS" style="margin:0 0 6px"></p><div id="ntBody"></div><p class="hint" id="ntMsg" role="status" style="margin:8px 0 0"></p><button id="ntClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
 <div class="modal" id="mPd"><div class="sheet"><div id="pdBody"></div><button id="pdClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
@@ -437,10 +439,15 @@ function startScan(cb){
  scanCb=cb;$("mScan").classList.add("on");$("scanMsg").textContent="Pointe la caméra vers le code.";
  try{scanner=new Html5Qrcode("reader");
   scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:160}},function(t){var f=scanCb;stopScan();f(t)},function(){})
-   .catch(function(){$("scanMsg").textContent="Caméra bloquée ici. Utilise la photo du code ci-dessous."})
+   .catch(function(){$("scanMsg").textContent="Caméra bloquée ici. Prends plutôt le code en photo."})
  }catch(e){$("scanMsg").textContent="Scanner indisponible. Utilise la photo du code."}}
-$("scanFile").onchange=function(){var f=this.files[0];if(!f)return;
- var h=new Html5Qrcode("reader");h.scanFile(f,false).then(function(t){var cb=scanCb;stopScan();cb(t)}).catch(function(){$("scanMsg").textContent="Aucun code lisible dans cette photo."})};
+$("scanCam").onclick=function(){$("scanFile").click()};$("scanGal").onclick=function(){$("scanFile2").click()};
+$("scanFile").onchange=$("scanFile2").onchange=async function(){var f=this.files[0],t="";if(!f)return;var cb=scanCb;$("scanMsg").textContent="Lecture du code…";
+ /* lecteur intégré d’Android d’abord : bien meilleur sur une photo */
+ try{if("BarcodeDetector" in window){var b=await createImageBitmap(f),d=await new BarcodeDetector().detect(b);if(d.length)t=d[0].rawValue}}catch(e){}
+ if(!t)try{t=await new Html5Qrcode("reader").scanFile(f,false)}catch(e){}
+ this.value="";if(!$("mScan").classList.contains("on"))return;
+ if(t){stopScan();cb(t)}else $("scanMsg").textContent="Aucun code lisible dans cette photo. Rapproche-toi du code et évite les reflets."};
 $("scanClose").onclick=stopScan;
 function handleScan(t){
  var e=E.filter(function(x){return x.id===t||x.code===t})[0];
@@ -1440,24 +1447,68 @@ function oRecv(o){var ids=[],n=Math.min(50,Math.max(1,+o.qty||1));
   do{s.id=uid()}while(S.some(function(x){return x.id===s.id}));S.unshift(s);ids.push(s.id);push("spools",s)}
  save();oDel(o.id);render();
  toastUndo(n>1?n+" bobines ajoutées à l’inventaire":"Bobine ajoutée à l’inventaire",function(){S=S.filter(function(x){return ids.indexOf(x.id)<0});save();ids.forEach(function(i){del("spools",i)});oPut(o);render()})}
-var oTpl=null;
-function openFormO(id){curO=id?oGet(id)||null:null;oTpl=null;var o=curO||{};
+var oTpl=null,oCode="",OPF={b:"",m:"",c:""};
+function openFormO(id){curO=id?oGet(id)||null:null;oTpl=null;oCode="";oCodeShow("");var o=curO||{};
  $("oT").textContent=curO?"Modifier la commande":"Bobine à commander";$("oInvB").style.display=curO?"none":"";
- var seen={},L=S.filter(function(s){var k=qKey(s);if(seen[k])return false;seen[k]=1;return true}).sort(function(a,b){return qSpoolLabel(a).localeCompare(qSpoolLabel(b))});
- $("oInv").innerHTML='<option value="">— Choisir —</option>'+L.map(function(s){return'<option value="'+esc(s.id)+'">'+esc(qSpoolLabel(s))+"</option>"}).join("");
  var dl=function(a){var z={};return a.filter(function(v){return v&&!z[v]&&(z[v]=1)}).map(function(v){return'<option value="'+esc(v)+'">'}).join("")};
  $("oBrands").innerHTML=dl(POP.concat(uniq("brand")));$("oMats").innerHTML=dl(Array.prototype.map.call($("fMat").options,function(x){return x.value}).concat(uniq("mat")));
  oFill(o);$("oQty").value=o.qty||1;$("mOrd").classList.add("on")}
 function oFill(o){$("oBrand").value=o.brand||"";$("oMat").value=o.mat||"PLA";$("oColor").value=o.color||"";$("oHex").value=/^#[0-9a-f]{6}$/i.test(o.hex||"")?o.hex:"#2563eb";$("oCv").value=o.cv||"";$("oNet").value=o.net||1000}
-$("oInv").onchange=function(){var i=this.value,s=S.filter(function(x){return x.id===i})[0];oTpl=s?oFrom(s):null;if(oTpl)oFill(oTpl)};
+function oCodeShow(t){$("oCodeT").textContent=t}
+function oUse(t){oTpl=t;oFill(t)}
+/* --- couleurs des nuanciers, familles de couleur, recherche --- */
+var oPalC=null;
+function oPal(){if(oPalC)return oPalC;oPalC=[];Object.keys(PAL).forEach(function(b){Object.keys(PAL[b]).forEach(function(k){var L=PAL[b][k];L.d.split(";").forEach(function(x){var a=x.split("|");
+  oPalC.push({brand:b,mat:L.mat,color:a[1],hex:"#"+a[2].toLowerCase(),cs:b,cv:a[0]?L.p+a[0]:"",code:"",dia:"1.75",net:1000,tare:250,prix:0,line:k})})})});return oPalC}
+var OFAM=[["Noir","#111"],["Blanc","#fff"],["Gris","#8e9089"],["Rouge","#d3202a"],["Rose","#f55a94"],["Orange","#ff6a13"],["Jaune","#fec600"],["Vert","#00ae42"],["Bleu","#0a6ad8"],["Violet","#5e43b7"],["Brun / beige","#9b7653"]];
+function oFam(h){var c=hexRgb(h);if(!c)return"";var mx=Math.max(c[0],c[1],c[2])/255,mn=Math.min(c[0],c[1],c[2])/255,s=mx?(mx-mn)/mx:0,H=hue(h)[1];
+ if(mx<.2)return"Noir";if(s<.1&&mx>.88)return"Blanc";if(s<.1)return"Gris";
+ if(H>=347||H<12)return s<.15?"Brun / beige":mx>.8&&s<.7?"Rose":"Rouge";
+ if(H<40)return mx<.72||s<.5?"Brun / beige":"Orange";
+ if(H<64||(H<68&&mx>.9))return mx<.6||s<.25?"Brun / beige":"Jaune";
+ return H<170?"Vert":H<250?"Bleu":H<300?"Violet":"Rose"}
+function oNz(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function opItems(){var G=[],by={};S.forEach(function(s){var k=qKey(s),g=by[k];if(!g){g=by[k]={k:"s",o:s,n:0,nf:0,g:0,codes:[]};G.push(g)}
+  g.n++;g.g+=remG(s);if(+s.pct>=98)g.nf++;g.codes.push(s.code,s.id);if(s.code&&!oFrom(g.o).code&&oFrom(s).code)g.o=s});
+ var nm=function(a,b){return String(a.o.color).localeCompare(String(b.o.color))||qSpoolLabel(a.o).localeCompare(qSpoolLabel(b.o))};
+ var P=oPal().map(function(o,i){return{k:"p",i:i,o:o,codes:[]}}).filter(function(p){return!G.some(function(g){return oSame(g.o,p.o)})});
+ return G.sort(nm).concat(P.sort(nm))}
+function opRender(){var A=opItems(),qs=oNz($("opQ").value).split(/\s+/).filter(Boolean),bs=[],ms=[];
+ A.forEach(function(x){x.f=oFam(x.o.hex);if(x.o.brand&&bs.indexOf(x.o.brand)<0)bs.push(x.o.brand);if(x.o.mat&&ms.indexOf(x.o.mat)<0)ms.push(x.o.mat)});
+ function chips(id,k,L,all){var e=$(id),sc=e.scrollLeft;e.innerHTML=[""].concat(L).map(function(v){var d=k==="c"&&v?'<u style="background:'+OFAM.filter(function(f){return f[0]===v})[0][1]+'"></u>':"";return'<button type="button" data-k="'+k+'" data-v="'+esc(v)+'" class="'+(OPF[k]===v?"on":"")+'">'+d+esc(v||all)+"</button>"}).join("");e.scrollLeft=sc}
+ chips("opB","b",bs.sort(),"Tous fabricants");chips("opM","m",ms.sort(),"Toutes matières");chips("opC","c",OFAM.map(function(f){return f[0]}),"Toutes couleurs");
+ var L=A.filter(function(x){var o=x.o;if((OPF.b&&o.brand!==OPF.b)||(OPF.m&&o.mat!==OPF.m)||(OPF.c&&x.f!==OPF.c))return false;
+  var h=oNz([o.brand,o.mat,o.line,o.color,o.cs,o.cv,x.f].concat(x.codes).join(" "));return qs.every(function(t){return h.indexOf(t)>=0})});
+ function row(x){var o=x.o,od=oFind(o),st=od?(od.st==="cmd"?"En commande":"Déjà dans la liste"):"";
+  return'<div class="qpi" data-'+(x.k==="s"?'s="'+esc(o.id):'p="'+x.i)+'"><i class="sw2" style="background:'+esc(o.hex||"#999")+'"></i><div class="i"><b>'+esc(o.color||"?")+"</b> · "+esc(o.mat||"")+"<small>"+esc([o.brand,o.cv].filter(Boolean).join(" · "))+(st?" · "+st:"")+"</small></div>"+(x.k==="s"?'<div style="text-align:right">'+Math.round(x.g)+" g<small>"+(x.nf?plur(x.nf,"neuve","neuves"):"aucune neuve")+"</small></div>":"")+"</div>"}
+ var a=L.filter(function(x){return x.k==="s"}),b=L.filter(function(x){return x.k==="p"});
+ $("opL").innerHTML=(a.length?'<div class="hsec"><span class="hl"><i data-ic=spool></i>Dans l’inventaire</span><span>'+a.length+"</span></div>"+a.map(row).join(""):"")
+  +(b.length?'<div class="hsec"><span class="hl"><i data-ic=palette></i>Autres couleurs des nuanciers</span><span>'+b.length+"</span></div>"+b.map(row).join(""):"")
+  ||'<div class="empty">Aucune bobine trouvée. Ferme cette fenêtre pour remplir la fiche à la main.</div>'}
+function opOpen(q){OPF={b:"",m:"",c:""};$("opQ").value=q||"";["opB","opM","opC"].forEach(function(i){$(i).scrollLeft=0});opRender();$("mOP").classList.add("on")}
+$("opQ").addEventListener("input",opRender);
+["opB","opM","opC"].forEach(function(i){$(i).onclick=function(e){var b=e.target.closest("button");if(!b)return;OPF[b.dataset.k]=OPF[b.dataset.k]===b.dataset.v?"":b.dataset.v;opRender()}});
+$("opL").onclick=function(e){var r=e.target.closest(".qpi");if(!r)return;var s=r.dataset.s?S.filter(function(x){return x.id===r.dataset.s})[0]:oPal()[+r.dataset.p];if(!s)return;
+ oUse(r.dataset.s?oFrom(s):Object.assign({},s,{line:undefined}));$("mOP").classList.remove("on")};
+$("oFindB").onclick=function(){opOpen()};
+$("oScan").onclick=function(){startScan(oScanned)};
+/* QR de l’app, code-barres déjà connu, ou code couleur d’un nuancier ; sinon le code est gardé avec la fiche */
+function oScanned(t){t=String(t||"").trim();if(!t)return;oCode="";oCodeShow("");
+ var s=S.filter(function(x){return x.id===t})[0],m=s?[s]:S.filter(function(x){return x.code===t});if(!m.length)m=O.filter(function(x){return x.code===t});
+ if(m.length){if(m.every(function(x){return oSame(x,m[0])})){oUse(oFrom(m[0]));toast("Fiche remplie : "+qSpoolLabel(m[0]))}else{opOpen(t);toast("Plusieurs bobines ont ce code : choisis la bonne")}return}
+ if(E.some(function(x){return x.id===t||x.code===t})){toast("Ce code est celui d’un composant électronique");return}
+ oTpl=null;oCode=t;var w=t.toUpperCase().split(/[^A-Z0-9]+/),p=oPal().filter(function(x){return x.cv&&w.indexOf(x.cv.toUpperCase())>=0})[0];
+ if(p){oUse(Object.assign({},p,{line:undefined}));toast("Fiche remplie : "+qSpoolLabel(p))}
+ oCodeShow(p?"Code scanné gardé avec la fiche.":"Code pas encore connu : "+(t.length>40?t.slice(0,39)+"…":t)+". Choisis la bobine avec Rechercher ou remplis la fiche. Le code sera gardé, donc le prochain scan la remplira tout seul.")}
 $("oCancel").onclick=function(){$("mOrd").classList.remove("on")};
 $("oSave").onclick=function(){var f={brand:canonB($("oBrand").value),mat:$("oMat").value.trim()||"PLA",color:$("oColor").value.trim(),hex:$("oHex").value,cv:$("oCv").value.trim(),net:Math.max(1,+$("oNet").value||1000),qty:Math.min(50,Math.max(1,parseInt($("oQty").value)||1))};
  if(!f.brand&&!f.color){toast("Indique au moins le fabricant ou la couleur");return}
  var base=curO||oTpl||{},o=Object.assign({dia:"1.75",tare:250,prix:0,code:"",cs:""},base,f);
  /* si on change de produit, le code-barres et le prix de l’ancien ne valent plus */
  if((curO||oTpl)&&!oSame(base,f)){o.code="";o.prix=0}
+ if(oCode&&!curO)o.code=oCode;
  if(!o.cs&&f.cv)o.cs=f.brand;
- if(!curO){var d=oFind(f,"todo");if(d)o=Object.assign({},d,{qty:Math.min(50,(+d.qty||1)+f.qty)});else Object.assign(o,{id:uid("ORD"),kind:"ord",st:"todo",date:new Date().toISOString()});
+ if(!curO){var d=oFind(f,"todo");if(d)o=Object.assign({},d,{qty:Math.min(50,(+d.qty||1)+f.qty),code:oCode||d.code||""});else Object.assign(o,{id:uid("ORD"),kind:"ord",st:"todo",date:new Date().toISOString()});
   toast(d?"Quantité ajoutée à la ligne existante":"Ajoutée à la liste")}
  oPut(o);$("mOrd").classList.remove("on");render()};
 (function(){var st=[],ign=0,tab=false,fromPop=false,wait=0;
@@ -1509,7 +1560,7 @@ $("oSave").onclick=function(){var f={brand:canonB($("oBrand").value),mat:$("oMat
   var before=JSON.parse(JSON.stringify(it)),tid=it.id;
   Promise.resolve($(A.save).onclick()).then(function(){if(m.classList.contains("on"))return;
    toastUndo("Modifications enregistrées",function(){var arr=A.arr();for(var i=0;i<arr.length;i++)if(arr[i].id===tid){arr[i]=before;break}A.sv();push(A.tbl,before);render();toast("Modifications annulées")})})}
- var OK={mOrd:1,mWk:1,mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1};
+ var OK={mOP:1,mOrd:1,mWk:1,mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1};
  document.querySelectorAll(".modal").forEach(function(m){var sh=m.querySelector(".sheet");if(!sh||!OK[m.id])return;
   var anc=null,ax=0,dy=0,drag=false,skip=false,top0=false,lastSc=0,t0=0,lastY=0,lastT=0,vel=0,raf=0,GO=24;
   function ta(){sh.style.touchAction=sh.scrollHeight<=sh.clientHeight+1?"none":""}
