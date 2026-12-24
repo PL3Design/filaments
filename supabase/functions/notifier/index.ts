@@ -4,6 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import * as webpush from "npm:web-push@4.0.0";
 import { HOTES, message } from "./message.ts";
+import { type Bobine, bobinesBasses, type Commande, type Ligne, messageStock, nouvelles, type Piece, piecesBasses } from "./stock.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -68,6 +69,61 @@ async function envoyer(c: { vapid_public: string; vapid_private: string }, s: Su
   return { ok: !err, statut };
 }
 
+// Lit toutes les lignes (le serveur en rend 1000 à la fois), sans les photos.
+async function toutes(table: string, champs: string, user: string, kind?: string) {
+  const out: unknown[] = [];
+  for (let i = 0;; i += 1000) {
+    let q = db.from(table).select(champs).eq("user_id", user);
+    if (kind) q = q.eq("data->>kind", kind);
+    const r = await q.order("id").range(i, i + 999);
+    if (r.error) throw r.error;
+    out.push(...r.data);
+    if (r.data.length < 1000) return out;
+  }
+}
+
+/** Résumé quotidien : seulement ce qui est devenu bas depuis le dernier résumé reçu. essai : montre le résumé sans rien envoyer. */
+async function resumeStock(c: { vapid_public: string; vapid_private: string }, essai: boolean) {
+  const l = await db.from("push_subs").select("id,user_id,endpoint,p256dh,auth,stock_fil,stock_elec").or("stock_fil.eq.true,stock_elec.eq.true");
+  if (l.error) throw l.error;
+  const bilan = [];
+  for (const u of new Set(l.data.map((s) => s.user_id as string))) {
+    const subs = l.data.filter((s) => s.user_id === u);
+    const b = "id,brand:data->>brand,mat:data->>mat,color:data->>color,cv:data->>cv,hex:data->>hex";
+    const [S, O, E, v] = await Promise.all([
+      toutes("spools", b + ",pct:data->>pct", u) as Promise<Bobine[]>,
+      toutes("quotes", b + ",st:data->>st", u, "ord") as Promise<Commande[]>,
+      toutes("electronics", "id,name:data->>name,qty:data->>qty,low:data->>low", u) as Promise<Piece[]>,
+      db.from("stock_vu").select("fil,elec").eq("user_id", u).maybeSingle(),
+    ]);
+    if (v.error) throw v.error;
+    const bas = { fil: bobinesBasses(S, O), elec: piecesBasses(E) };
+    const vu = { fil: (v.data?.fil ?? []) as string[], elec: (v.data?.elec ?? []) as string[] };
+    const neuf = { fil: nouvelles(bas.fil, vu.fil), elec: nouvelles(bas.elec, vu.elec) };
+    if (essai) {
+      bilan.push({ essai: messageStock(neuf.fil, neuf.elec), lignes: [S.length, O.length, E.length] });
+      continue;
+    }
+    const recu = { fil: false, elec: false };
+    let envoyes = 0;
+    for (const s of subs) {
+      const f: Ligne[] = s.stock_fil ? neuf.fil : [], e: Ligne[] = s.stock_elec ? neuf.elec : [];
+      if (!f.length && !e.length) continue;
+      if ((await envoyer(c, s, messageStock(f, e), 12 * 3600)).ok) {
+        envoyes++;
+        if (f.length) recu.fil = true;
+        if (e.length) recu.elec = true;
+      }
+    }
+    // On retient ce qui est encore bas ; les nouveautés seulement si un appareil les a reçues.
+    const garder = (k: "fil" | "elec") => bas[k].map((x) => x.id).filter((id) => recu[k] || vu[k].includes(id));
+    const r = await db.from("stock_vu").upsert({ user_id: u, fil: garder("fil"), elec: garder("elec"), maj: new Date().toISOString() });
+    if (r.error) throw r.error;
+    bilan.push({ bobines: neuf.fil.length, pieces: neuf.elec.length, envoyes });
+  }
+  return bilan;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return rep({ erreur: "méthode" }, 405);
@@ -89,6 +145,7 @@ Deno.serve(async (req) => {
 
     const c = await config();
     if (!c.secret || req.headers.get("x-notif-secret") !== c.secret) return rep({ erreur: "non autorisé" }, 401);
+    if (b.type === "stock") return rep({ bilan: await resumeStock(c, b.essai === true) });
     if (!["fini", "pause", "echec"].includes(b.type) || !b.user_id) return rep({ erreur: "demande invalide" }, 400);
     const l = await db.from("push_subs").select("id,endpoint,p256dh,auth").eq("user_id", b.user_id)
       .eq(b.type === "fini" ? "fini" : "arret", true);

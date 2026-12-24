@@ -669,12 +669,15 @@ async function initSync(){
  window.addEventListener("online",flush)}
 /* ===== NOTIFICATIONS (par appareil) ===== */
 var NT=null,ntBusy=false,ntLien="";
-try{NT=JSON.parse(localStorage.getItem("notif3d")||"null")}catch(e){NT=null}
+var NTK=["fini","arret","stock_fil","stock_elec"];
+/* un type ajouté après l'activation est allumé par défaut, comme sur le serveur */
+function ntP(p){var o={};NTK.forEach(function(k){o[k]=p[k]!==false});return o}
+try{NT=JSON.parse(localStorage.getItem("notif3d")||"null");if(NT)NT=Object.assign({ep:NT.ep},ntP(NT))}catch(e){NT=null}
 function ntSave(){try{if(NT)localStorage.setItem("notif3d",JSON.stringify(NT));else localStorage.removeItem("notif3d")}catch(e){}}
 function ntOk(){return"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 function ntActive(){return!!(NT&&ntOk()&&Notification.permission==="granted")}
 function ntResume(){if(!ntOk())return"Pas disponibles sur ce navigateur";if(Notification.permission==="denied")return"Bloquées sur cet appareil";if(!ntActive())return"Désactivées sur cet appareil";
- var t=[];if(NT.fini)t.push("impressions terminées");if(NT.arret)t.push("pauses et erreurs");return t.length?"Activées : "+t.join(", "):"Tout est coupé sur cet appareil"}
+ var n=NTK.filter(function(k){return NT[k]}).length;return n?"Activées · "+n+" type"+(n>1?"s":"")+" sur "+NTK.length:"Tout est coupé sur cet appareil"}
 function ntCard(){return'<div class="card" id="ntCard" role="button" style="cursor:pointer"><div class="ico"><i data-ic=bell></i></div><div class="info"><div class="t">Notifications</div><div class="s">'+ntResume()+'</div></div><i data-ic=chevD style="transform:rotate(-90deg);width:18px;height:18px"></i></div>'}
 /* Onglet Paramètres : options de l'app, à part des réglages d'impression */
 function renderS(){$("count").textContent="";$("list").innerHTML=ntCard()}
@@ -688,6 +691,7 @@ function ntRender(){var h="",s="Ces choix valent seulement pour cet appareil.";
  else if(!ntActive())h='<button type="button" class="p" id="ntOn" style="width:100%;margin-top:8px"><i data-ic=bell></i>Activer sur cet appareil</button>';
  else{var r=function(k,t,d){return'<label class="ntr"><span>'+t+"<small>"+d+'</small></span><input type="checkbox" role="switch" data-nt="'+k+'"'+(NT[k]?" checked":"")+"></label>"};
   h=r("fini","Impression terminée","Un tap ouvre la soumission à marquer imprimée")+r("arret","Pause ou erreur","Quand une imprimante s’arrête avant la fin")
+  +r("stock_fil","Filament bas","Résumé à 18 h : bobines à 20 % ou moins, sans remplaçante neuve ni commande en route")+r("stock_elec","Électronique bas","Dans le même résumé : pièces sous l’alerte choisie dans leur fiche")
   +'<button type="button" id="ntTest" style="width:100%;margin-top:12px">Envoyer un test</button><p class="hint" style="margin:10px 0 0">Le pont doit rester ouvert sur ton PC pour suivre les imprimantes.</p>'}
  $("ntS").textContent=s;$("ntBody").innerHTML=h;ntLock()}
 function ntLock(){$("ntBody").querySelectorAll("button,input").forEach(function(x){x.disabled=ntBusy})}
@@ -700,18 +704,18 @@ function ntNom(){var u=navigator.userAgent;return/Android/.test(u)?"Android":/iP
 async function ntSub(){var g=await navigator.serviceWorker.ready,k=await sb.functions.invoke("notifier",{body:{action:"cle"}});if(k.error||!k.data||!k.data.cle)throw new Error("le serveur de notifications ne répond pas");
  var s=await g.pushManager.getSubscription();if(s&&!ntSame(s,k.data.cle)){await s.unsubscribe();s=null}
  return s||g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntB64(k.data.cle)})}
-async function ntPut(s,p){var j=s.toJSON(),r=await sb.from("push_subs").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,appareil:ntNom(),fini:!!p.fini,arret:!!p.arret},{onConflict:"endpoint"});if(r.error)throw r.error;
+async function ntPut(s,p){var j=s.toJSON(),r=await sb.from("push_subs").upsert(Object.assign({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,appareil:ntNom()},ntP(p)),{onConflict:"endpoint"});if(r.error)throw r.error;
  if(NT&&NT.ep&&NT.ep!==j.endpoint)await sb.from("push_subs").delete().eq("endpoint",NT.ep);
- NT={ep:j.endpoint,fini:!!p.fini,arret:!!p.arret};ntSave()}
+ NT=Object.assign({ep:j.endpoint},ntP(p));ntSave()}
 $("ntBody").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.id==="ntOn")ntDo("Activation…",async function(){var p=await Notification.requestPermission();if(p!=="granted")return p==="denied"?"":"Tu n’as pas encore autorisé les notifications.";
-  await ntPut(await ntSub(),{fini:true,arret:true});return"C’est activé. Envoie un test pour vérifier."});
+  await ntPut(await ntSub(),ntP({}));return"C’est activé. Envoie un test pour vérifier."});
  if(b.id==="ntTest")ntDo("Envoi du test…",async function(){await ntPut(await ntSub(),NT);var r=await sb.functions.invoke("notifier",{body:{action:"test",endpoint:NT.ep}});if(r.error)throw new Error("le test n’a pas pu partir");return"Test envoyé. Il devrait arriver dans quelques secondes."})});
-$("ntBody").addEventListener("change",function(e){var k=e.target.dataset.nt;if(!k)return;var p={fini:NT.fini,arret:NT.arret};p[k]=e.target.checked;
+$("ntBody").addEventListener("change",function(e){var k=e.target.dataset.nt;if(!k)return;var p=ntP(NT);p[k]=e.target.checked;
  ntDo("Enregistrement…",async function(){await ntPut(await ntSub(),p);return"Enregistré."})});
 /* À l'ouverture : l'adresse d'envoi d'un appareil peut changer, on la remet à jour */
 async function ntSync(){if(!ntActive()||!sb||!user||ntBusy)return;try{var g=await navigator.serviceWorker.ready,s=await g.pushManager.getSubscription();
-  if(s&&s.endpoint===NT.ep){var r=await sb.from("push_subs").select("fini,arret").eq("endpoint",NT.ep).maybeSingle();if(r.error)return;if(r.data){NT.fini=r.data.fini;NT.arret=r.data.arret;ntSave();return}}
+  if(s&&s.endpoint===NT.ep){var r=await sb.from("push_subs").select(NTK.join(",")).eq("endpoint",NT.ep).maybeSingle();if(r.error)return;if(r.data){Object.assign(NT,ntP(r.data));ntSave();if(M==="s")render();return}}
   await ntPut(s||await ntSub(),NT)}catch(e){}}
 async function ntOff(){if(!NT)return;try{await sb.from("push_subs").delete().eq("endpoint",NT.ep);var g=await navigator.serviceWorker.getRegistration(),s=g&&await g.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}NT=null;ntSave()}
 /* Tap sur une notification */
@@ -727,6 +731,7 @@ function ntGo(l){if(l)ntLien=l;if(!ntLien||!user)return;var u=new URLSearchParam
  if(n==="fini"){setM("q");var q=ntTrouve(k,t);
   if(q){openFormQ(q.id);toast(qPrints(q)>1?"Approuve-la quand toutes ses impressions sont finies":"Approuve l’impression pour retirer les grammes")}
   else{$("fb").value="À produire";render();filUpd();toast("Choisis la soumission à marquer imprimée")}}
+ else if(n==="stock"){setM("h");var g=$("list").querySelector('.grp[data-k="h:low"]');if(g&&g.classList.contains("shut"))foldTog(g)}
  else if(n){setM("h");pdOpen(k);plT=0;plFetch()}}
 if(/^#n=/.test(location.hash)){ntLien=location.hash.slice(1);try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.notif)ntGo(e.data.notif)});
