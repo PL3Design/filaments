@@ -1093,7 +1093,10 @@ function qLineHtml(l,i){var sp=l.sid&&S.filter(function(x){return x.id===l.sid})
   +(l.sid?"":'<input class="ql" placeholder="Nom du filament" value="'+esc(l.label||"")+'" style="grid-column:1/-1">')
   +'<input class="qg" type="number" min="0" step="0.1" placeholder="Grammes" value="'+(l.g||"")+'"><input class="qk" type="number" min="0" step="0.01" placeholder="$/kg" value="'+(l.pkg||"")+'"><button class="x qx" type="button" aria-label="Retirer"><i data-ic=x></i></button>'+warn+"</div>"}
 
-var qpI=-1,qpMat="";
+var qpI=-1,qpPl=0,qpMat="";
+/* Nouvelle couleur : la ligne n'est créée qu'au moment du choix. Fermer le menu sans choisir n'ajoute donc rien. */
+function qpNew(p,ams){qpPl=p;qpOpen(-1,ams)}
+function qpTake(){if(qpI<0){for(var i=0;i<QL.length;i++){var l=QL[i];if((l.pl||0)===qpPl&&!l.sid&&!l.label&&!l.g){qpI=i;return i}}qpI=qAddLine(qpPl)}return qpI}
 function qpOpen(i,ams){qpI=i;qpMat=ams?"__ams":"";$("qpQ").value="";qpRender();$("mQP").classList.add("on");if(ams){plT=0;plFetch()}else setTimeout(function(){$("qpQ").focus()},150)}
 function qpRender(){var qs=$("qpQ").value.toLowerCase().split(/\s+/).filter(Boolean),mats=[],seen={};
  S.forEach(function(s){if(s.mat&&!seen[s.mat]){seen[s.mat]=1;mats.push(s.mat)}});mats.sort();
@@ -1114,10 +1117,10 @@ function qpAms(qs){var sel=$("qPr")&&$("qPr").value,P=QC.printers.slice().sort(f
 $("qpQ").addEventListener("input",qpRender);
 $("qpChips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;qpMat=b.dataset.m;qpRender();if(qpMat==="__ams"){plT=0;plFetch()}});
 $("qpList").addEventListener("click",function(e){var r=e.target.closest(".qpi");if(!r)return;
- if(r.dataset.lab&&qpI>=0){var j=qpI;QL[j].sid="";QL[j].label=r.dataset.lab;QL[j].pkg=QL[j].pkg||QC.pkg;$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var gg=$("qLines").querySelectorAll(".qline")[j].querySelector(".qg");if(gg)gg.focus();return}
- var s=S.filter(function(x){return x.id===r.dataset.id})[0];if(!s||qpI<0)return;var i=qpI;
+ if(r.dataset.lab){var j=qpTake();QL[j].sid="";QL[j].label=r.dataset.lab;QL[j].pkg=QL[j].pkg||QC.pkg;$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var gg=$("qLines").querySelectorAll(".qline")[j].querySelector(".qg");if(gg)gg.focus();return}
+ var s=S.filter(function(x){return x.id===r.dataset.id})[0];if(!s)return;var i=qpTake();
  QL[i].sid=s.id;QL[i].label=qSpoolLabel(s);QL[i].pkg=s.prix||QC.pkg;$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var g=$("qLines").querySelectorAll(".qline")[i].querySelector(".qg");if(g&&!g.value)g.focus()});
-$("qpMan").onclick=function(){if(qpI>=0){QL[qpI].sid="";QL[qpI].label=QL[qpI].label||"";}$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var l=$("qLines").querySelectorAll(".qline")[qpI];if(l){var n=l.querySelector(".ql");if(n)n.focus()}};
+$("qpMan").onclick=function(){qpTake();QL[qpI].sid="";QL[qpI].label=QL[qpI].label||"";$("mQP").classList.remove("on");qRenderLines();qRes();qBtns();var l=$("qLines").querySelectorAll(".qline")[qpI];if(l){var n=l.querySelector(".ql");if(n)n.focus()}};
 
 function eLabel(e){return[e.name,e.volt].filter(Boolean).join(" · ")}
 function qPartHtml(p,i){var e=p.eid&&E.filter(function(x){return x.id===p.eid})[0],warn="";
@@ -1277,9 +1280,9 @@ $("qSheet").addEventListener("change",function(e){var t=e.target,ln=t.closest(".
  else if(t.id==="qPr"||t.id==="qTax")qRes()});
 $("qSheet").addEventListener("click",function(e){var t=e.target;
  if(t.closest("#qAddPt")){PT.push({eid:"",label:"",n:"",u:"",unit:""});qRenderParts();qRes();qeOpen(PT.length-1);return}
- if(t.closest("#qAddL")){var ix=qAddLine(qLast());qRenderLines();qRes();qpOpen(ix);return}
- if(t.closest("#qAms")){var ia=qAddLine(qLast());qRenderLines();qRes();qpOpen(ia,1);return}
- var alp=t.closest(".qalp");if(alp){var ix2=qAddLine(+alp.dataset.p);qRenderLines();qRes();qpOpen(ix2);return}
+ if(t.closest("#qAddL")){qpNew(qLast());return}
+ if(t.closest("#qAms")){qpNew(qLast(),1);return}
+ var alp=t.closest(".qalp");if(alp){qpNew(+alp.dataset.p);return}
  if(t.closest("#qAddPl")){QPL.push(QASM?{h:0,m:0,y:0,pc:0}:{h:0,m:0});$("sImp").open=true;qPlatesRender();qRenderLines();qRes();var hh=$("qPlates").querySelectorAll('.qph[data-f="h"]');if(hh.length)hh[hh.length-1].focus();return}
  var qpx=t.closest(".qpx");if(qpx){var pp=+qpx.dataset.p;if(QL.some(function(l){return(l.pl||0)===pp&&+l.g>0})&&!confirm("Retirer la plaque "+(pp+1)+" et ses filaments ?"))return;
   QL=QL.filter(function(l){return(l.pl||0)!==pp});QL.forEach(function(l){if((l.pl||0)>pp)l.pl--});QPL.splice(pp-1,1);qPlatesRender();qRenderLines();qRes();qBtns();return}
