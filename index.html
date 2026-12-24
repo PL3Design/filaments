@@ -139,6 +139,7 @@ main{padding-bottom:120px}
 .hsec .hl{display:inline-flex;align-items:center;gap:8px}.hsec .hl i[data-ic]{color:var(--ac);font-weight:400}
 .modal{overscroll-behavior:contain}
 .sheet{border-radius:20px 20px 0 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#qpList,#qeList,#slList{overscroll-behavior:contain}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--bd);margin:-6px auto 10px}
 .sheet>b:first-child,.noprint>b:first-child{display:flex;align-items:center;font-size:19px;margin-bottom:6px}
 details.sec{border-radius:16px}
@@ -1564,11 +1565,13 @@ $("oSave").onclick=function(){var f={brand:canonB($("oBrand").value),mat:$("oMat
  document.querySelectorAll(".modal").forEach(function(m){var sh=m.querySelector(".sheet");if(!sh||!OK[m.id])return;
   var anc=null,ax=0,dy=0,drag=false,skip=false,top0=false,lastSc=0,t0=0,lastY=0,lastT=0,vel=0,raf=0,GO=24;
   function ta(){sh.style.touchAction=sh.scrollHeight<=sh.clientHeight+1?"none":""}
+  /* zone qui défile à l'intérieur de la fiche (liste de filaments, de pièces…) : le geste lui appartient, il ne ferme jamais la fiche */
+  function inner(t){for(;t&&t!==sh;t=t.parentElement)if(t.scrollHeight>t.clientHeight+1&&/auto|scroll/.test(getComputedStyle(t).overflowY))return true;return false}
   function put(v){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){raf=0;sh.style.transform=v?"translateY("+v+"px)":""})}
   new MutationObserver(function(){if(m.classList.contains("on")){ta();setTimeout(ta,150)}}).observe(m,{attributes:true,attributeFilter:["class"]});
   sh.addEventListener("scroll",function(){lastSc=Date.now()},{passive:true});
   /* glisser pour fermer : seulement si la fiche est déjà tout en haut AU DÉBUT du geste (pas pendant un défilement qui arrive en haut) */
-  sh.addEventListener("touchstart",function(e){ta();dy=0;drag=false;vel=0;skip=e.touches.length!==1||!!e.target.closest("input[type=range],textarea");
+  sh.addEventListener("touchstart",function(e){ta();dy=0;drag=false;vel=0;skip=e.touches.length!==1||!!e.target.closest("input[type=range],textarea")||inner(e.target);
    var t=e.touches[0];anc=t.clientY;ax=t.clientX;lastY=anc;lastT=t0=Date.now();top0=sh.scrollTop<=0&&Date.now()-lastSc>150},{passive:true});
   sh.addEventListener("touchmove",function(e){if(skip)return;var t=e.touches[0],y=t.clientY,now=Date.now();
    if(!drag){if(!top0||sh.scrollTop>0){skip=true;return}var d=y-anc,dx=Math.abs(t.clientX-ax);
