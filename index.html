@@ -638,7 +638,7 @@ var SB_URL="https://pptqioprphtbaqmjlmkn.supabase.co",SB_KEY="sb_publishable_1OL
 try{pend=JSON.parse(localStorage.getItem("q3d")||"[]")}catch(e){pend=[]}
 function savePend(){try{localStorage.setItem("q3d",JSON.stringify(pend))}catch(e){}}
 function setSync(t){t=String(t);var n=/✓/.test(t)?"cloudOk":/⚠/.test(t)?"cloudAlert":/✕/.test(t)?"cloudOff":/…/.test(t)?"cloudSync":"cloud";$("bSync").innerHTML="<i data-ic="+n+"></i>";$("bSync").title=n==="cloudOk"?"Synchronisé":n==="cloudAlert"?"Synchro impossible":n==="cloudOff"?"Synchro indisponible":n==="cloudSync"?"Synchronisation…":"Se connecter pour synchroniser"}
-function actLog(t,id,l){try{if(id==="CFG-QUOTE"||/^ORD-/.test(id)||t==="presets")return;var a=JSON.parse(localStorage.getItem("act3d")||"[]");a=a.filter(function(x){return!(x.t===t&&x.id===id)});a.unshift({t:t,id:id,l:l,ts:Date.now()});localStorage.setItem("act3d",JSON.stringify(a.slice(0,30)))}catch(e){}}
+function actLog(t,id,l){try{if(/^CFG-QUOTE/.test(id)||/^ORD-/.test(id)||t==="presets")return;var a=JSON.parse(localStorage.getItem("act3d")||"[]");a=a.filter(function(x){return!(x.t===t&&x.id===id)});a.unshift({t:t,id:id,l:l,ts:Date.now()});localStorage.setItem("act3d",JSON.stringify(a.slice(0,30)))}catch(e){}}
 function actLabel(t,o){return t==="spools"?[o.brand,o.mat,o.color].filter(Boolean).join(" · "):(o.name||"")}
 function push(t,o){actLog(t,o.id,actLabel(t,o));pend=pend.filter(function(p){return!(p.t===t&&p.id===o.id)});pend.push({t:t,id:o.id,op:"up",o:o});savePend();flush()}
 function del(t,id){pend=pend.filter(function(p){return!(p.t===t&&p.id===id)});pend.push({t:t,id:id,op:"del"});savePend();flush()}
@@ -657,10 +657,14 @@ async function pull(){if(!sb||!user)return;
  var a=await sb.from("spools").select("id,data"),b=await sb.from("electronics").select("id,data"),c=await sb.from("presets").select("id,data"),d=await sb.from("quotes").select("id,data");
  if(a.error||b.error||c.error||d.error){setSync("☁️⚠️");toast("Synchro impossible : "+(a.error||b.error||c.error||d.error).message);return}
  S=merge(a.data,"spools");S.forEach(function(x){x.brand=canonB(x.brand)});E=merge(b.data,"electronics");P=merge(c.data,"presets");qSplit(merge(d.data,"quotes"));save();saveE();saveP();saveQ();render();setSync("☁️✓")}
+/* L'id est unique dans toute la base : « CFG-QUOTE » appartient au premier compte. Les autres ont leur propre id, sinon l'envoi est refusé et bloque toute la synchro. */
+async function cfgId(){if(QC.id!=="CFG-QUOTE")return;var r=await sb.from("quotes").select("id").eq("data->>kind","cfg").limit(1);if(r.error||!r.data)return;
+ var id=r.data.length?r.data[0].id:"CFG-QUOTE-"+user.id;if(id===QC.id)return;
+ pend.forEach(function(p){if(p.t==="quotes"&&p.id===QC.id){p.id=id;if(p.o)p.o.id=id}});QC.id=id;savePend();saveQ()}
 async function onUser(u){user=u;setTimeout(function(){if(window.plFetch)plFetch()},1200);$("mAuth").classList.remove("on");setSync("☁️…");
  if(!localStorage.getItem("mig3d")){S.forEach(function(x){pend.push({t:"spools",id:x.id,op:"up",o:x})});E.forEach(function(x){pend.push({t:"electronics",id:x.id,op:"up",o:x})});P.forEach(function(x){pend.push({t:"presets",id:x.id,op:"up",o:x})});savePend();localStorage.setItem("mig3d","1")}
  if(!localStorage.getItem("migq3d")){if(Q.length||O.length){Q.concat(O,[QC]).forEach(function(x){pend.push({t:"quotes",id:x.id,op:"up",o:x})});savePend()}localStorage.setItem("migq3d","1")}
- await flush();await pull();ntSync();ntGo();
+ await cfgId();await flush();await pull();ntSync();ntGo();
  if(!chan)chan=sb.channel("fil").on("postgres_changes",{event:"*",schema:"public",table:"spools"},pull).on("postgres_changes",{event:"*",schema:"public",table:"electronics"},pull).on("postgres_changes",{event:"*",schema:"public",table:"presets"},pull).on("postgres_changes",{event:"*",schema:"public",table:"quotes"},pull).subscribe()}
 async function doAuth(up){var m=$("aMail").value.trim(),p=$("aPass").value;$("aMsg").textContent="…";
  var r=up?await sb.auth.signUp({email:m,password:p}):await sb.auth.signInWithPassword({email:m,password:p});
@@ -682,6 +686,8 @@ async function initSync(){
 /* ===== NOTIFICATIONS (par appareil) ===== */
 var NT=null,ntBusy=false,ntLien="";
 var NTK=["fini","arret","stock_fil","stock_elec"];
+/* sans imprimantes connectées, seuls les avis de stock ont un sens */
+function ntVis(){return pont()?NTK:NTK.slice(2)}
 /* un type ajouté après l'activation est allumé par défaut, comme sur le serveur */
 function ntP(p){var o={};NTK.forEach(function(k){o[k]=p[k]!==false});return o}
 try{NT=JSON.parse(localStorage.getItem("notif3d")||"null");if(NT)NT=Object.assign({ep:NT.ep},ntP(NT))}catch(e){NT=null}
@@ -689,10 +695,14 @@ function ntSave(){try{if(NT)localStorage.setItem("notif3d",JSON.stringify(NT));e
 function ntOk(){return"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 function ntActive(){return!!(NT&&ntOk()&&Notification.permission==="granted")}
 function ntResume(){if(!ntOk())return"Pas disponibles sur ce navigateur";if(Notification.permission==="denied")return"Bloquées sur cet appareil";if(!ntActive())return"Désactivées sur cet appareil";
- var n=NTK.filter(function(k){return NT[k]}).length;return n?"Activées · "+n+" type"+(n>1?"s":"")+" sur "+NTK.length:"Tout est coupé sur cet appareil"}
+ var L=ntVis(),n=L.filter(function(k){return NT[k]}).length;return n?"Activées · "+n+" type"+(n>1?"s":"")+" sur "+L.length:"Tout est coupé sur cet appareil"}
 function ntCard(){return'<div class="card" id="ntCard" role="button" style="cursor:pointer"><div class="ico"><i data-ic=bell></i></div><div class="info"><div class="t">Notifications</div><div class="s">'+ntResume()+'</div></div><i data-ic=chevD style="transform:rotate(-90deg);width:18px;height:18px"></i></div>'}
 /* Onglet Paramètres : options de l'app, à part des réglages d'impression */
-function renderS(){$("count").textContent="";$("list").innerHTML=ntCard()}
+function renderS(){$("count").textContent="";$("list").innerHTML=ntCard()+ptCard()}
+/* Imprimantes connectées ou non : gardé avec la configuration du compte (QC.pont), donc le même choix sur tous ses appareils. Absent = connectées. */
+function pont(){return QC.pont!==false}
+function ptCard(){return'<div class="card"><div class="ico"><i data-ic=printer></i></div><label class="ntr" style="flex:1;min-width:0;padding:0;border:0"><span><b style="font-weight:600">Imprimantes connectées</b><small>'+(pont()?"État et bobines lus par le pont, sur un PC allumé":"Non connectées : tu choisis toi-même les bobines chargées")+'</small></span><input type="checkbox" role="switch" id="ptSw"'+(pont()?" checked":"")+"></label></div>"}
+$("list").addEventListener("change",function(e){if(e.target.id!=="ptSw")return;QC.pont=e.target.checked;plReset();saveQ();push("quotes",QC);render();plFetch()});
 $("tS").onclick=function(){setM("s")};
 function ntOpen(){$("ntMsg").textContent="";ntRender();$("mNt").classList.add("on")}
 $("ntClose").onclick=function(){$("mNt").classList.remove("on");if(M==="s")render()};
@@ -702,9 +712,9 @@ function ntRender(){var h="",s="Ces choix valent seulement pour cet appareil.";
  else if(Notification.permission==="denied")s="Les notifications sont bloquées pour cette app. Sur Android : appui long sur l’icône de l’app, « Infos sur l’appli », « Notifications », puis autorise-les. Sur PC : clique sur l’icône à gauche de l’adresse, puis autorise les notifications. Reviens ensuite ici.";
  else if(!ntActive())h='<button type="button" class="p" id="ntOn" style="width:100%;margin-top:8px"><i data-ic=bell></i>Activer sur cet appareil</button>';
  else{var r=function(k,t,d){return'<label class="ntr"><span>'+t+"<small>"+d+'</small></span><input type="checkbox" role="switch" data-nt="'+k+'"'+(NT[k]?" checked":"")+"></label>"};
-  h=r("fini","Impression terminée","Un tap ouvre la soumission à marquer imprimée")+r("arret","Pause ou erreur","Quand une imprimante s’arrête avant la fin")
+  h=(pont()?r("fini","Impression terminée","Un tap ouvre la soumission à marquer imprimée")+r("arret","Pause ou erreur","Quand une imprimante s’arrête avant la fin"):"")
   +r("stock_fil","Filament bas","Résumé à 18 h : bobines à 20 % ou moins, sans remplaçante neuve ni commande en route")+r("stock_elec","Électronique bas","Dans le même résumé : pièces sous l’alerte choisie dans leur fiche")
-  +'<button type="button" id="ntTest" style="width:100%;margin-top:12px">Envoyer un test</button><p class="hint" style="margin:10px 0 0">Le pont doit rester ouvert sur ton PC pour suivre les imprimantes.</p>'}
+  +'<button type="button" id="ntTest" style="width:100%;margin-top:12px">Envoyer un test</button>'+(pont()?'<p class="hint" style="margin:10px 0 0">Le pont doit rester ouvert sur ton PC pour suivre les imprimantes.</p>':"")}
  $("ntS").textContent=s;$("ntBody").innerHTML=h;ntLock()}
 function ntLock(){$("ntBody").querySelectorAll("button,input").forEach(function(x){x.disabled=ntBusy})}
 async function ntDo(m,f){if(ntBusy)return;ntBusy=true;ntLock();$("ntMsg").textContent=m;var r="";
@@ -1124,7 +1134,7 @@ document.addEventListener("click",function(e){if(!e.target.closest("#menu"))$("m
 var O=[],curO=null,QPL=[],PT=[],Q=[],QC=null,curQ=null,QL=[],QPH=[],QPHdel=[],qPk="m",QASM=false;
 function qDef(){return{id:"CFG-QUOTE",kind:"cfg",printers:[{k:"h3c",n:"Bambu Lab H3C",w:200,u:.6},{k:"h2d",n:"Bambu Lab H2D",w:150,u:.45},{k:"p1s",n:"Bambu Lab P1S",w:100,u:.3}],rate:7.065,etax:14.975,fail:10,rh:20,lab:5,pkg:25.99,mar:40}}
 QC=qDef();
-function qSplit(all){O=all.filter(function(x){return x.kind==="ord"});Q=all.filter(function(x){return x.kind!=="cfg"&&x.kind!=="ord"});var c=all.filter(function(x){return x.kind==="cfg"})[0];if(c)QC=Object.assign(qDef(),c)}
+function qSplit(all){O=all.filter(function(x){return x.kind==="ord"});Q=all.filter(function(x){return x.kind!=="cfg"&&x.kind!=="ord"});var c=all.filter(function(x){return x.kind==="cfg"})[0];if(c)QC=Object.assign(qDef(),c);if(!pont())plReset()}
 try{qSplit(JSON.parse(localStorage.getItem("quote3d")||"[]"))}catch(e){}
 function saveQ(){try{localStorage.setItem("quote3d",JSON.stringify(Q.concat(O,[QC])))}catch(e){toast("Stockage plein")}}
 function money(n){return(Math.round(n*100)/100).toFixed(2).replace(".",",")+" $"}
@@ -1787,11 +1797,12 @@ function pdRender(){var p=qPrinter(pdK),x=PLIVE[pdK],lv=plFresh(pdK);if(!x){$("p
   +(d.tache?'<div style="margin:10px 0 2px;font-weight:600">'+esc(pdClean(d.tache))+"</div>":"")
   +(d.pct!=null?'<div style="font-size:34px;font-weight:700;margin-top:6px">'+d.pct+' %</div><div class="pbar" style="height:10px"><i style="width:'+Math.min(100,d.pct)+'%"></i></div>':"")
   +rows.join("")+'<div class="hint" style="margin:12px 0 4px">Emplacements (ce que l’imprimante détecte)</div>'+(d.plateaux||[]).map(function(_,i){var t=plSlot(pdK,i).t||_,dot='<i style="display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:8px;flex:none;'+(t.vide?"border:1.5px dashed #888":"border:1px solid rgba(128,128,128,.5);background:"+esc(t.color||"#999"))+'"></i>';return'<div class="qrow"><span style="display:flex;align-items:center">'+dot+(i+1)+" · "+(t.vide?"vide":esc((t.sub||t.type||"?")+(t.ext?" (externe)":"")+(t.color?" "+t.color:"")))+"</span><b>"+(!t.vide&&t.remain>=0?Math.round(t.remain)+" %":"")+"</b></div>"}).join("")+'<div class="hint" style="margin-top:10px">Mis à jour '+pdAgo(x.t)+"</div>"}
-function pdOpen(k){pdK=k;pdRender();$("mPd").classList.add("on")}
+function pdOpen(k){if(!pont())return;pdK=k;pdRender();$("mPd").classList.add("on")}
 $("pdClose").onclick=function(){$("mPd").classList.remove("on")};
 var PLIVE={},plSig="",plT=0;
 function plFresh(k){var x=PLIVE[k];return x&&Date.now()-x.t<150000?x.d:null}
-function plFetch(){if(!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data)return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if($("mQP").classList.contains("on")&&qpMat==="__ams")qpRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
+function plReset(){PLIVE={};plSig="";plT=0}
+function plFetch(){if(!pont()||!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data||!pont())return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if($("mQP").classList.contains("on")&&qpMat==="__ams")qpRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
 setInterval(function(){if((M==="h"||$("mPd").classList.contains("on"))&&!document.hidden)plFetch()},15000);
 var PST={RUNNING:["En impression","#3fb950"],PAUSE:["En pause","#e9b949"],FINISH:["Terminée","#58a6ff"],IDLE:["Inactive","#8b949e"],FAILED:["Échec","#e27070"],PREPARE:["Préparation","#3fb950"],SLICING:["Préparation","#3fb950"]};
 function hx(c){c=String(c||"").replace("#","");return c.length>=6?[parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]:null}
@@ -1812,7 +1823,7 @@ function prHtml(){var h="";
   var st="";if(lv){var s0=PST[lv.etat]||[lv.etat||"?","#8b949e"],run=lv.etat==="RUNNING"||lv.etat==="PAUSE"||lv.etat==="PREPARE";
    st='<div class="pst"><b style="color:'+s0[1]+'">● '+s0[0]+"</b>"+(lv.tache?" · "+esc(String(lv.tache).replace(/^Bambu_Lab_/,"").replace(/_plate_\d+$/,"").replace(/_/g," ")):"")+(run&&lv.pct!=null?" · "+lv.pct+" %"+(lv.reste_min?" · "+qTime(lv.reste_min/60)+" restantes":""):"")+"</div>"+(run&&lv.pct!=null?'<div class="pbar"><i style="width:'+Math.min(100,lv.pct)+'%"></i></div>':"")}
   else if(PLIVE[p.k])st='<div class="pst"><b style="color:#8b949e">● Hors ligne</b> · le pont du PC ne répond plus</div>';
-  h+='<div class="pcard"><div class="ph" data-go="pinfo" data-k="'+esc(p.k)+'" style="cursor:pointer"><b>'+esc(p.n.replace(/^Bambu Lab /,""))+" ›</b><span>"+c+" / "+n+"</span></div>"+st+sl+"</div>"});
+  h+='<div class="pcard"><div class="ph"'+(pont()?' data-go="pinfo" data-k="'+esc(p.k)+'" style="cursor:pointer"':"")+"><b>"+esc(p.n.replace(/^Bambu Lab /,""))+(pont()?" ›":"")+"</b><span>"+c+" / "+n+"</span></div>"+st+sl+"</div>"});
  return h}
 function slOpen(k,n){slK=k;slN=n;var p=qPrinter(k);$("slT").textContent=p.n.replace(/^Bambu Lab /,"")+" · emplacement "+(n+1);$("slQ").value="";slRender();slEditBtn();$("mSl").classList.add("on")}
 function slEditBtn(){var o=plSlot(slK,slN),b=$("slEdit");b.style.display="none";b.dataset.id="";b.dataset.add="";
