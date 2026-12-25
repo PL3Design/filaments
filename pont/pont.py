@@ -6,7 +6,8 @@ import datetime, json, os, re, socket, ssl, subprocess, sys, threading, time, ur
 
 URL = "https://pptqioprphtbaqmjlmkn.supabase.co"
 CLE = "sb_publishable_1OL0UABuKK4p5McysXpWNg_jTZ-eGI9"  # clé publique de l'app, la même pour tout le monde
-MODELES = ["H3C", "H2D", "P1S"]
+MODELES = ["A1 mini", "A1", "A2L", "P1P", "P1S", "P2S", "P3C", "X1", "X1C", "X1E", "X2D", "H2S", "H2D", "H2D Pro", "H2C", "H3C"]
+MAXIMUM = 10  # imprimantes par compte
 ICI = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(ICI, "pont_config.json")
 PORT = int(os.environ.get("PONT_PORT", "8883"))
@@ -16,6 +17,11 @@ ENVOI_MIN = 10      # secondes entre deux envois
 RAFRAICHIR = 300    # redemande l'état complet à l'imprimante
 etats = {}
 verrou = threading.Lock()
+
+
+def ident(nom):
+    """« A1 mini » -> « a1-mini », la clé utilisée par l'app."""
+    return nom.lower().replace(" ", "-")
 
 
 def log(msg):
@@ -141,7 +147,7 @@ def neuf():
 def client(p, e, dit):
     """Prépare la connexion à une imprimante. dit(quoi) reçoit « ok », « refus » ou « perdue »."""
     rapport, demande = "device/%s/report" % p["serie"], "device/%s/request" % p["serie"]
-    nom = "pont-%s-%d" % (p["nom"].lower(), os.getpid())
+    nom = "pont-%s-%d" % (ident(p["nom"]), os.getpid())
     try:
         c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=nom)
     except AttributeError:
@@ -210,8 +216,10 @@ def oui(question):
 
 def questions_imprimante(deja):
     reste = [m for m in MODELES if m not in deja]
-    print("\nQuel modèle ?  " + "   ".join("%d = %s" % (i + 1, m) for i, m in enumerate(reste)))
-    n = demander("Numéro : ", "[1-%d]" % len(reste), "Écris un des numéros proposés.")
+    print("\nQuel modèle ?")
+    for i in range(0, len(reste), 4):
+        print("  " + "".join(("%2d = %s" % (j + 1, reste[j])).ljust(15) for j in range(i, min(i + 4, len(reste)))))
+    n = demander("Numéro : ", "|".join(str(i + 1) for i in range(len(reste))), "Écris un des numéros proposés.")
     p = {"nom": reste[int(n) - 1]}
     while True:
         p["ip"] = demander("Adresse IP (ex. 192.168.1.50) : ", r"\d{1,3}(\.\d{1,3}){3}", "Il faut quatre nombres séparés par des points.")
@@ -264,11 +272,11 @@ def installer():
             print("  Impossible de joindre l'app (%s). Vérifie ta connexion Internet." % ex)
     print("  ✓ Code reconnu.")
     L = []
-    while len(L) < len(MODELES):
+    while len(L) < MAXIMUM:
         p = questions_imprimante([x["nom"] for x in L])
         if p:
             L.append(p)
-        if len(L) == len(MODELES) or not oui("\nAjouter une autre imprimante ?" if L else "\nEssayer avec une autre imprimante ?"):
+        if len(L) == MAXIMUM or not oui("\nAjouter une autre imprimante ?" if L else "\nEssayer avec une autre imprimante ?"):
             break
     if not L:
         fin("Aucune imprimante ajoutée. Relance le pont quand tu auras les informations.")
@@ -281,7 +289,7 @@ def installer():
 
 # ---------- fonctionnement normal ----------
 def imprimante(p, secret):
-    pid, nom = p["nom"].lower(), p["nom"]
+    pid, nom = ident(p["nom"]), p["nom"]
     e = etats[pid] = neuf()
     MSG = {"ok": "connectée", "refus": "code d'accès refusé. Il a peut-être changé sur l'imprimante", "perdue": "déconnectée, nouvel essai…"}
     c = client(p, e, lambda q: log("%s : %s" % (nom, MSG[q])))

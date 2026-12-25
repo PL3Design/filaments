@@ -48,6 +48,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .qyn{font-size:14px;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--acs,transparent);border:1px solid var(--bd)}.qyn.bad{border-color:var(--warn)}
 .pst{font-size:13px;color:var(--mut);margin:-2px 0 6px}.pbar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin:2px 0 10px}.pbar i{display:block;height:100%;background:#2aa9ad}.pslot small+small{margin-top:1px}
 .ntr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer;font-size:16px;color:var(--tx);margin:0}.ntr span{flex:1;min-width:0}.ntr small{display:block;color:var(--mut)}.ntr input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;min-height:0;border-radius:14px;border:0;padding:0;background:var(--mut);position:relative;cursor:pointer;transition:background .15s}.ntr input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.ntr input:checked{background:var(--ac)}.ntr input:checked::after{transform:translateX(20px)}.ntr input:disabled{opacity:.5}
+.imr{border-bottom:1px solid var(--bd)}.imr .ntr{border:0}.ims{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);padding:0 0 10px}.ims b{color:var(--tx);min-width:26px;text-align:center}
 .pis{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}.pis .hint{margin:2px 0 10px}.pis .row{margin:0}
 #mGv .sheet{display:flex;flex-direction:column;height:94%;overflow:hidden}#gvP{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;background:var(--bd);padding:8px}#gvP canvas{display:block;width:100%;max-width:480px;aspect-ratio:416/740;margin:0 auto 8px;background:#fff;border-radius:8px}#gvP canvas:last-child{margin-bottom:0}.abtn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
 .pstag{display:grid;grid-template-columns:repeat(10,1fr);gap:8px 0}.pstag .pslot{padding:0 2px}.pslot .c{font-weight:700;text-shadow:none}
@@ -266,6 +267,7 @@ body:has(.modal.on){overflow:hidden}
 <div class="modal" id="mOP"><div class="sheet"><div class="opt"><h3 style="margin:0 0 8px">Choisir une bobine</h3><input id="opQ" type="search" placeholder="Couleur, fabricant, matière, code…" autocomplete="off"><div id="opB" class="qpc"></div><div id="opM" class="qpc"></div><div id="opC" class="qpc"></div></div><div id="opL"></div></div></div>
 <div class="modal" id="mWk"><div class="sheet"><h3 style="margin:0 0 4px">Résumé par semaine</h3><p class="hint" style="margin:0 0 10px">Compte les soumissions marquées « imprimée », à la date où tu les as marquées.</p><div id="wkBody"></div><button id="wkClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
 <div class="modal" id="mNt"><div class="sheet"><b><i data-ic=bell></i>Notifications</b><p class="hint" id="ntS" style="margin:0 0 6px"></p><div id="ntBody"></div><p class="hint" id="ntMsg" role="status" style="margin:8px 0 0"></p><button id="ntClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
+<div class="modal" id="mIm"><div class="sheet"><b><i data-ic=printer></i>Mes imprimantes</b><p class="hint" style="margin:0">Allume les modèles que tu as. Avec un pont, les emplacements de l’AMS sont lus automatiquement.</p><div id="imBody"></div><button id="imClose" type="button" style="width:100%;margin-top:12px">Fermer</button></div></div>
 <div class="modal" id="mPi"><div class="sheet"><b><i data-ic=printer></i>Installer le pont</b><p class="hint" id="piS" style="margin:0 0 10px"></p>
 <div class="pis"><b>1. Python</b><p class="hint">Le programme gratuit qui fait marcher le pont.</p><a class="abtn" href="https://www.python.org/downloads/" target="_blank" rel="noopener"><i data-ic=file></i>Ouvrir la page de Python</a></div>
 <div class="pis"><b>2. Le pont</b><p class="hint">Range pont.py dans un dossier à lui, par exemple « Pont » dans Documents.</p><div class="row"><a class="abtn" id="piDl" href="pont/pont.py" download="pont.py" style="flex:1"><i data-ic=file></i>Télécharger</a><button id="piTxt" type="button" style="flex:1"><i data-ic=copy></i>Copier le texte</button></div></div>
@@ -395,7 +397,7 @@ $("list").onclick=function(e){var t=e.target;if(M==="h"){var hs=t.closest(".grp"
   Array.prototype.forEach.call(gb2.querySelectorAll(".gsel"),function(x){x.checked=t.checked});
   Array.prototype.forEach.call(gb2.querySelectorAll(".sel"),function(x){x.checked=t.checked;var i=x.closest(".card").dataset.id;if(t.checked)SEL[i]=1;else delete SEL[i]});
   up(gh.parentElement.closest(".gb"));selUpd();return}
- var g=e.target.closest(".grp");if(g){foldTog(g);return}var cs=e.target.closest(".cs");if(cs){if(SELM)csTog(cs);else if(+cs.dataset.n>1)cgShow(cs.dataset.k);else openForm(cs.dataset.id);return}if(M==="q"&&t.closest("#wkSum")){if(!t.closest("button"))wkOpen();return}if(t.closest("#ntCard")){ntOpen();return}if(t.closest("#gdCard")){gdOpen();return}if(t.closest("#piCard")){piOpen();return}var c=e.target.closest(".card");if(SELM&&c&&c.querySelector(".sel")){c.querySelector(".sel").click();return}if(c&&c.dataset.id)M==="q"?openFormQ(c.dataset.id):M==="p"?openFormP(c.dataset.id):M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
+ var g=e.target.closest(".grp");if(g){foldTog(g);return}var cs=e.target.closest(".cs");if(cs){if(SELM)csTog(cs);else if(+cs.dataset.n>1)cgShow(cs.dataset.k);else openForm(cs.dataset.id);return}if(M==="q"&&t.closest("#wkSum")){if(!t.closest("button"))wkOpen();return}if(t.closest("#ntCard")){ntOpen();return}if(t.closest("#gdCard")){gdOpen();return}if(t.closest("#imCard")){imRender();$("mIm").classList.add("on");return}if(t.closest("#piCard")){piOpen();return}var c=e.target.closest(".card");if(SELM&&c&&c.querySelector(".sel")){c.querySelector(".sel").click();return}if(c&&c.dataset.id)M==="q"?openFormQ(c.dataset.id):M==="p"?openFormP(c.dataset.id):M==="e"?openFormE(c.dataset.id):openForm(c.dataset.id)};
 ["q","fb","fm"].forEach(function(i){$(i).oninput=function(){if(i!=="q")OP={};render();filUpd()}});
 /* Filtres cachés derrière un bouton */
 var FIL=false;
@@ -661,11 +663,12 @@ async function flush(){if(!sb||!user||flushing||!pend.length)return;flushing=tru
 function merge(rows,t){var m={};rows.forEach(function(r){m[r.id]=r.data});
  pend.forEach(function(p){if(p.t!==t)return;if(p.op==="up")m[p.id]=p.o;else delete m[p.id]});
  return Object.keys(m).sort().reverse().map(function(k){return m[k]})}
+var cfgLu=false;
 async function pull(){if(!sb||!user)return;
  if(document.querySelector(".modal.on"))return setTimeout(pull,3000);
  var a=await sb.from("spools").select("id,data"),b=await sb.from("electronics").select("id,data"),c=await sb.from("presets").select("id,data"),d=await sb.from("quotes").select("id,data");
  if(a.error||b.error||c.error||d.error){setSync("☁️⚠️");toast("Synchro impossible : "+(a.error||b.error||c.error||d.error).message);return}
- S=merge(a.data,"spools");S.forEach(function(x){x.brand=canonB(x.brand)});E=merge(b.data,"electronics");P=merge(c.data,"presets");qSplit(merge(d.data,"quotes"));save();saveE();saveP();saveQ();render();setSync("☁️✓")}
+ S=merge(a.data,"spools");S.forEach(function(x){x.brand=canonB(x.brand)});E=merge(b.data,"electronics");P=merge(c.data,"presets");qSplit(merge(d.data,"quotes"));cfgLu=true;save();saveE();saveP();saveQ();render();setSync("☁️✓")}
 /* L'id est unique dans toute la base : « CFG-QUOTE » appartient au premier compte. Les autres ont leur propre id, sinon l'envoi est refusé et bloque toute la synchro. */
 async function cfgId(){if(QC.id!=="CFG-QUOTE")return;var r=await sb.from("quotes").select("id").eq("data->>kind","cfg").limit(1);if(r.error||!r.data)return;
  var id=r.data.length?r.data[0].id:"CFG-QUOTE-"+user.id;if(id===QC.id)return;
@@ -683,7 +686,7 @@ async function doAuth(up){var m=$("aMail").value.trim(),p=$("aPass").value;$("aM
 $("aIn").onclick=function(){doAuth(false)};$("aUp").onclick=function(){doAuth(true)};
 $("aSkip").onclick=function(){localStorage.setItem("skip3d","1");$("mAuth").classList.remove("on")};
 $("bSync").onclick=async function(){
- if(user){if(confirm("Se déconnecter ? Tes données restent sur le serveur.")){await ntOff();await sb.auth.signOut();user=null;S=[];E=[];P=[];Q=[];O=[];QC=qDef();pend=[];savePend();save();saveE();saveP();saveQ();localStorage.removeItem("mig3d");localStorage.removeItem("migq3d");setSync("☁️");render()}}
+ if(user){if(confirm("Se déconnecter ? Tes données restent sur le serveur.")){await ntOff();await sb.auth.signOut();user=null;cfgLu=false;S=[];E=[];P=[];Q=[];O=[];QC=qDef();pend=[];savePend();save();saveE();saveP();saveQ();localStorage.removeItem("mig3d");localStorage.removeItem("migq3d");setSync("☁️");render()}}
  else{localStorage.removeItem("skip3d");$("mAuth").classList.add("on")}};
 async function initSync(){
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
@@ -707,12 +710,22 @@ function ntResume(){if(!ntOk())return"Pas disponibles sur ce navigateur";if(Noti
  var L=ntVis(),n=L.filter(function(k){return NT[k]}).length;return n?"Activées · "+n+" type"+(n>1?"s":"")+" sur "+L.length:"Tout est coupé sur cet appareil"}
 function ntCard(){return'<div class="card" id="ntCard" role="button" style="cursor:pointer"><div class="ico"><i data-ic=bell></i></div><div class="info"><div class="t">Notifications</div><div class="s">'+ntResume()+'</div></div><i data-ic=chevD style="transform:rotate(-90deg);width:18px;height:18px"></i></div>'}
 /* Onglet Paramètres : options de l'app, à part des réglages d'impression */
-function renderS(){$("count").textContent="";$("list").innerHTML=ntCard()+ptCard()+(pont()?piCard():"")+gdCard()}
+function renderS(){$("count").textContent="";$("list").innerHTML=ntCard()+imCard()+ptCard()+(pont()?piCard():"")+gdCard()}
 /* Imprimantes connectées ou non : gardé avec la configuration du compte (QC.pont), donc le même choix sur tous ses appareils. Absent = connectées. */
 function pont(){return QC.pont!==false}
 function ptCard(){return'<div class="card"><div class="ico"><i data-ic=printer></i></div><label class="ntr" style="flex:1;min-width:0;padding:0;border:0"><span><b style="font-weight:600">Imprimantes connectées</b><small>'+(pont()?"État et bobines lus par le pont, sur un PC allumé":"Non connectées : tu choisis toi-même les bobines chargées")+'</small></span><input type="checkbox" role="switch" id="ptSw"'+(pont()?" checked":"")+"></label></div>"}
 $("list").addEventListener("change",function(e){if(e.target.id!=="ptSw")return;QC.pont=e.target.checked;plReset();saveQ();push("quotes",QC);render();plFetch()});
 $("tS").onclick=function(){setM("s")};
+/* ===== MES IMPRIMANTES : modèles choisis (QC.printers) et nombre d'emplacements (s) ===== */
+function imCard(){return'<div class="card" id="imCard" role="button"><div class="ico"><i data-ic=printer></i></div><div class="info"><div class="t">Mes imprimantes</div><div class="s">'+esc(QC.printers.map(function(p){return p.n.replace(/^Bambu Lab /,"")}).join(", "))+'</div></div><i data-ic=chevD style="transform:rotate(-90deg);width:18px;height:18px"></i></div>'}
+function imRender(){$("imBody").innerHTML=[["A","Série A"],["P","Série P"],["X","Série X"],["H","Série H"]].map(function(g){return'<div class="hsec" style="margin-bottom:0"><span class="hl">'+g[1]+"</span></div>"+MODP.filter(function(m){return m[4]===g[0]}).map(function(m){var on=hasP(m[0]),n=nSl(m[0]);
+  return'<div class="imr"><label class="ntr"><span>'+m[1]+'</span><input type="checkbox" role="switch" data-im="'+m[0]+'"'+(on?" checked":"")+"></label>"+(on?'<div class="ims"><span>Emplacements de bobine</span><div class="oqty"><button type="button" data-k="'+m[0]+'" data-d="-1" aria-label="Un de moins"'+(n<=1?" disabled":"")+">−</button><b>"+n+'</b><button type="button" data-k="'+m[0]+'" data-d="1" aria-label="Un de plus"'+(n>=24?" disabled":"")+">+</button></div></div>":"")+"</div>"}).join("")}).join("")}
+function imSave(){saveQ();push("quotes",QC);imRender();render()}
+$("imBody").addEventListener("change",function(e){var k=e.target.dataset.im;if(!k)return;if(e.target.checked)addP(k);else if(!offP(k)){e.target.checked=true;toast("Garde au moins une imprimante");return}imSave()});
+$("imBody").addEventListener("click",function(e){var b=e.target.closest("button[data-d]");if(!b)return;var k=b.dataset.k;QC.printers=QC.printers.map(function(p){return p.k===k?Object.assign({},p,{s:Math.max(1,Math.min(24,nSl(k)+ +b.dataset.d))}):p});imSave()});
+$("imClose").onclick=function(){$("mIm").classList.remove("on")};
+/* le pont envoie une imprimante pas encore choisie : on l'ajoute, sauf si elle a été retirée exprès */
+function imAuto(L){if(!cfgLu)return;var n=0;L.forEach(function(x){if(modP(x.id)&&!hasP(x.id)&&!(QC.off||{})[x.id]){addP(x.id);n++}});if(n){saveQ();push("quotes",QC);if(M==="s")render()}}
 /* ===== INSTALLER LE PONT : programme pont/pont.py et code propre au compte (fonction pont_code de la base) ===== */
 var piC="";
 function piCard(){return'<div class="card" id="piCard" role="button"><div class="ico"><i data-ic=cable></i></div><div class="info"><div class="t">Installer le pont</div><div class="s">Avec un PC qui reste allumé</div></div><i data-ic=chevD style="transform:rotate(-90deg);width:18px;height:18px"></i></div>'}
@@ -981,7 +994,7 @@ function ocrParse(rows){
  var ST=[["Arborescent fin",/tree slim|arborescents? (fin|mince)/],["Arborescent solide",/tree strong|arborescents? (solide|fort|robuste)/],["Arborescent hybride",/tree hybrid|arborescents? hybride/],["Arborescent organique",/tree organic|arborescents? organique/],
   ["Arborescent (par défaut)",/(tree|arborescente?s?)\s*\(?\s*(auto|manu)/],["Classique (par défaut)",/\bnormale?s?\s*\(\s*(auto|manu)/]].filter(function(x){return x[1].test(T)})[0];
  if(ST)f.supType=ST[0];
- if(/(bbl|bambu)/.test(T)){var pm=T.match(/\b(x1c|x1e|p1s|p1p|a1 mini|a1|h2d|h2s|p2s)\b/);if(pm)f.printer=pm[1].toUpperCase()}
+ if(/(bbl|bambu)/.test(T)){var pm=T.match(/\b(x1c|x1e|x2d|p1s|p1p|p2s|p3c|a1 mini|a1|a2l|h2d pro|h2d|h2s|h2c|h3c)\b/);if(pm)f.printer=pm[1].toUpperCase()}
  return f}
 function applyFound(found){var set=0,skip=0;
  Object.keys(found).forEach(function(k){var e=$("pr_"+k);if(!e)return;
@@ -1177,7 +1190,15 @@ function saveQ(){try{localStorage.setItem("quote3d",JSON.stringify(Q.concat(O,[Q
 function money(n){return(Math.round(n*100)/100).toFixed(2).replace(".",",")+" $"}
 function num1(n){return(Math.round(n*10)/10).toString().replace(".",",")}
 function pr99(x){return x<=0?0:Math.max(.99,Math.ceil(x)-.01)}
-function qPrinter(k){return QC.printers.filter(function(p){return p.k===k})[0]||QC.printers[0]}
+/* Tous les modèles Bambu Lab : clé (aussi l'id envoyé par le pont), nom, watts moyens, usure $/h, série. Watts : wiki Bambu Lab en PLA si publié (A1 mini, A1, P1P, X1, X1E), sinon estimation. */
+var MODP=[["a1-mini","A1 mini",80,.15,"A"],["a1","A1",95,.2,"A"],["a2l","A2L",130,.25,"A"],["p1p","P1P",110,.25,"P"],["p1s","P1S",100,.3,"P"],["p2s","P2S",110,.3,"P"],["p3c","P3C",130,.35,"P"],["x1","X1",105,.4,"X"],["x1c","X1 Carbon",105,.4,"X"],["x1e","X1E",185,.5,"X"],["x2d","X2D",150,.4,"X"],["h2s","H2S",150,.4,"H"],["h2d","H2D",150,.45,"H"],["h2d-pro","H2D Pro",200,.6,"H"],["h2c","H2C",180,.5,"H"],["h3c","H3C",200,.6,"H"]];
+function modP(k){var m=MODP.filter(function(x){return x[0]===k})[0];return m?{k:m[0],n:"Bambu Lab "+m[1],w:m[2],u:m[3]}:null}
+function hasP(k){return QC.printers.some(function(p){return p.k===k})}
+/* une imprimante retirée garde ses valeurs (QC.off) : ses anciennes soumissions ne changent pas, et la remettre redonne tout */
+function qPrinter(k){return QC.printers.filter(function(p){return p.k===k})[0]||(QC.off||{})[k]||modP(k)||QC.printers[0]}
+function addP(k){if(hasP(k))return;var p=(QC.off||{})[k]||modP(k);if(!p)return;if(QC.off)delete QC.off[k];QC.printers=QC.printers.concat([p])}
+function offP(k){if(QC.printers.length<2||!hasP(k))return false;QC.off=QC.off||{};QC.off[k]=qPrinter(k);QC.printers=QC.printers.filter(function(p){return p.k!==k});return true}
+function nSl(k){return +qPrinter(k).s||PSL[k]||4}
 function remG(s){return s.net*s.pct/100}
 function resv(sid,exc){var t=0;Q.forEach(function(q){if(q.ts==="todo"&&q.id!==exc)qEffL(q).forEach(function(l){if(l.sid===sid)t+=+l.g||0})});return t}
 function resvE(eid,exc){var t=0;Q.forEach(function(q){if(q.ts==="todo"&&q.id!==exc)(q.parts||[]).forEach(function(l){if(l.eid===eid)t+=+l.n||0})});return t}
@@ -1265,7 +1286,7 @@ function qpRender(){var qs=$("qpQ").value.toLowerCase().split(/\s+/).filter(Bool
  L.sort(function(a,b){return (remG(b)>0)-(remG(a)>0)||String(a.mat).localeCompare(b.mat)||String(a.color).localeCompare(b.color)});
  $("qpList").innerHTML=L.length?L.map(function(s){var d=Math.round(remG(s)-resv(s.id,curQ&&curQ.id));return'<div class="qpi'+(remG(s)<=0?" no":"")+'" data-id="'+esc(s.id)+'"><i class="sw2" style="background:'+esc(s.hex||"#999")+'"></i><div class="i"><b>'+esc(s.color||"?")+"</b> · "+esc(s.mat||"")+"<small>"+esc(s.brand||"")+(s.prix?" · "+s.prix+" $/kg":"")+"</small></div><div>"+Math.round(remG(s))+" g"+(d!==Math.round(remG(s))?"<small>dispo "+d+"</small>":"")+"</div></div>"}).join(""):'<div class="hint" style="padding:14px">Aucune bobine trouvée.</div>'}
 function qpAms(qs){var sel=$("qPr")&&$("qPr").value,P=QC.printers.slice().sort(function(a,b){return(b.k===sel)-(a.k===sel)}),h="",nb=0;
- P.forEach(function(p){var n=PSL[p.k]||4,la=PLIVE[p.k]&&PLIVE[p.k].d;if(la&&la.plateaux&&la.plateaux.length>n)n=la.plateaux.length;var rows="";
+ P.forEach(function(p){var n=nSl(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d;if(la&&la.plateaux&&la.plateaux.length>n)n=la.plateaux.length;var rows="";
   for(var i=0;i<n;i++){var o=plSlot(p.k,i),s=o.f,t=o.t,nm=p.n.replace(/^Bambu Lab /,"")+" · emplacement "+(i+1);
    if(s){var hay=[s.brand,s.mat,s.color,s.code,s.cs,s.cv,nm].join(" ").toLowerCase();if(!qs.every(function(w){return hay.indexOf(w)>=0}))continue;
     var d=Math.round(remG(s)-resv(s.id,curQ&&curQ.id));rows+='<div class="qpi'+(remG(s)<=0?" no":"")+'" data-id="'+esc(s.id)+'"><i class="sw2" style="background:'+esc(s.hex||"#999")+'"></i><div class="i"><b>'+esc(s.color||"?")+"</b> · "+esc(s.mat||"")+"<small>"+esc(nm)+(s.brand?" · "+esc(s.brand):"")+"</small></div><div>"+Math.round(remG(s))+" g"+(d!==Math.round(remG(s))?"<small>dispo "+d+"</small>":"")+"</div></div>";nb++}
@@ -1421,7 +1442,7 @@ function qBtns(){var done=curQ&&curQ.ts==="done",has=QL.some(function(l){return 
  $("qDel").style.display=$("qDup").style.display=curQ?"":"none";$("qTitle").textContent=curQ?(done?"Soumission · imprimée":"Soumission · à produire"):qCpy?"Nouvelle soumission (copie)":"Nouvelle soumission"}
 var qCpy=false;
 function openFormQ(id,tpl){curQ=id?Q.filter(function(x){return x.id===id})[0]:null;qCpy=!curQ&&!!tpl;var q=curQ||tpl||{};
- $("qPr").innerHTML=QC.printers.map(function(p){return'<option value="'+p.k+'">'+esc(p.n)+"</option>"}).join("");
+ $("qPr").innerHTML=QC.printers.concat(q.printer&&!hasP(q.printer)?[qPrinter(q.printer)]:[]).map(function(p){return'<option value="'+p.k+'">'+esc(p.n)+"</option>"}).join("");
  $("qName").value=q.name||"";$("qQty").value=q.qty||1;$("qPr").value=q.printer||QC.printers[0].k;qPk=q.pick!=null?String(q.pick):"m";$("qH").value=q.h==null?1:q.h;$("qM").value=q.m||0;QASM=curQ||qCpy?!!q.asm:true;$("qY").value=q.y||"";$("qPc").value=q.pc||"";$("qPtH").textContent="Électronique, quincaillerie… pour tout "+(QASM?"le projet (tous les assemblages).":"le plateau.");
  $("qLab").value=q.lab==null?QC.lab:q.lab;$("qMar").value=q.mar==null?QC.mar:q.mar;$("qTax").checked=!!q.tax;$("qNotes").value=q.notes||"";
  QPL=(q.plates||[]).map(function(p){var o={h:p.h||0,m:p.m||0};if(QASM){o.y=p.y||0;o.pc=p.pc||0}return o});QL=(q.lines||[]).map(function(l,i){return Object.assign({_i:i},l)}).sort(function(a,b){return(a.pl||0)-(b.pl||0)||a._i-b._i}).map(function(l){delete l._i;return l});if(!curQ&&!qCpy&&!QL.length)QL=[{sid:"",label:"",g:"",pkg:QC.pkg}];
@@ -1722,7 +1743,7 @@ $("oSave").onclick=function(){var f={brand:canonB($("oBrand").value),mat:$("oMat
  function hsl2rgb(h,s,l){s/=100;l/=100;var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return[(r+m)*255,(g+m)*255,(b+m)*255]}
  function fill(hex,skip){var c=hx(hex);if(!c)return;var t=rgb2hsl(c[0],c[1],c[2]),v={cpH:hex.toLowerCase(),cpR:c[0],cpG:c[1],cpB:c[2],cpT:t[0],cpS:t[1],cpL:t[2]};ids.forEach(function(i){if(i!==skip&&document.activeElement!==$(i))$(i).value=v[i]})}
  function set(hex,skip){$("fHex").value=hex;last=hex;fill(hex,skip);ams()}
- function ams(){var box=$("cpAms");box.style.display="none";if(typeof cur==="undefined"||!cur)return;var found=null;QC.printers.forEach(function(p){if(found)return;for(var i=0;i<(PSL[p.k]||4);i++){var r=plSlot(p.k,i);if(r.t&&r.t.color&&!r.t.vide&&((r.f&&r.f.id===cur.id)||prLoad(p.k)[i]===cur.id)){found={n:p.n.replace(/^Bambu Lab /,"")+" "+(i+1),c:"#"+String(r.t.color).replace("#","").substr(0,6).toLowerCase()};return}}});
+ function ams(){var box=$("cpAms");box.style.display="none";if(typeof cur==="undefined"||!cur)return;var found=null;QC.printers.forEach(function(p){if(found)return;for(var i=0;i<(nSl(p.k));i++){var r=plSlot(p.k,i);if(r.t&&r.t.color&&!r.t.vide&&((r.f&&r.f.id===cur.id)||prLoad(p.k)[i]===cur.id)){found={n:p.n.replace(/^Bambu Lab /,"")+" "+(i+1),c:"#"+String(r.t.color).replace("#","").substr(0,6).toLowerCase()};return}}});
   if(!found){/* pas chargée : cherche la couleur de l'emplacement le plus proche de même matériau */return}
   var d=hxD($("fHex").value,found.c);$("cpAmsT").innerHTML='L’AMS ('+esc(found.n)+') voit <b style="color:'+found.c+'">'+found.c+'</b> · '+(d<=12?"très proche":d<=28?"proche":"différent")+" de ta fiche (écart "+Math.round(d)+")";box.style.display="";$("cpAmsB").onclick=function(){set(found.c);toast("Couleur copiée depuis l’AMS")}}
  $("cpH").addEventListener("input",function(){var v=this.value.trim();if(v[0]!=="#")v="#"+v;if(/^#[0-9a-f]{6}$/i.test(v))set(v.toLowerCase(),"cpH");else if(/^#[0-9a-f]{3}$/i.test(v))set("#"+v[1]+v[1]+v[2]+v[2]+v[3]+v[3],"cpH")});
@@ -1746,7 +1767,7 @@ $("oSave").onclick=function(){var f={brand:canonB($("oBrand").value),mat:$("oMat
   var before=JSON.parse(JSON.stringify(it)),tid=it.id;
   Promise.resolve($(A.save).onclick()).then(function(){if(m.classList.contains("on"))return;
    toastUndo("Modifications enregistrées",function(){var arr=A.arr();for(var i=0;i<arr.length;i++)if(arr[i].id===tid){arr[i]=before;break}A.sv();push(A.tbl,before);render();toast("Modifications annulées")})})}
- var OK={mOP:1,mOrd:1,mWk:1,mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1,mFp:1,mGd:1,mGv:1,mPi:1};
+ var OK={mOP:1,mOrd:1,mWk:1,mForm:1,mEl:1,mQ:1,mSl:1,mPd:1,mSc:1,mQP:1,mQE:1,mPal:1,mFp:1,mGd:1,mGv:1,mPi:1,mIm:1};
  document.querySelectorAll(".modal").forEach(function(m){var sh=m.querySelector(".sheet");if(!sh||!OK[m.id])return;
   var anc=null,ax=0,dy=0,drag=false,skip=false,top0=false,lastSc=0,t0=0,lastY=0,lastT=0,vel=0,raf=0,GO=24;
   function ta(){sh.style.touchAction=sh.scrollHeight<=sh.clientHeight+1?"none":""}
@@ -1815,7 +1836,7 @@ function selBar(){var b=$("selBar");if(!b)return;var ids=(M==="f"||M==="e")?selI
 $("selBar").addEventListener("click",function(e){var t=e.target.id;if(t==="sbAll"){selIds().forEach(function(i){SEL[i]=1})}else if(t==="sbNone"){selMode(false)}else return;selUpd();render()});
 new MutationObserver(selBar).observe($("list"),{childList:true});
 var PSL={h3c:9,h2d:5,p1s:4},slK="",slN=0;
-function prLoad(k){var L=(QC.load&&QC.load[k])||[],n=PSL[k]||4,r=[];for(var i=0;i<n;i++)r.push(L[i]||"");return r}
+function prLoad(k){var L=(QC.load&&QC.load[k])||[],n=nSl(k),r=[];for(var i=0;i<n;i++)r.push(L[i]||"");return r}
 
 var pdK="",SPD=["","Silencieux","Standard","Sport","Ludique"];
 function pdClean(t){return String(t||"").replace(/^Bambu_Lab_/,"").replace(/_plate_\d+$/,"").replace(/_/g," ")}
@@ -1839,7 +1860,7 @@ $("pdClose").onclick=function(){$("mPd").classList.remove("on")};
 var PLIVE={},plSig="",plT=0;
 function plFresh(k){var x=PLIVE[k];return x&&Date.now()-x.t<150000?x.d:null}
 function plReset(){PLIVE={};plSig="";plT=0}
-function plFetch(){if(!pont()||!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data||!pont())return;var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if($("mQP").classList.contains("on")&&qpMat==="__ams")qpRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
+function plFetch(){if(!pont()||!sb||!user||Date.now()-plT<4000)return;plT=Date.now();sb.from("printer_status").select("id,data,updated_at").then(function(r){if(r.error||!r.data||!pont())return;imAuto(r.data);var o={},f="";r.data.forEach(function(x){o[x.id]={d:x.data,t:Date.parse(x.updated_at)};f+=x.id+(Date.now()-Date.parse(x.updated_at)<150000?1:0)});var sg=JSON.stringify(o)+f;if(sg!==plSig){plSig=sg;PLIVE=o;if($("mPd").classList.contains("on"))pdRender();if($("mQP").classList.contains("on")&&qpMat==="__ams")qpRender();if(M==="h"&&!$("mSl").classList.contains("on"))renderH()}})}
 setInterval(function(){if((M==="h"||$("mPd").classList.contains("on"))&&!document.hidden)plFetch()},15000);
 var PST={RUNNING:["En impression","#3fb950"],PAUSE:["En pause","#e9b949"],FINISH:["Terminée","#58a6ff"],IDLE:["Inactive","#8b949e"],FAILED:["Échec","#e27070"],PREPARE:["Préparation","#3fb950"],SLICING:["Préparation","#3fb950"]};
 function hx(c){c=String(c||"").replace("#","");return c.length>=6?[parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]:null}
@@ -1848,7 +1869,7 @@ function plAuto(t){if(!t||!t.color)return null;var m=S.filter(function(x){return
 function plSlot(k,n){var L=prLoad(k),la=PLIVE[k]&&PLIVE[k].d,tr=la&&la.plateaux?la.plateaux:null,t=tr?tr[n]:null;if(k==="h3c"&&n===7&&t&&t.vide){var ex=la&&la.externes&&la.externes[0];if(ex&&(ex.type||ex.color))t={type:ex.type,sub:ex.sub,color:ex.color,remain:ex.remain,vide:false,ext:true}}var f=L[n]?S.filter(function(x){return x.id===L[n]})[0]:null;
  if(t){if(t.vide){var mid=QC.man&&QC.man[k]&&QC.man[k][n];f=mid?S.filter(function(x){return x.id===mid})[0]||null:null}else{if(f&&hxD(f.hex,t.color)>60)f=null;if(!f)f=plAuto(t)}}return{t:t,f:f}}
 function prHtml(){var h="";
- QC.printers.forEach(function(p){var L=prLoad(p.k),lv=plFresh(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d,tr=la&&la.plateaux?la.plateaux:null,n=tr?tr.length:L.length,c=0,sl="",arr=[];
+ QC.printers.forEach(function(p){var L=prLoad(p.k),lv=plFresh(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d,tr=la&&la.plateaux&&la.plateaux.length?la.plateaux:null,n=tr?tr.length:L.length,c=0,sl="",arr=[];
   for(var i=0;i<n;i++){var o=plSlot(p.k,i),t=o.t,f=o.f;
    var col=t?(t.vide?(f?f.hex:""):(t.color||(f&&f.hex)||"")):(f?f.hex:""),vide=!col&&!f,nm=vide?"vide":(f?(f.color||f.mat||"?"):(t&&(t.sub||t.type))||"?");
    if(!vide)c++;var rp=f?f.pct:(t&&!t.vide&&t.remain>=0?t.remain:null),rem=rp!=null&&rp!==""?'<small>'+Math.round(rp)+" %</small>":"";
@@ -1870,7 +1891,7 @@ $("slEdit").onclick=function(){var b=$("slEdit"),o=plSlot(slK,slN);$("mSl").clas
  if(b.dataset.id){openForm(b.dataset.id)}
  else if(o.t){openForm(null,"",{mat:o.t.type||"PLA",hex:o.t.color||"",brand:o.t.sub?"Bambu Lab":"",color:"",pct:o.t.remain>=0?Math.round(o.t.remain):100,_p:1});toast("Complète la marque et la couleur, puis enregistre")}};
 function slRender(){var qs=$("slQ").value.toLowerCase().split(/\s+/).filter(Boolean),cur=(plSlot(slK,slN).f||{}).id||"",where={};
- QC.printers.forEach(function(p){for(var i=0;i<(PSL[p.k]||4);i++){var ff=plSlot(p.k,i).f;if(ff)where[ff.id]=p.n.replace(/^Bambu Lab /,"")+" "+(i+1)}});
+ QC.printers.forEach(function(p){for(var i=0;i<(nSl(p.k));i++){var ff=plSlot(p.k,i).f;if(ff)where[ff.id]=p.n.replace(/^Bambu Lab /,"")+" "+(i+1)}});
  var L=S.filter(function(x){var h=[x.brand,x.mat,x.color,x.code,x.notes,x.cs,x.cv].join(" ").toLowerCase();return qs.every(function(t){return h.indexOf(t)>=0})});
  L.sort(function(a,b){return(+(b.pct>0)-+(a.pct>0))||String(a.color).localeCompare(b.color)});
  $("slS").textContent=cur?"Actuel : "+(function(){var f=S.filter(function(x){return x.id===cur})[0];return f?[f.brand,f.mat,f.color].filter(Boolean).join(" · "):"?"})():"Choisis la bobine chargée ici.";
