@@ -203,6 +203,8 @@ details.sec{border:0;border-radius:20px;background:var(--card)}details.sec>summa
 .pbar i{background:var(--ac)}
 body.selm #selBar{bottom:calc(var(--nav) + 12px + env(safe-area-inset-bottom,0px));border:0;box-shadow:var(--sh);border-radius:20px}
 .empty{font-size:16px}
+/* noms longs : coupés avant de toucher au prix ou au bord */
+body{overflow-wrap:break-word}.grp b{min-width:0}.card .info>.t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.hd>div,.qrow>span:first-child{min-width:0}.qrow>b{flex:none;margin-left:10px}
 /* bobine à plat */
 .sp{display:block}.sp .fl{fill:var(--fl);stroke:var(--fls)}.sp .hb{fill:var(--hub)}
 /* onglet Bobines */
@@ -441,6 +443,8 @@ var CB={};["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament
 function canonB(b){b=String(b||"").trim();return CB[b.toLowerCase().replace(/[^a-z0-9]/g,"")]||b}
 function load(){try{S=JSON.parse(localStorage.getItem("fil3d")||"[]")}catch(e){S=[]}S.forEach(function(x){x.brand=canonB(x.brand)})}
 function save(){try{localStorage.setItem("fil3d",JSON.stringify(S))}catch(e){toast("Stockage plein : la photo est peut-être trop lourde")}}
+/* texte échappé qui peut aussi se couper après un « _ » */
+function escN(s){return esc(s).replace(/_+/g,"$&<wbr>")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* Pastille : 1 couleur, ou 2-3 couleurs en pointes de tarte (hex2, hex3) */
 function swHx(s){return s?[s.hex,s.hex2,s.hex3].filter(function(h,i){return i===0?!!h:/^#[0-9a-f]{6}$/i.test(h||"")}):[]}
@@ -746,7 +750,7 @@ function renderE(){
  var L=fE();$("count").textContent=L.length+"/"+E.length;
  $("list").innerHTML=L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
   var low=e.low>0&&e.qty<=e.low;
-  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||ICO.Autre)+'</div><div class="info"><div class="t">'+esc(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.cable?" · câble "+esc(e.cable).toLowerCase():"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · <i data-ic=camera></i> "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+dec(e.qty)+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
+  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||ICO.Autre)+'</div><div class="info"><div class="t">'+escN(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.cable?" · câble "+esc(e.cable).toLowerCase():"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · <i data-ic=camera></i> "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+dec(e.qty)+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
   :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucun composant. Toucher + pour en ajouter un.")+"</div>"}
 function setM(m,vue){M=m;FC=m==="f"&&vue===true;fcBtn();OP={};FIL=false;if(SELM)selMode(false);$("ttl").innerHTML=m==="h"?"<i data-ic=home></i><span class=tt>Accueil</span>":m==="e"?"<i data-ic=cpu></i><span class=tt>Électronique</span>":m==="p"?"<i data-ic=sliders></i><span class=tt>Réglages</span>":m==="s"?"<i data-ic=gear></i><span class=tt>Paramètres</span>":m==="q"?"<i data-ic=calc></i><span class=tt>Prix</span>":m==="o"?"<i data-ic=cart></i><span class=tt>À commander</span>":"<i data-ic=spool></i><span class=tt>Filaments</span>";if(window.navTab)navTab(m);$("menu").classList.remove("on");$("tH").className=m==="h"?"p":"";$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tS").className=m==="s"?"p":"";$("tQ").className=m==="q"?"p":"";$("tO").className=m==="o"?"p":"";$("fm").style.display=m==="q"?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
  $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="q"||m==="o"||m==="s")?"none":"";$("srow").style.display=(m==="h"||m==="o"||m==="s")?"none":"";filUpd();document.querySelector(".fab").style.display=(m==="h"||m==="s")?"none":"";
@@ -1062,7 +1066,7 @@ function uniqP(k){var r=[];P.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.pu
 function fP(){var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
  return P.filter(function(p){return(!b||p.brand===b)&&(!m||p.mat===m)&&(!q||pTxt(p).indexOf(q)>=0)})}
 function cardP(p){var ph=(p.photos||[]).length;
- return'<div class="card" data-id="'+p.id+'">'+(p.hex?'<div class="sw" style="background:'+esc(p.hex)+'"></div>':'<div class="ico"><i data-ic=sliders></i></div>')+'<div class="info"><div class="t">'+esc(p.name||"Réglages")+'</div><div class="s">'+esc([p.brand,p.mat,p.color].filter(Boolean).join(" · "))
+ return'<div class="card" data-id="'+p.id+'">'+(p.hex?'<div class="sw" style="background:'+esc(p.hex)+'"></div>':'<div class="ico"><i data-ic=sliders></i></div>')+'<div class="info"><div class="t">'+escN(p.name||"Réglages")+'</div><div class="s">'+esc([p.brand,p.mat,p.color].filter(Boolean).join(" · "))
  +(p.nozT?" · buse "+esc(p.nozT)+"°C":"")+(p.bedT?" · plateau "+esc(p.bedT)+"°C":"")+(p.speed1?" · 1re couche "+esc(p.speed1)+" mm/s":"")+'</div></div><div class="s">'+(ph?"<i data-ic=camera></i> "+ph:"")+"</div></div>"}
 function renderP(){
  opts($("fb"),"Tous les fabricants",uniqP("brand"));opts($("fm"),"Toutes les matières",uniqP("mat"));
@@ -1719,7 +1723,7 @@ $("qPdf").onclick=async function(){
  var q=qFromForm();q.date=(curQ&&curQ.date)||new Date().toISOString();
  var c=qCalc(q),pk=qPrice(q,c),J=window.jspdf.jsPDF,doc=new J({unit:"mm",format:"a4"}),y=20,W=210,mx=18;
  doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("Soumission d'impression 3D",mx,y);y+=8;
- doc.setFontSize(13);doc.text(q.name||"(sans nom)",mx,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(110);
+ doc.setFontSize(13);var tn=doc.splitTextToSize(q.name||"(sans nom)",W-2*mx);doc.text(tn,mx,y);y+=tn.length*6;doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(110);
  var U=q.asm?"assemblage":"pièce";
  doc.text(new Date(q.date).toLocaleDateString("fr-CA")+"  ·  "+c.pr.n+"  ·  "+qTime(c.h)+"  ·  "+(q.asm?c.n+" assemblage(s)  ·  "+qPrints(q)+" impression(s)":(q.plates||[]).length?(q.plates.length+1)+" plaques  ·  "+c.n+" pièce(s)":c.n+" pièce(s) par plateau"),mx,y);y+=9;doc.setTextColor(0);
  doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Filaments",mx,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(10);
@@ -1769,7 +1773,7 @@ function renderQ(){opts($("fb"),"Tous les statuts",["À produire","Imprimée"]);
  $("count").textContent=L.length+"/"+Q.length;
  $("list").innerHTML=(!q&&!st?wkCard():"")+(L.length?groups(L,"q",function(x){return x.ts==="done"?"Imprimée":"À produire"},function(a){var t=0;a.forEach(function(x){t+=x.snap?x.snap.price*(x.qty||1):0});return t?money(t)+" au prix retenu":""},function(x){
   var hx=(x.lines||[]).map(function(l){var s=S.filter(function(z){return z.id===l.sid})[0];return s?s.hex:"#888888"}),bg=hx.length>1?"linear-gradient(135deg,"+hx.join(",")+")":(hx[0]||"#888");
-  var sn=x.snap||{};return'<div class="card" data-id="'+esc(x.id)+'"><div class="sw" style="background:'+bg+'"></div><div class="info"><div class="t">'+esc(x.name||"Impression")+'</div><div class="s">'+esc(qPrinter(x.printer).n)+" · "+qTime(qHours(x))+" · "+num1(sn.g||0)+" g"+((x.photos||[]).length?" · <i data-ic=camera></i> "+x.photos.length:"")+'</div><div class="s">'+new Date(x.date).toLocaleDateString("fr-CA")+(x.ts==="done"?" · <i data-ic=checkCircle></i> imprimée":" · <i data-ic=printer></i> à produire")+'</div></div><div style="text-align:right"><b>'+money(sn.price||0)+'</b><div class="s">coût '+money(sn.piece||0)+"</div></div></div>"},null)
+  var sn=x.snap||{};return'<div class="card" data-id="'+esc(x.id)+'"><div class="sw" style="background:'+bg+'"></div><div class="info"><div class="t">'+escN(x.name||"Impression")+'</div><div class="s">'+esc(qPrinter(x.printer).n)+" · "+qTime(qHours(x))+" · "+num1(sn.g||0)+" g"+((x.photos||[]).length?" · <i data-ic=camera></i> "+x.photos.length:"")+'</div><div class="s">'+new Date(x.date).toLocaleDateString("fr-CA")+(x.ts==="done"?" · <i data-ic=checkCircle></i> imprimée":" · <i data-ic=printer></i> à produire")+'</div></div><div style="text-align:right"><b>'+money(sn.price||0)+'</b><div class="s">coût '+money(sn.piece||0)+"</div></div></div>"},null)
   :'<div class="empty">'+(Q.length?"Aucun résultat.":"Aucune soumission. Toucher + pour calculer un prix.")+"</div>");if($("wkBtn"))$("wkBtn").onclick=wkOpen}
 $("tQ").onclick=function(){setM("q")};
 /* ===== Bobines à commander (rangées dans la table quotes avec kind:"ord") ===== */
@@ -1808,7 +1812,7 @@ function oText(L){return"Bobines à commander :\n"+L.map(function(o){return"- "+
 function renderO(){var by=function(a,b){return String(a.date).localeCompare(String(b.date))||a.id.localeCompare(b.id)},
   T=O.filter(function(o){return o.st!=="cmd"}).sort(by),C=O.filter(function(o){return o.st==="cmd"}).sort(by),n=0;
  T.forEach(function(o){n+=+o.qty||1});$("count").textContent=O.length||"";
- function row(o){var c=o.st==="cmd",q=+o.qty||1;return'<div class="card ocard" data-id="'+esc(o.id)+'"><div class="oh" data-oa="edit"><div class="sw" style="background:'+esc(swBg(o))+'"></div><div class="info"><div class="t">'+esc(o.color||"Sans couleur")+'</div><div class="s">'+esc([o.brand,o.mat,o.cv].filter(Boolean).join(" · "))+(c&&o.cmdAt?"<br>Commandée le "+new Date(o.cmdAt).toLocaleDateString("fr-CA"):"")+'</div></div></div>'
+ function row(o){var c=o.st==="cmd",q=+o.qty||1;return'<div class="card ocard" data-id="'+esc(o.id)+'"><div class="oh" data-oa="edit"><div class="sw" style="background:'+esc(swBg(o))+'"></div><div class="info"><div class="t">'+escN(o.color||"Sans couleur")+'</div><div class="s">'+esc([o.brand,o.mat,o.cv].filter(Boolean).join(" · "))+(c&&o.cmdAt?"<br>Commandée le "+new Date(o.cmdAt).toLocaleDateString("fr-CA"):"")+'</div></div></div>'
   +'<div class="oact"><div class="oqty"><button type="button" data-oa="minus" aria-label="Une de moins"'+(q<=1?" disabled":"")+">−</button><b>"+q+'</b><button type="button" data-oa="plus" aria-label="Une de plus"'+(q>=50?" disabled":"")+'>+</button></div><label class="ock"><input type="checkbox" data-oa="cmd"'+(c?" checked":"")+'>Commandée</label><button type="button" class="d orx" data-oa="del" aria-label="Retirer de la liste"><i data-ic=trash></i></button>'
   +(c?'<button type="button" class="p orc" data-oa="recv"><i data-ic=package></i>Reçue : +'+q+" à l’inventaire</button>":"")+"</div></div>"}
  $("list").innerHTML=(T.length?'<div class="hsec"><span class="hl"><i data-ic=cart></i>À commander</span><span>'+plur(n,"bobine","bobines")+"</span></div>"+T.map(row).join("")+'<button type="button" data-oa="copy" style="width:100%"><i data-ic=clipboard></i>Copier la liste</button>':"")
@@ -2011,7 +2015,7 @@ function pdRender(){var p=qPrinter(pdK),x=PLIVE[pdK],lv=plFresh(pdK);if(!x){$("p
  if(d.erreur)R("Erreur","code "+d.erreur);
  var fil=(d.plateaux||[]).filter(function(t){return!t.vide&&t.color}).map(function(t){return'<i class="sw2" style="background:'+esc(t.color)+';display:inline-block;margin-right:4px"></i>'}).join("");
  $("pdBody").innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">'+esc(p.n)+'</h3><b style="color:'+s0[1]+'">● '+s0[0]+"</b></div>"
-  +(d.tache?'<div style="margin:10px 0 2px;font-weight:600">'+esc(pdClean(d.tache))+"</div>":"")
+  +(d.tache?'<div style="margin:10px 0 2px;font-weight:600">'+escN(pdClean(d.tache))+"</div>":"")
   +(d.pct!=null?'<div style="font-size:34px;font-weight:700;margin-top:6px">'+d.pct+' %</div><div class="pbar" style="height:10px"><i style="width:'+Math.min(100,d.pct)+'%"></i></div>':"")
   +rows.join("")+'<div class="hint" style="margin:12px 0 4px">Emplacements (ce que l’imprimante détecte)</div>'+(d.plateaux||[]).map(function(_,i){var t=plSlot(pdK,i).t||_,dot='<i style="display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:8px;flex:none;'+(t.vide?"border:1.5px dashed #888":"border:1px solid rgba(128,128,128,.5);background:"+esc(t.color||"#999"))+'"></i>';return'<div class="qrow"><span style="display:flex;align-items:center">'+dot+(i+1)+" · "+(t.vide?"vide":esc((t.sub||t.type||"?")+(t.ext?" (externe)":"")+(t.color?" "+t.color:"")))+"</span><b>"+(!t.vide&&t.remain>=0?Math.round(t.remain)+" %":"")+"</b></div>"}).join("")+'<div class="hint" style="margin-top:10px">Mis à jour '+pdAgo(x.t)+"</div>"}
 function pdOpen(k){if(!pont())return;pdK=k;pdRender();$("mPd").classList.add("on")}
