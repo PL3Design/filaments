@@ -240,7 +240,7 @@ body.selm .cs.on:not(.tl) .sp{border-radius:50%;box-shadow:0 0 0 3px var(--ac)}
 .h2{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;margin:22px 2px 10px}.h2 button{font-size:14px;min-height:40px;padding:0 14px}
 .pr{background:var(--card);border-radius:22px;margin-bottom:10px;overflow:hidden}.pr .prh{display:flex;align-items:center;gap:14px;padding:13px 15px;cursor:pointer;width:100%;background:none;color:var(--tx);text-align:left;font-weight:500;border-radius:22px}.prh .ring{width:52px;height:52px;flex:none}.prh .m{flex:1;min-width:0}.prh .m b{display:block;font-size:18px}.prh .m span{display:block;color:var(--mut);font-size:15px;overflow:hidden;text-overflow:ellipsis}
 .dots{display:flex;padding-left:8px}.dots u{width:21px;height:21px;border-radius:50%;margin-left:-7px;border:2px solid var(--card);box-shadow:0 0 0 1px rgba(128,128,128,.4)}
-.pr .pcard{margin:0;border:0;padding:4px 14px 14px;background:none}.pr .pcard .ph{display:none}.pslot small{font-size:12px}.pslot .c{width:42px;height:42px;font-size:14px}.pcard .pst{display:none}.pcard>.pbar{display:none}
+.pr .pcard{margin:0;border:0;padding:4px 14px 14px;background:none}.pr .pcard .ph{display:none}.pslot small{font-size:12px}.pslot small.mt{color:var(--tx);font-weight:700}.prh .m span.tys{color:var(--tx);font-size:14px;font-weight:600;margin-top:2px}@media(max-width:385px){.pslot small.mt{font-size:10.5px;letter-spacing:-.2px}}.pslot .c{width:42px;height:42px;font-size:14px}.pcard .pst{display:none}.pcard>.pbar{display:none}
 .lo1{flex:none;width:168px;background:var(--card);border-radius:22px;padding:14px;cursor:pointer}.lo1 .sp{width:76px;height:76px;margin:0 auto 8px}.lo1 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lo1 small{color:var(--mut);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lo1 .onote button{width:100%;color:var(--act);border-radius:14px}
 .htile b{font-weight:800}.htile small{font-size:14px}
 .sw::after{background:var(--bg)}
@@ -1997,13 +1997,15 @@ function hxD(a,b){var x=hx(a),y=hx(b);return x&&y?Math.sqrt(Math.pow(x[0]-y[0],2
 function plAuto(t){if(!t||!t.color)return null;var m=S.filter(function(x){return hxD(x.hex,t.color)<=28&&(!x.mat||!t.type||x.mat.toLowerCase()===t.type.toLowerCase())});m.sort(function(a,b){return hxD(a.hex,t.color)-hxD(b.hex,t.color)||remG(b)-remG(a)});return m[0]||null}
 function plSlot(k,n){var L=prLoad(k),la=PLIVE[k]&&PLIVE[k].d,tr=la&&la.plateaux?la.plateaux:null,t=tr?tr[n]:null;if(k==="h3c"&&n===7&&t&&t.vide){var ex=la&&la.externes&&la.externes[0];if(ex&&(ex.type||ex.color))t={type:ex.type,sub:ex.sub,color:ex.color,remain:ex.remain,vide:false,ext:true}}var f=L[n]?S.filter(function(x){return x.id===L[n]})[0]:null;
  if(t){if(t.vide){var mid=QC.man&&QC.man[k]&&QC.man[k][n];f=mid?S.filter(function(x){return x.id===mid})[0]||null:null}else{if(f&&hxD(f.hex,t.color)>60)f=null;if(!f)f=plAuto(t)}}return{t:t,f:f}}
+/* type de filament d’un emplacement : la bobine de l’inventaire, sinon ce que l’imprimante détecte */
+function slMat(o){return o.f&&o.f.mat||(o.t&&!o.t.vide&&(o.t.sub||o.t.type))||""}
 function prHtml(){var h="";
  QC.printers.forEach(function(p){var L=prLoad(p.k),lv=plFresh(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d,tr=la&&la.plateaux&&la.plateaux.length?la.plateaux:null,n=tr?tr.length:L.length,c=0,sl="",arr=[];
   for(var i=0;i<n;i++){var o=plSlot(p.k,i),t=o.t,f=o.f;
-   var col=t?(t.vide?(f?f.hex:""):(t.color||(f&&f.hex)||"")):(f?f.hex:""),vide=!col&&!f,nm=vide?"vide":(f?(f.color||f.mat||"?"):(t&&(t.sub||t.type))||"?");
+   var col=t?(t.vide?(f?f.hex:""):(t.color||(f&&f.hex)||"")):(f?f.hex:""),vide=!col&&!f,mt=vide?"":slMat(o),nm=vide?"vide":(f&&f.color)||(mt?"":"?");
    if(!vide)c++;var rp=f?f.pct:(t&&!t.vide&&t.remain>=0?t.remain:null),rem=rp!=null&&rp!==""?'<small>'+Math.round(rp)+" %</small>":"";
    var lum=(function(){var q=hx(col);return q?(q[0]*299+q[1]*587+q[2]*114)/1000:0})(),tc=col&&lum>150?"#222":"#fff",sty=col?"background:"+esc(f&&f.hex2&&(!t||t.vide||hxD(f.hex,col)<=60)?swBg(f):col)+";color:"+tc:"";
-   arr.push('<div class="pslot'+(vide?" e":"")+'" data-go="slot" data-k="'+esc(p.k)+'" data-n="'+i+'"><div class="c" style="'+sty+'">'+(i+1)+"</div><small>"+esc(nm)+"</small>"+rem+"</div>")}
+   arr.push('<div class="pslot'+(vide?" e":"")+'" data-go="slot" data-k="'+esc(p.k)+'" data-n="'+i+'"><div class="c" style="'+sty+'">'+(i+1)+"</div>"+(mt?'<small class="mt">'+esc(mt)+"</small>":"")+(nm?"<small>"+esc(nm)+"</small>":"")+rem+"</div>")}
   if(p.k==="h3c"&&n===9){var bk=[],fr=[];arr.forEach(function(x,i){var k=Math.floor(i/2);if(i%2===0)fr.push(x.replace('class="pslot','style="grid-row:2;grid-column:'+(2*k+1)+' / span 2" class="pslot'));else bk.push(x.replace('class="pslot','style="grid-row:1;grid-column:'+(2*k+2)+' / span 2" class="pslot'))});
    sl='<div class="pstag">'+bk.join("")+fr.join("")+"</div>"}
   else sl='<div class="pslots">'+arr.join("")+"</div>";
@@ -2188,11 +2190,12 @@ $("putOut").onclick=function(){putOff(cur.id);saveQ();push("quotes",QC);$("mPut"
 /* ---- accueil ---- */
 var PX="";
 function ring(p){var c=2*Math.PI*22;return'<svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--trk)" stroke-width="6"/>'+(p>0?'<circle cx="26" cy="26" r="22" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(c*p/100).toFixed(1)+" "+c.toFixed(1)+'" transform="rotate(-90 26 26)"/>':"")+'<g transform="translate(15 15) scale(.92)" fill="none" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 8h18M12 8v5M9 13h6"/></g></svg>'}
-function prCard(p){var lv=plFresh(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d,n=la&&la.plateaux&&la.plateaux.length?la.plateaux.length:nSl(p.k),dots="",run=lv&&/^(RUNNING|PAUSE|PREPARE)$/.test(lv.etat),t="",op=PX===p.k,c=0;
- for(var i=0;i<n;i++){var o=plSlot(p.k,i),col=o.t?(o.t.vide?(o.f?o.f.hex:""):o.t.color||(o.f&&o.f.hex)):o.f?o.f.hex:"";if(col&&c++<5)dots+='<u style="background:'+esc(col)+'"></u>'}
+function prCard(p){var lv=plFresh(p.k),la=PLIVE[p.k]&&PLIVE[p.k].d,n=la&&la.plateaux&&la.plateaux.length?la.plateaux.length:nSl(p.k),dots="",run=lv&&/^(RUNNING|PAUSE|PREPARE)$/.test(lv.etat),t="",op=PX===p.k,c=0,ty={};
+ for(var i=0;i<n;i++){var o=plSlot(p.k,i),col=o.t?(o.t.vide?(o.f?o.f.hex:""):o.t.color||(o.f&&o.f.hex)):o.f?o.f.hex:"";if(col){var mt=slMat(o).split(" ")[0];if(mt)ty[mt]=(ty[mt]||0)+1}if(col&&c++<5)dots+='<u style="background:'+esc(col)+'"></u>'}
  if(run)t=(lv.etat==="PAUSE"?"En pause · ":"")+esc(pdClean(lv.tache)||"Impression")+(lv.reste_min?", encore "+qTime(lv.reste_min/60):"");
  else if(lv)t=esc(lv.etat==="FINISH"?"Libre, dernière impression terminée":lv.etat==="FAILED"?"Dernière impression échouée":"Libre");else t=la?"Hors ligne":c?"Bobines chargées":"Aucune bobine chargée";
- return'<div class="pr"><button type="button" class="prh" data-go="px" data-k="'+esc(p.k)+'" aria-expanded="'+op+'">'+ring(run?+lv.pct||0:0)+'<span class="m"><b>'+esc(prNm(p.k))+(run&&lv.pct!=null?" · "+lv.pct+" %":"")+"</b><span>"+t+'</span></span><span class="dots">'+dots+"</span></button>"+(op?prOne(p)+(pont()?'<div style="padding:0 14px 14px"><button type="button" data-go="pinfo" data-k="'+esc(p.k)+'" style="width:100%">Températures et détails</button></div>':""):"")+"</div>"}
+ var tys=Object.keys(ty).sort(function(a,b){return ty[b]-ty[a]||a.localeCompare(b)}).map(function(k){return ty[k]+"\u00a0"+esc(k).replace(/ /g,"\u00a0")}).join(" · ");
+ return'<div class="pr"><button type="button" class="prh" data-go="px" data-k="'+esc(p.k)+'" aria-expanded="'+op+'">'+ring(run?+lv.pct||0:0)+'<span class="m"><b>'+esc(prNm(p.k))+(run&&lv.pct!=null?" · "+lv.pct+" %":"")+"</b><span>"+t+"</span>"+(tys&&!op?'<span class="tys">'+tys+"</span>":"")+'</span><span class="dots">'+dots+"</span></button>"+(op?prOne(p)+(pont()?'<div style="padding:0 14px 14px"><button type="button" data-go="pinfo" data-k="'+esc(p.k)+'" style="width:100%">Températures et détails</button></div>':""):"")+"</div>"}
 renderH=function(){$("count").textContent="";plFetch();var now=new Date(),hr=now.getHours();$("ttl").innerHTML='<span class="tt">'+(hr<5||hr>=18?"Bonsoir":hr<12?"Bonjour":"Bon après-midi")+"</span>";
  var pl=places(),kg=0;S.forEach(function(x){kg+=gOf(x)});
  var low=S.filter(function(x){return x.pct<=20}).sort(function(a,b){return gOf(b)>0&&gOf(a)>0?gOf(a)-gOf(b):gOf(b)-gOf(a)}),lowE=E.filter(function(e){return+e.low>0&&+e.qty<=+e.low}),
