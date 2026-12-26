@@ -81,7 +81,7 @@ header.nt .hc{transition:none}
 .qline{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px;padding:8px;border:1px solid var(--bd);border-radius:12px}.qline select,.qline .qs{grid-column:1/-1}.qline .x{position:static;width:36px;height:36px}
 .qres{margin-top:14px;padding:12px;border:1px solid var(--bd);border-radius:14px}.qbig{font-size:34px;font-weight:700;margin:2px 0}.qbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0}
 .qrow{display:flex;justify-content:space-between;padding:4px 0}.qrow u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}.qrow.tot{border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;font-weight:700}
-.qps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qp{border:1.5px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer}.qp.wide{grid-column:1/-1}.qp.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.qp{border:1.5px solid var(--ac);border-radius:12px;padding:10px;background:color-mix(in srgb,var(--ac) 12%,transparent)}
 .qp span{display:block;font-size:12px;color:var(--mut)}.qp b{display:block;font-size:20px;margin:2px 0}.qp em{font-style:normal;font-size:12px;color:var(--ok)}
 .qsb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:44px}.qsb .sw2{width:22px;height:22px;border-radius:50%;border:1px solid var(--bd);flex:none}.qsb span.t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qpc{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.qpc button{flex:none;padding:6px 12px;border-radius:16px}.qpc button.on{background:var(--ac);color:#fff}
@@ -1329,7 +1329,7 @@ document.addEventListener("click",function(e){if(!e.target.closest("#menu"))$("m
   if(!hid){if(y-an>40&&Date.now()>cool&&document.documentElement.scrollHeight-window.innerHeight>150){$("menu").classList.remove("on");hd.classList.add("hid");an=y;cool=Date.now()+600}else if(y<an)an=y}
   else{if(an-y>60&&Date.now()>cool){hd.classList.remove("hid");an=y;cool=Date.now()+600}else if(y>an)an=y}},{passive:true})})();
 /* ===== Onglet Prix (soumissions) ===== */
-var O=[],curO=null,QPL=[],PT=[],Q=[],QC=null,curQ=null,QL=[],QPH=[],QPHdel=[],qPk="m",QASM=false;
+var O=[],curO=null,QPL=[],PT=[],Q=[],QC=null,curQ=null,QL=[],QPH=[],QPHdel=[],QASM=false;
 function qDef(){return{id:"CFG-QUOTE",kind:"cfg",printers:[{k:"h3c",n:"Bambu Lab H3C",w:200,u:.6},{k:"h2d",n:"Bambu Lab H2D",w:150,u:.45},{k:"p1s",n:"Bambu Lab P1S",w:100,u:.3}],rate:7.065,etax:14.975,fail:10,rh:20,lab:5,pkg:25.99,mar:40}}
 QC=qDef();
 function qSplit(all){O=all.filter(function(x){return x.kind==="ord"});Q=all.filter(function(x){return x.kind!=="cfg"&&x.kind!=="ord"});var c=all.filter(function(x){return x.kind==="cfg"})[0];if(c)QC=Object.assign(qDef(),c);if(!pont())plReset()}
@@ -1361,14 +1361,11 @@ function qCalc(q){var pr=qPrinter(q.printer),h=qHours(q),fil=0,g=0;
  var kwh=pr.w*h/1000,elec=kwh*(QC.rate/100)*(1+QC.etax/100),wear=h*pr.u,fail=(fil+elec+wear)*QC.fail/100,lab=(+q.lab||0)/60*QC.rh,pt=(q.parts||[]).reduce(function(a,p){return a+(+p.n||0)*(+p.u||0)},0),
  plate=fil+elec+wear+fail+lab+pt,n=Math.max(1,+q.qty||1);
  return{pr:pr,h:h,g:g,fil:fil,kwh:kwh,elec:elec,wear:wear,fail:fail,lab:lab,pt:pt,plate:plate,n:n,piece:plate/n}}
-var QMUL=[[1.5,"Famille et amis"],[2,"Gros / marchés"],[3,"Détail"],[4,"Sur mesure / premium"]];
-function qPrices(q,c){var mar=Math.min(90,+q.mar||0),a=[{k:"m",l:"Prix visé · marge "+mar+" %",p:pr99(c.piece/(1-mar/100))}];
- QMUL.forEach(function(m,i){a.push({k:String(i),l:m[1]+" ×"+String(m[0]).replace(".",","),p:pr99(c.piece*m[0])})});return a}
-function qPick(q,c){var ps=qPrices(q,c),k=q.pick==null?"m":String(q.pick);return ps.filter(function(p){return p.k===k})[0]||ps[0]}
+function qPrice(q,c){var mar=Math.min(90,+q.mar||0);return{l:"Prix visé · marge "+mar+" %",p:pr99(c.piece/(1-mar/100))}}
 function qTime(h){var m=Math.round(h*60);return Math.floor(m/60)+" h "+("0"+(m%60)).slice(-2)+" min"}
 function qFromForm(){var o={name:$("qName").value.trim(),qty:Math.max(1,+$("qQty").value||1),printer:$("qPr").value,h:+$("qH").value||0,m:+$("qM").value||0,
  plates:QPL.map(function(p){var o={h:+p.h||0,m:+p.m||0};if(QASM){o.y=+p.y||0;o.pc=+p.pc||0}return o}),lines:QL.map(function(l){var o={sid:l.sid||"",label:l.label||"",g:+l.g||0,pkg:+l.pkg||0};if(l.pl)o.pl=l.pl;return o}),parts:PT.map(function(p){return{eid:p.eid||"",label:p.label||"",n:+p.n||0,u:+p.u||0,unit:p.unit||""}}),lab:+$("qLab").value||0,mar:+$("qMar").value||0,tax:$("qTax").checked,
- pick:qPk,notes:$("qNotes").value.trim()};if(QASM){o.asm=1;o.y=+$("qY").value||0;o.pc=+$("qPc").value||0}return o}
+ pick:"m",notes:$("qNotes").value.trim()};if(QASM){o.asm=1;o.y=+$("qY").value||0;o.pc=+$("qPc").value||0}return o}
 function qSpoolLabel(s){return[s.brand,s.mat,s.color].filter(Boolean).join(" · ")}
 /* --- formulaire --- */
 function qSec(id,t,inner){return'<details class="sec" id="'+id+'"><summary>'+t+' <span class="hint" id="'+id+'I" style="font-weight:400"></span></summary><div class="in">'+inner+"</div></details>"}
@@ -1571,17 +1568,16 @@ function qRenderLines(){var np=QPL.length+1;
  if(np===1){$("qLines").innerHTML=QL.length?QL.map(qLineHtml).join(""):'<div class="hint">Aucun filament. Toucher « Ajouter une couleur ».</div>'}
  else{var h="";for(var p=0;p<np;p++){h+='<div class="qplh">'+qPlLbl(p)+"</div>";QL.forEach(function(l,i){if((l.pl||0)===p)h+=qLineHtml(l,i)});h+='<button type="button" class="qalp" data-p="'+p+'" style="width:100%;margin:4px 0 10px">+ Ajouter une couleur à la plaque '+(p+1)+"</button>"}$("qLines").innerHTML=h}
  qWarnAll()}
-function qRes(){qSecInfo();var q=qFromForm();qAsmNotes(q);var c=qCalc(q),pk=qPick(q,c),tot=c.plate||1,
- rows=[["Filament",c.fil,"#2aa9ad"],["Électricité",c.elec,"#e9b949"],["Usure",c.wear,"#8f9cf0"],["Marge d’échec",c.fail,"#e27070"],["Temps de travail",c.lab,"#74c48c"]].concat(c.pt?[["Pièces connexes",c.pt,"#c88be0"]]:[]),
- ps=qPrices(q,c);
+function qRes(){qSecInfo();var q=qFromForm();qAsmNotes(q);var c=qCalc(q),pk=qPrice(q,c),tot=c.plate||1,
+ rows=[["Filament",c.fil,"#2aa9ad"],["Électricité",c.elec,"#e9b949"],["Usure",c.wear,"#8f9cf0"],["Marge d’échec",c.fail,"#e27070"],["Temps de travail",c.lab,"#74c48c"]].concat(c.pt?[["Pièces connexes",c.pt,"#c88be0"]]:[]);
  var U=q.asm?"assemblage":"pièce";
  $("qRes").innerHTML='<div class="qres"><div class="hint">Coût par '+U+(q.asm?" complet":"")+'</div><div class="qbig">'+money(c.piece)+'</div><div class="hint">'+(q.asm?qPrints(q)+" impression"+(qPrints(q)>1?"s":"")+" · ":"")+num1(c.g)+" g · "+qTime(c.h)+" · "+num1(Math.round(c.kwh*100)/100)+" kWh à "+c.pr.w+" W</div>"
   +'<div class="qbar">'+rows.map(function(r){return'<i style="width:'+(r[1]/tot*100)+"%;background:"+r[2]+'"></i>'}).join("")+"</div>"
   +rows.map(function(r){return'<div class="qrow"><span><u style="background:'+r[2]+'"></u>'+r[0]+"</span><b>"+money(r[1])+"</b></div>"}).join("")
   +'<div class="qrow tot"><span>'+(q.asm?"Coût du projet ("+c.n+" assemblage"+(c.n>1?"s":"")+")":(q.plates.length?"Coût du projet ("+(q.plates.length+1)+" plaques)":"Coût par plateau")+(c.n>1?" ("+c.n+" pièces)":""))+"</span><b>"+money(c.plate)+"</b></div></div>"
-  +'<div class="hint" style="margin:12px 0 6px">Prix de vente (par '+U+(q.asm?" complet":"")+') · toucher pour choisir</div><div class="qps">'
-  +ps.map(function(p,i){return'<div class="qp'+(p.k===pk.k?" on":"")+(i===0?" wide":"")+'" data-k="'+p.k+'"><span>'+esc(p.l)+"</span><b>"+money(p.p)+'</b><em>+'+money(p.p-c.piece)+" profit"+(q.tax?" · "+money(p.p*1.14975)+" avec taxes":"")+"</em></div>"}).join("")+"</div>"
-  +(c.n>1?'<div class="hint" style="margin-top:6px">Total pour '+c.n+" "+U+"s au prix retenu : <b>"+money(pk.p*c.n)+"</b></div>":"")}
+  +'<div class="hint" style="margin:12px 0 6px">Prix de vente (par '+U+(q.asm?" complet":"")+')</div>'
+  +'<div class="qp"><span>'+pk.l+"</span><b>"+money(pk.p)+'</b><em>+'+money(pk.p-c.piece)+" profit"+(q.tax?" · "+money(pk.p*1.14975)+" avec taxes":"")+"</em></div>"
+  +(c.n>1?'<div class="hint" style="margin-top:6px">Total pour '+c.n+" "+U+"s au prix de vente : <b>"+money(pk.p*c.n)+"</b></div>":"")}
 function qPhoto(){if($("qRes")&&$("qRes").firstChild)qSecInfo();$("qPh").innerHTML=QPH.length?QPH.map(function(p,i){return'<div class="pt">'+(p.url?'<img data-v="'+i+'" src="'+esc(p.url)+'" alt="">':'<div class="noimg"><i data-ic=camera></i></div>')+'<button class="x" data-x="'+i+'" aria-label="Retirer"><i data-ic=x></i></button></div>'}).join(""):'<div class="hint" style="grid-column:1/-1">Aucune photo.</div>'}
 async function qPhUrls(){var paths=QPH.filter(function(x){return x.path}).map(function(x){return x.path});if(!paths.length||!sb||!user)return;
  try{var r=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);if(r.data)r.data.forEach(function(d){var it=QPH.filter(function(x){return x.path===d.path})[0];if(it&&d.signedUrl)it.url=d.signedUrl});qPhoto()}catch(e){}}
@@ -1592,7 +1588,7 @@ function qBtns(){var done=curQ&&curQ.ts==="done",has=QL.some(function(l){return 
 var qCpy=false;
 function openFormQ(id,tpl){curQ=id?Q.filter(function(x){return x.id===id})[0]:null;qCpy=!curQ&&!!tpl;var q=curQ||tpl||{};
  $("qPr").innerHTML=QC.printers.concat(q.printer&&!hasP(q.printer)?[qPrinter(q.printer)]:[]).map(function(p){return'<option value="'+p.k+'">'+esc(p.n)+"</option>"}).join("");
- $("qName").value=q.name||"";$("qQty").value=q.qty||1;$("qPr").value=q.printer||QC.printers[0].k;qPk=q.pick!=null?String(q.pick):"m";$("qH").value=q.h==null?1:q.h;$("qM").value=q.m||0;QASM=curQ||qCpy?!!q.asm:true;$("qY").value=q.y||"";$("qPc").value=q.pc||"";$("qPtH").textContent="Électronique, quincaillerie… pour tout "+(QASM?"le projet (tous les assemblages).":"le plateau.");
+ $("qName").value=q.name||"";$("qQty").value=q.qty||1;$("qPr").value=q.printer||QC.printers[0].k;$("qH").value=q.h==null?1:q.h;$("qM").value=q.m||0;QASM=curQ||qCpy?!!q.asm:true;$("qY").value=q.y||"";$("qPc").value=q.pc||"";$("qPtH").textContent="Électronique, quincaillerie… pour tout "+(QASM?"le projet (tous les assemblages).":"le plateau.");
  $("qLab").value=q.lab==null?QC.lab:q.lab;$("qMar").value=q.mar==null?QC.mar:q.mar;$("qTax").checked=!!q.tax;$("qNotes").value=q.notes||"";
  QPL=(q.plates||[]).map(function(p){var o={h:p.h||0,m:p.m||0};if(QASM){o.y=p.y||0;o.pc=p.pc||0}return o});QL=(q.lines||[]).map(function(l,i){return Object.assign({_i:i},l)}).sort(function(a,b){return(a.pl||0)-(b.pl||0)||a._i-b._i}).map(function(l){delete l._i;return l});if(!curQ&&!qCpy&&!QL.length)QL=[{sid:"",label:"",g:"",pkg:QC.pkg}];
  PT=(q.parts||[]).map(function(l){return Object.assign({},l)});
@@ -1622,7 +1618,6 @@ $("qSheet").addEventListener("click",async function(e){var t=e.target;
  if(t.closest(".qsi")){$("qiFile").click();return}
  if(t.closest(".qsc")){startScan(qScanAdd);return}
  var qb=t.closest(".qs");if(qb){qpOpen(+qb.closest(".qline").dataset.i);return}
- var qp=t.closest(".qp");if(qp){qPk=qp.dataset.k;qRes();return}
  if(t.closest("#qCamP")){$("qCam").click();return}
  if(t.closest("#qAddP")){$("qFile").click();return}
  var x=t.closest("#qPh .x"),v=t.closest("#qPh img");
@@ -1642,7 +1637,7 @@ async function qDoSave(){var btn=$("qSave");btn.disabled=true;
   for(var i=0;i<newB.length;i++){$("qMsg").textContent="Envoi de la photo "+(i+1)+"/"+newB.length+"…";
    var path=user.id+"/"+id+"/"+Date.now().toString(36)+"-"+i+".jpg",r=await sb.storage.from(BUCKET).upload(path,newB[i].blob,{contentType:"image/jpeg"});if(r.error)throw r.error;newB[i].path=path;newB[i].blob=null}
   o.photos=QPH.filter(function(p){return p.path}).map(function(p){return p.path});
-  var c=qCalc(o),pk=qPick(o,c);o.snap={plate:c.plate,piece:c.piece,price:pk.p,g:c.g};
+  var c=qCalc(o),pk=qPrice(o,c);o.snap={plate:c.plate,piece:c.piece,price:pk.p,g:c.g};
   if(real){Object.assign(real,o)}else{o.id=id;o.kind="quote";o.date=new Date().toISOString();o.ts="todo";Q.unshift(o);real=o}
   curQ=real;saveQ();push("quotes",real);
   if(QPHdel.length&&sb&&user)sb.storage.from(BUCKET).remove(QPHdel).catch(function(){});QPHdel=[];
@@ -1687,7 +1682,7 @@ function blobData(b){return new Promise(function(ok,ko){var f=new FileReader();f
 $("qPdf").onclick=async function(){
  if(!window.jspdf)return toast("PDF non disponible : vérifier la connexion");
  var q=qFromForm();q.date=(curQ&&curQ.date)||new Date().toISOString();
- var c=qCalc(q),pk=qPick(q,c),ps=qPrices(q,c),J=window.jspdf.jsPDF,doc=new J({unit:"mm",format:"a4"}),y=20,W=210,mx=18;
+ var c=qCalc(q),pk=qPrice(q,c),J=window.jspdf.jsPDF,doc=new J({unit:"mm",format:"a4"}),y=20,W=210,mx=18;
  doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("Soumission d'impression 3D",mx,y);y+=8;
  doc.setFontSize(13);doc.text(q.name||"(sans nom)",mx,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(110);
  var U=q.asm?"assemblage":"pièce";
@@ -1700,9 +1695,7 @@ $("qPdf").onclick=async function(){
  [["Filament",c.fil],["Électricité ("+num1(Math.round(c.kwh*100)/100)+" kWh)",c.elec],["Usure de l'imprimante",c.wear],["Marge d'échec",c.fail],["Temps de travail",c.lab]].concat(c.pt?[["Pièces connexes",c.pt]]:[]).forEach(function(r){doc.text(r[0],mx,y);doc.text(money(r[1]),W-mx,y,{align:"right"});y+=5});
  doc.setDrawColor(180);doc.line(mx,y-2,W-mx,y-2);y+=2;doc.setFont("helvetica","bold");
  doc.text(q.asm||(q.plates||[]).length?"Coût du projet":"Coût par plateau",mx,y);doc.text(money(c.plate),W-mx,y,{align:"right"});y+=5;doc.text("Coût par "+U,mx,y);doc.text(money(c.piece),W-mx,y,{align:"right"});y+=10;
- doc.setFontSize(11);doc.text("Prix de vente (par "+U+")",mx,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(10);
- ps.forEach(function(p){var on=p.k===pk.k;doc.setFont("helvetica",on?"bold":"normal");doc.text((on?"> ":"   ")+p.l,mx,y);doc.text(money(p.p)+(q.tax?"  ("+money(p.p*1.14975)+" avec taxes)":""),W-mx,y,{align:"right"});y+=5});
- y+=3;doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Prix retenu : "+money(pk.p)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n):""),mx,y);y+=8;
+ doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Prix de vente : "+money(pk.p)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n):""),mx,y);y+=8;
  if(q.tax){doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text("Avec TPS + TVQ : "+money(pk.p*1.14975)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n*1.14975):""),mx,y);y+=8}
  if(q.notes){doc.setFont("helvetica","normal");doc.setFontSize(10);var nl=doc.splitTextToSize("Notes : "+q.notes,W-2*mx);doc.text(nl,mx,y);y+=nl.length*5+3}
  var imgs=[];for(var i=0;i<QPH.length&&imgs.length<4;i++){try{var b=QPH[i].blob;if(!b&&QPH[i].url){var r=await fetch(QPH[i].url);b=await r.blob()}if(b)imgs.push(await blobData(b))}catch(e){}}
