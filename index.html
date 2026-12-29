@@ -282,6 +282,7 @@ button,.card,.hrow,.tl,.chip{-webkit-tap-highlight-color:transparent}button:acti
 .hsec .hl{font-size:18px;font-weight:750;color:var(--tx)}.sei{flex:1 1 0}
 #labClose,#labClear{width:calc(50% - 6px);padding:0 6px}.sheet .row>button:has(>i[data-ic]){padding-left:10px;padding-right:10px}
 details.sec input:not([type=range],[type=checkbox]),details.sec select,details.sec textarea,.qline input,.qpart input{background-color:var(--bg)}
+.pxT{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;background:var(--pxb,rgba(42,169,173,.18));color:inherit}.pxT.man{background:rgba(233,185,73,.28)}
 </style>
 </head>
 <body>
@@ -1408,13 +1409,14 @@ function qPrice(q,c){var mar=Math.min(90,+q.mar||0);return{l:"Prix visé · marg
 function qTime(h){var m=Math.round(h*60);return Math.floor(m/60)+" h "+("0"+(m%60)).slice(-2)+" min"}
 function qFromForm(){var o={name:$("qName").value.trim(),qty:Math.max(1,+$("qQty").value||1),printer:$("qPr").value,h:+$("qH").value||0,m:+$("qM").value||0,
  plates:QPL.map(function(p){var o={h:+p.h||0,m:+p.m||0};if(QASM){o.y=+p.y||0;o.pc=+p.pc||0}return o}),lines:QL.map(function(l){var o={sid:l.sid||"",label:l.label||"",g:+l.g||0,pkg:+l.pkg||0};if(l.pl)o.pl=l.pl;return o}),parts:PT.map(function(p){return{eid:p.eid||"",label:p.label||"",n:+p.n||0,u:+p.u||0,unit:p.unit||""}}),lab:+$("qLab").value||0,mar:+$("qMar").value||0,tax:$("qTax").checked,
- pick:"m",notes:$("qNotes").value.trim(),type:QTY,client:QTY==="client"?$("qClient").value.trim():"",soldPx:QTY==="client"?(+$("qSold").value||0):0,soldAt:QTY==="client"?$("qSoldAt").value:""};if(QASM){o.asm=1;o.y=+$("qY").value||0;o.pc=+$("qPc").value||0}return o}
+ pick:"m",notes:$("qNotes").value.trim(),type:QTY,client:QTY==="client"?$("qClient").value.trim():"",soldPx:QTY==="client"&&!(QSC&&!$("qSoldAt").value)?QSP:0,soldAt:QTY==="client"?$("qSoldAt").value:""};if(QASM){o.asm=1;o.y=+$("qY").value||0;o.pc=+$("qPc").value||0}
+ o.soldC=0;if(o.soldAt&&(QSC||!QSP)){o.soldC=1;if(!QSP)o.soldPx=qAuto(o)}return o}
 function qSpoolLabel(s){return[s.brand,s.mat,s.color].filter(Boolean).join(" · ")}
 /* --- formulaire --- */
 function qSec(id,t,inner){return'<details class="sec" id="'+id+'"><summary>'+t+' <span class="hint" id="'+id+'I" style="font-weight:400"></span></summary><div class="in">'+inner+"</div></details>"}
 function buildQ(){$("qSheet").innerHTML='<b id="qTitle">Nouvelle soumission</b>'
  +qSec("sTy","<i data-ic=tag></i>Type",'<div class="row" id="qType" style="gap:8px;margin-top:4px"><button type="button" class="chip" data-t="perso" style="flex:1;height:36px">Usage perso</button><button type="button" class="chip" data-t="client" style="flex:1;height:36px">Vente client</button></div>'
-  +'<p class="hint" id="qTyH" style="margin:8px 0 0"></p><div id="qCli"><label>Client</label><input id="qClient" placeholder="Nom du client"><div class="g2"><div><label>Prix vendu (total)</label><input id="qSold" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Vendue le</label><input id="qSoldAt" type="date"></div></div><button id="qSoldB" type="button" style="width:100%;margin-top:10px"></button></div>')
+  +'<p class="hint" id="qTyH" style="margin:8px 0 0"></p><div id="qCli"><label>Client</label><input id="qClient" placeholder="Nom du client"><div class="g2"><div><label id="qSoldL">Prix vendu (total)</label><input id="qSold" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Vendue le</label><input id="qSoldAt" type="date"></div></div><p class="hint" id="qSoldH" style="margin:8px 0 0"></p><button id="qSoldR" type="button" style="width:100%;margin-top:8px"><i data-ic=undo></i><span></span></button><button id="qSoldB" type="button" style="width:100%;margin-top:10px"></button></div>')
  +qSec("sImp","<i data-ic=printer></i>Impression",'<label>Nom (facultatif)</label><input id="qName" placeholder="ex. Support de manette">'
   +'<div class="g2"><div><label id="qQtyL">Pièces par plateau</label><input id="qQty" type="number" min="1" value="1"></div><div><label>Imprimante</label><select id="qPr"></select></div></div><p class="hint" id="qQtyH" style="margin:6px 0 0">Nombre de produits finis, une fois montés, et non de pièces imprimées.</p>'
   +'<div class="qplh" id="qP1" style="display:none">Plaque 1</div><div id="qY1" style="display:none"><p class="hint" style="margin:0">Pour une seule impression de cette plaque :</p><div class="g2"><div><label>Pièces sur la plaque</label><input id="qPc" type="number" min="0" placeholder="ex. 30"></div><div><label>Assemblages obtenus</label><input id="qY" type="number" min="1"></div></div></div><div class="g2"><div><label>Heures</label><input id="qH" type="number" min="0" value="1"></div><div><label>Minutes</label><input id="qM" type="number" min="0" max="59" value="0"></div></div><div class="qyn" id="qN0"></div><div id="qPlates"></div><button id="qAddPl" type="button" style="width:100%;margin-top:10px">+ Ajouter une plaque</button>')
@@ -1614,7 +1616,7 @@ function qRenderLines(){var np=QPL.length+1;
  if(np===1){$("qLines").innerHTML=QL.length?QL.map(qLineHtml).join(""):'<div class="hint">Aucun filament. Toucher « Ajouter une couleur ».</div>'}
  else{var h="";for(var p=0;p<np;p++){h+='<div class="qplh">'+qPlLbl(p)+"</div>";QL.forEach(function(l,i){if((l.pl||0)===p)h+=qLineHtml(l,i)});h+='<button type="button" class="qalp" data-p="'+p+'" style="width:100%;margin:4px 0 10px">+ Ajouter une couleur à la plaque '+(p+1)+"</button>"}$("qLines").innerHTML=h}
  qWarnAll()}
-function qRes(){qSecInfo();var q=qFromForm();qAsmNotes(q);var c=qCalc(q),pk=qPrice(q,c),tot=c.plate||1,
+function qRes(){qSoldUi();qSecInfo();var q=qFromForm();qAsmNotes(q);var c=qCalc(q),pk=qPrice(q,c),tot=c.plate||1,
  rows=[["Filament",c.fil,"#2aa9ad"],["Électricité",c.elec,"#e9b949"],["Usure",c.wear,"#8f9cf0"],["Marge d’échec",c.fail,"#e27070"],["Temps de travail",c.lab,"#74c48c"]].concat(c.pt?[["Pièces connexes",c.pt,"#c88be0"]]:[]);
  var U=q.asm?"assemblage":"pièce";
  $("qRes").innerHTML='<div class="qres"><div class="hint">Coût par '+U+(q.asm?" complet":"")+'</div><div class="qbig">'+money(c.piece)+'</div><div class="hint">'+(q.asm?qPrints(q)+" impression"+(qPrints(q)>1?"s":"")+" · ":"")+num1(c.g)+" g · "+qTime(c.h)+" · "+num1(Math.round(c.kwh*100)/100)+" kWh à "+c.pr.w+" W</div>"
@@ -1635,7 +1637,7 @@ var qCpy=false;
 function openFormQ(id,tpl){curQ=id?Q.filter(function(x){return x.id===id})[0]:null;qCpy=!curQ&&!!tpl;var q=curQ||tpl||{};
  $("qPr").innerHTML=QC.printers.concat(q.printer&&!hasP(q.printer)?[qPrinter(q.printer)]:[]).map(function(p){return'<option value="'+p.k+'">'+esc(p.n)+"</option>"}).join("");
  $("qName").value=q.name||"";$("qQty").value=q.qty||1;$("qPr").value=q.printer||QC.printers[0].k;$("qH").value=q.h==null?1:q.h;$("qM").value=q.m||0;QASM=curQ||qCpy?!!q.asm:true;$("qY").value=q.y||"";$("qPc").value=q.pc||"";$("qPtH").textContent="Électronique, quincaillerie… pour tout "+(QASM?"le projet (tous les assemblages).":"le plateau.");
- $("qLab").value=q.lab==null?QC.lab:q.lab;$("qMar").value=q.mar==null?QC.mar:q.mar;$("qTax").checked=!!q.tax;$("qNotes").value=q.notes||"";QTY=q.type==="client"?"client":"perso";$("qClient").value=q.client||"";$("qSold").value=q.soldPx||"";$("qSoldAt").value=qCpy?"":(q.soldAt||"");
+ $("qLab").value=q.lab==null?QC.lab:q.lab;$("qMar").value=q.mar==null?QC.mar:q.mar;$("qTax").checked=!!q.tax;$("qNotes").value=q.notes||"";QTY=q.type==="client"?"client":"perso";$("qClient").value=q.client||"";$("qSoldAt").value=qCpy?"":(q.soldAt||"");QSC=!qCpy&&!!q.soldAt&&(!!q.soldC||!(+q.soldPx>0));QSP=QSC?qSale(q):q.soldC?0:+q.soldPx||0;
  QPL=(q.plates||[]).map(function(p){var o={h:p.h||0,m:p.m||0};if(QASM){o.y=p.y||0;o.pc=p.pc||0}return o});QL=(q.lines||[]).map(function(l,i){return Object.assign({_i:i},l)}).sort(function(a,b){return(a.pl||0)-(b.pl||0)||a._i-b._i}).map(function(l){delete l._i;return l});if(!curQ&&!qCpy&&!QL.length)QL=[{sid:"",label:"",g:"",pkg:QC.pkg}];
  PT=(q.parts||[]).map(function(l){return Object.assign({},l)});
  QPH=qCpy?tpl.ph:(q.photos||[]).map(function(p){return{path:p,url:""}});QPHdel=[];$("qCfg").innerHTML=qCfgHtml();$("qMsg").textContent="";
@@ -1687,7 +1689,7 @@ async function qDoSave(){var btn=$("qSave");btn.disabled=true;
   if(real){Object.assign(real,o)}else{o.id=id;o.kind="quote";o.date=new Date().toISOString();o.ts="todo";Q.unshift(o);real=o}
   curQ=real;saveQ();push("quotes",real);
   if(QPHdel.length&&sb&&user)sb.storage.from(BUCKET).remove(QPHdel).catch(function(){});QPHdel=[];
-  $("qMsg").textContent="";btn.disabled=false;return real}
+  if(real.soldC){QSP=real.soldPx;QSC=true}qSoldUi();$("qMsg").textContent="";btn.disabled=false;return real}
  catch(e){$("qMsg").textContent="Enregistrement impossible : "+(e&&e.message||e);btn.disabled=false;return null}}
 $("qSave").onclick=async function(){var r=await qDoSave();if(r){render();$("mQ").classList.remove("on")}};
 $("qCancel").onclick=function(){$("mQ").classList.remove("on")};
@@ -1741,8 +1743,8 @@ $("qPdf").onclick=async function(){
  [["Filament",c.fil],["Électricité ("+num1(Math.round(c.kwh*100)/100)+" kWh)",c.elec],["Usure de l'imprimante",c.wear],["Marge d'échec",c.fail],["Temps de travail",c.lab]].concat(c.pt?[["Pièces connexes",c.pt]]:[]).forEach(function(r){doc.text(r[0],mx,y);doc.text(money(r[1]),W-mx,y,{align:"right"});y+=5});
  doc.setDrawColor(180);doc.line(mx,y-2,W-mx,y-2);y+=2;doc.setFont("helvetica","bold");
  doc.text(q.asm||(q.plates||[]).length?"Coût du projet":"Coût par plateau",mx,y);doc.text(money(c.plate),W-mx,y,{align:"right"});y+=5;doc.text("Coût par "+U,mx,y);doc.text(money(c.piece),W-mx,y,{align:"right"});y+=10;
- doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Prix de vente : "+money(pk.p)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n):""),mx,y);y+=8;
- if(q.tax){doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text("Avec TPS + TVQ : "+money(pk.p*1.14975)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n*1.14975):""),mx,y);y+=8}
+ doc.setFont("helvetica","bold");doc.setFontSize(13);var sp=q.type==="client"&&q.soldPx>0?q.soldPx:0;doc.text(sp?"Prix de vente : "+money(sp)+(c.n>1?" au total":""):"Prix de vente : "+money(pk.p)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n):""),mx,y);y+=8;
+ if(q.tax){doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text(sp?"Avec TPS + TVQ : "+money(sp*1.14975):"Avec TPS + TVQ : "+money(pk.p*1.14975)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n*1.14975):""),mx,y);y+=8}
  if(q.notes){doc.setFont("helvetica","normal");doc.setFontSize(10);var nl=doc.splitTextToSize("Notes : "+q.notes,W-2*mx);doc.text(nl,mx,y);y+=nl.length*5+3}
  var imgs=[];for(var i=0;i<QPH.length&&imgs.length<4;i++){try{var b=QPH[i].blob;if(!b&&QPH[i].url){var r=await fetch(QPH[i].url);b=await r.blob()}if(b)imgs.push(await blobData(b))}catch(e){}}
  if(imgs.length){if(y>200){doc.addPage();y=20}var sz=(W-2*mx-6)/2;imgs.forEach(function(d,i){var x=mx+(i%2)*(sz+6),yy=y+Math.floor(i/2)*(sz*.75+4);try{doc.addImage(d,"JPEG",x,yy,sz,sz*.75)}catch(e){}})}
@@ -1774,16 +1776,29 @@ function wkOpen(){var W=wkData();$("wkBody").innerHTML=W.length?W.map(function(w
  $("mWk").classList.add("on")}
 $("wkClose").onclick=function(){$("mWk").classList.remove("on")};
 /* ===== Type de soumission (Usage perso / Vente client) et ventes par semaine =====
-   Champs dans data : type "perso"|"client" (absent = usage perso), client, soldPx (prix vendu total, 0 = prix retenu × quantité), soldAt "AAAA-MM-JJ" */
-var QTY="perso";
+   Champs dans data : type "perso"|"client" (absent = usage perso), client, soldPx (prix vendu total, 0 = prix calculé, soit prix retenu × quantité), soldAt "AAAA-MM-JJ",
+   soldC 1 = vendue au prix calculé (gardé dans soldPx pour qu'une vente passée ne change plus) */
+var QTY="perso",QSP=0,QSC=false;/* prix vendu de la fiche : 0 = suit le calcul ; QSC = prix calculé gardé depuis la vente */
+function qAuto(q){var c=qCalc(q);return Math.round(qPrice(q,c).p*c.n*100)/100}
 function ymd(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function qRetenu(q){var sn=q.snap||{};return(+sn.price||0)*Math.max(1,+q.qty||1)}
 function qSale(q){return +q.soldPx>0?+q.soldPx:qRetenu(q)}
 function qTyUi(){var cl=QTY==="client";$("qType").querySelectorAll(".chip").forEach(function(b){var on=b.dataset.t===QTY;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
  $("qCli").style.display=cl?"":"none";
  $("qTyH").textContent=cl?"Comptée dans les ventes de la semaine où elle est vendue.":"Impression pour toi : comptée au coût dans la semaine où elle est imprimée.";
- var q=qFromForm(),c=qCalc(q),r=pr99(c.piece/(1-Math.min(90,+q.mar||0)/100))*c.n;$("qSold").placeholder=r?money(r).replace(" $","")+" (prix retenu)":"";
+ qSoldUi();
  var b=$("qSoldB"),sold=!!$("qSoldAt").value;b.innerHTML=sold?"<i data-ic=undo></i>Annuler la vente":"<i data-ic=checkCircle></i>Marquer comme vendue";b.className=sold?"":"p"}
+/* Prix vendu : rempli par le calcul tant qu'on n'y touche pas ; modifié à la main, il devient « prix personnalisé » */
+function qSoldUi(){if(QTY!=="client")return;if(QSC&&!$("qSoldAt").value){QSC=false;QSP=0}
+ var q=qFromForm(),c=qCalc(q),a=qAuto(q),f=$("qSold"),v=QSP||a,m=v?Math.round((v-c.plate)/v*1000)/10:0,man=QSP>0&&!QSC,foc=document.activeElement===f;
+ f.placeholder=a?a.toFixed(2):"";if(!foc)f.value=v?v.toFixed(2):"";
+ $("qSoldL").textContent="Prix vendu (total"+(q.tax?", avant taxes)":")");
+ var real="marge réelle "+num1(m).replace("-","−")+" %"+(v<c.plate?", sous le coût de "+money(c.plate):"");
+ $("qSoldH").innerHTML=!v?"":(man?'<b class="pxT man">prix personnalisé</b> <span'+(v<c.plate?' style="color:var(--bad)"':"")+">"+real+"</span>":'<b class="pxT">calculé</b> '+(QSC?"au moment de la vente · "+real:"coût "+money(c.plate)+" et marge visée "+Math.min(90,+q.mar||0)+" %"))+(q.tax?" · "+money(v*1.14975)+" avec taxes":"");
+ var b=$("qSoldR");b.style.display=man&&a?"":"none";b.lastElementChild.textContent="Revenir au prix calculé ("+money(a)+")"}
+$("qSold").addEventListener("input",function(){QSC=false;QSP=Math.max(0,+this.value||0)});
+$("qSold").addEventListener("blur",function(){qSoldUi();qSecInfo()});
+$("qSoldR").onclick=function(){QSP=0;QSC=false;$("qSold").blur();qSoldUi();qSecInfo()};
 $("qType").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;QTY=b.dataset.t;qTyUi();qSecInfo()});
 $("qSoldAt").addEventListener("change",function(){qTyUi();qSecInfo()});
 $("qSoldB").onclick=async function(){var sold=!!$("qSoldAt").value;
@@ -1857,7 +1872,7 @@ function renderQ(){var sl=$("rSt")?$("rSt").scrollLeft:0,rail=Q.length?stRail():
  var grp=FX.qs?function(L,a,b,c,f){return L.map(f).join("")}:groups;
  $("list").innerHTML=rail+(!q&&!st&&!FX.qs?wkCard():"")+(L.length?grp(L,"q",function(x){return qProd(x)?"À produire":{imprime:"Imprimé",livre:"Livré",refuse:"Refusé"}[qStat(x)]},function(a){var t=0;a.forEach(function(x){t+=x.snap?x.snap.price*(x.qty||1):0});return t?money(t)+" au prix retenu":""},function(x){
   var hx=(x.lines||[]).map(function(l){var s=S.filter(function(z){return z.id===l.sid})[0];return s?s.hex:"#888888"}),bg=hx.length>1?"linear-gradient(135deg,"+hx.join(",")+")":(hx[0]||"#888");
-  var sn=x.snap||{};return'<div class="card" data-id="'+esc(x.id)+'"><div class="sw" style="background:'+bg+'"></div><div class="info"><div class="t">'+escN(x.name||"Impression")+'</div><div class="s">'+esc(qPrinter(x.printer).n)+" · "+qTime(qHours(x))+" · "+num1(sn.g||0)+" g"+((x.photos||[]).length?" · <i data-ic=camera></i> "+x.photos.length:"")+'</div><div class="s">'+new Date(x.date).toLocaleDateString("fr-CA")+'</div><div class="s">'+(x.type==="client"?"<i data-ic=tag></i> Vente client"+(x.client?" · "+esc(x.client):"")+(x.soldAt?" · <b>vendue</b>":x.stat==="refuse"?"":" · à vendre"):"Usage perso")+'</div><div style="margin-top:8px">'+stTag(x)+'</div></div><div style="text-align:right"><b>'+money(x.type==="client"&&x.soldAt?qSale(x):sn.price||0)+'</b><div class="s">'+(x.type==="client"&&x.soldAt?"vendue":"coût "+money(sn.piece||0))+"</div></div></div>"},null)
+  var sn=x.snap||{};return'<div class="card" data-id="'+esc(x.id)+'"><div class="sw" style="background:'+bg+'"></div><div class="info"><div class="t">'+escN(x.name||"Impression")+'</div><div class="s">'+esc(qPrinter(x.printer).n)+" · "+qTime(qHours(x))+" · "+num1(sn.g||0)+" g"+((x.photos||[]).length?" · <i data-ic=camera></i> "+x.photos.length:"")+'</div><div class="s">'+new Date(x.date).toLocaleDateString("fr-CA")+'</div><div class="s">'+(x.type==="client"?"<i data-ic=tag></i> Vente client"+(x.client?" · "+esc(x.client):"")+(x.soldAt?" · <b>vendue</b>":x.stat==="refuse"?"":" · à vendre"):"Usage perso")+'</div><div style="margin-top:8px">'+stTag(x)+'</div></div><div style="text-align:right"><b>'+money(x.type==="client"&&(x.soldAt||x.soldPx>0)?qSale(x):sn.price||0)+'</b><div class="s">'+(x.type==="client"&&x.soldAt?"vendue":x.type==="client"&&x.soldPx>0?"prix personnalisé":"coût "+money(sn.piece||0))+"</div></div></div>"},null)
   :'<div class="empty">'+(Q.length?"Aucun résultat.":"Aucune soumission. Toucher + pour calculer un prix.")+"</div>");if($("wkBtn"))$("wkBtn").onclick=wkOpen;if($("vtBtn"))$("vtBtn").onclick=vtOpen;if($("rSt"))$("rSt").scrollLeft=sl}
 $("tQ").onclick=function(){setM("q")};
 /* ===== Bobines à commander (rangées dans la table quotes avec kind:"ord") ===== */
