@@ -2334,7 +2334,10 @@ $("oSave").onclick=function(){var f={brand:canonB($("oBrand").value),mat:$("oMat
      tirer vers le bas déplace la fiche. La barre du haut ferme en tout temps. Une liste qui défile dans la fiche garde son geste. */
   var PD=!!(window.CSS&&CSS.supports&&CSS.supports("touch-action","pan-down")),y0=0,x0=0,lastY=0,lastT=0,vel=0,dy=0,st=0,hdl=false,top0=false;
   function bar(){if(!sh.querySelector(":scope>.hdl")){var b=document.createElement("div");b.className="hdl";sh.prepend(b)}}
-  bar();new MutationObserver(bar).observe(sh,{childList:true});
+  /* le contenu peut grandir ou rétrécir pendant que la fiche est ouverte (liste, section, photo) : on refait alors le calcul du geste */
+  var ro=window.ResizeObserver?new ResizeObserver(function(){if(m.classList.contains("on"))ta()}):null;
+  function obs(){bar();if(ro){ro.disconnect();ro.observe(sh);Array.prototype.forEach.call(sh.children,function(x){ro.observe(x)})}}
+  obs();new MutationObserver(obs).observe(sh,{childList:true});
   function ta(){if(PD)sh.style.touchAction=sh.scrollTop>0?"":sh.scrollHeight<=sh.clientHeight+1?"none":"pan-down"}
   function inner(t){for(;t&&t!==sh;t=t.parentElement)if(t.scrollHeight>t.clientHeight+1&&/auto|scroll/.test(getComputedStyle(t).overflowY))return true;return false}
   function put(v){sh.style.transform=v?"translate3d(0,"+v+"px,0)":"";m.style.setProperty("--k",v?Math.max(0,1-v/sh.offsetHeight):1)}
