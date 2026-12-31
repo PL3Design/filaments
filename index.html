@@ -289,10 +289,10 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 .tl .zo i[data-ic],.zi{display:inline-flex;width:14px;height:14px;margin:0 4px 0 0;border:0;border-radius:0;vertical-align:-2px}
 .zb{background:var(--card);border-radius:22px;padding:14px 16px;margin:0 0 12px}.zb .zt{display:flex;align-items:center;gap:12px}.zb .zt>div:nth-child(2){flex:1;min-width:0}.zb .zt b{display:block;font-size:19px;line-height:1.2}.zb small{display:block;color:var(--mut);font-size:14px}.zb .zt strong{white-space:nowrap}
 .zbar{height:8px;border-radius:4px;background:var(--trk);overflow:hidden;margin-top:10px}.zbar u{display:block;height:100%;background:var(--ac)}.zbar.ov u{background:var(--bad)}
-.zb .row{margin-top:12px;flex-wrap:nowrap}.zb .row button{flex:1;padding:0 10px;white-space:nowrap}.zb .row .zed{flex:0 0 48px;padding:0}
+.zb .row{margin-top:12px;flex-wrap:nowrap}.zb .row button{flex:1;padding:0 10px;white-space:nowrap}.zb .zot{width:100%;margin-top:8px}.zb .row .zed{flex:0 0 48px;padding:0}
 #znL .hrow .m div:first-child{white-space:normal}#znL .hrow>b,#zpL .hrow>b{white-space:nowrap;font-size:15px}.ov1{color:var(--bad)}#zpL .hrow.on{box-shadow:inset 0 0 0 2px var(--ac)}
 #zrd{width:100%;min-height:60px;border-radius:16px;overflow:hidden}#zrM{min-height:44px;margin:10px 2px;font-weight:700}#zrM.ko{color:var(--bad)}#zrL .hrow button{flex:none}
-#fZoB{margin-top:12px}#fZoB .row{flex-wrap:nowrap}#fZone{flex:1;min-width:0}
+#fZoB{margin-top:12px}#fZoB .row,.zr1{flex-wrap:nowrap}#fZone,#eZone{flex:1;min-width:0}#fz{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -303,7 +303,7 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 <div id="menu"><button id="tH" class="p"><i data-ic=home></i>Accueil</button><button id="tF"><i data-ic=spool></i>Filaments</button><button id="tE"><i data-ic=cpu></i>Pièces</button><button id="tO"><i data-ic=cart></i>À commander<span id="tOn"></span></button><button id="tQ"><i data-ic=calc></i>Prix</button><button id="tP"><i data-ic=sliders></i>Réglages</button><button id="tS"><i data-ic=gear></i>Paramètres</button></div>
 <div id="srow"><input id="q" type="search" placeholder="Rechercher : couleur, code, fabricant…"><button id="bFil" type="button" aria-expanded="false"><i data-ic=sliders></i><span>Filtrer</span></button></div>
 <div class="hc" id="hT2"><div>
-<div class="row" style="margin-top:8px"><select id="fb" style="flex:1"></select><select id="fm" style="flex:1"></select></div>
+<div class="row" style="margin-top:8px"><select id="fb" style="flex:1"></select><select id="fm" style="flex:1"></select></div><select id="fz" aria-label="Zone de rangement"></select>
 <button id="bSel" type="button"><i data-ic=tag></i>Sélectionner pour des étiquettes</button>
 </div></div>
 </header>
@@ -367,7 +367,8 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 <div><label>Tension</label><input id="eVolt" list="volts" placeholder="ex. 12V"></div></div>
 <datalist id="volts"><option value="3.7V"><option value="5V"><option value="12V"><option value="24V"></datalist>
 <div class="g2"><div><label>Quantité</label><input id="eQty" type="number" step="any" value="1"></div><div><label>Unité</label><select id="eUnit"><option>pièces</option><option>m</option></select></div></div>
-<label>Emplacement</label><input id="eLoc" placeholder="ex. Tiroir 3">
+<label for="eZone">Emplacement</label><div class="row zr1"><select id="eZone"></select><button type="button" id="eZoS"><i data-ic=scan></i>Scanner</button></div>
+<label for="eLoc">Précision (facultatif)</label><input id="eLoc" placeholder="ex. bac 3, à gauche">
 <p class="hint" id="eHint"></p>
 <details class="sec" id="esPx" data-sec><summary><i data-ic=calc></i>Prix et stock bas<span class="sei" id="esPxI"></span></summary><div class="in"><div class="g2"><div><label>Prix unitaire ($ / pièce ou / m)</label><input id="ePrix" type="number" step="0.01" min="0" placeholder="ex. 1.50"></div><div><label>Seuil de stock bas</label><input id="eLow" type="number" step="any" value="0"></div></div></div></details>
 <details class="sec" id="esDt" data-sec><summary><i data-ic=wrench></i>Détails et notes<span class="sei" id="esDtI"></span></summary><div class="in"><label>Couleur du câble</label><input id="eCable" list="cableCols" placeholder="ex. Noir, Blanc"><datalist id="cableCols"><option value="Noir"><option value="Blanc"><option value="Rouge"><option value="Transparent"></datalist>
@@ -443,9 +444,9 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 <div class="modal" id="mZn"><div class="sheet"><b>Zones de rangement</b><p class="hint" style="margin:0 0 12px">Une zone est une tablette, un tiroir ou un bac. Chaque zone reçoit son propre code QR.</p><button type="button" class="p" id="znAdd" style="width:100%"><i data-ic=plus></i>Ajouter une zone</button><div id="znL" style="margin-top:12px"></div><button type="button" id="znLab" style="width:100%"><i data-ic=tag></i>Étiquettes QR de toutes les zones</button><button type="button" id="znX" style="width:100%;margin-top:8px">Fermer</button></div></div>
 <div class="modal" id="mZp" style="z-index:24"><div class="sheet"><b>Ranger dans une zone</b><p class="hint" id="zpS" style="margin:0 0 10px"></p><button type="button" class="p" id="zpScan" style="width:100%;margin-bottom:10px"><i data-ic=scan></i>Scanner le code de la zone</button><div id="zpL"></div><button type="button" id="zpX" style="width:100%">Annuler</button></div></div>
 <div class="modal" id="mZe" style="z-index:25"><div class="sheet"><b id="zeT"></b><label for="zeN">Nom de la zone</label><input id="zeN" maxlength="40" autocomplete="off" placeholder="ex. Haut 1"><label for="zeC">Contenu habituel (facultatif)</label><input id="zeC" maxlength="60" autocomplete="off" placeholder="ex. PETG bleu, vert"><label for="zeM">Nombre de places (facultatif)</label><input id="zeM" type="number" min="1" max="999" inputmode="numeric" placeholder="ex. 21"><p class="hint lowt" id="zeE" role="alert" style="margin:8px 0 0"></p>
-<div id="zeB"><div class="qrbox" id="zeQ"></div><div class="row" style="margin-top:12px"><button type="button" id="zeLab" style="flex:1"><i data-ic=tag></i>Étiquette QR</button><button type="button" id="zeSee" style="flex:1"><i data-ic=spool></i>Voir les bobines</button></div></div>
+<div id="zeB"><div class="qrbox" id="zeQ"></div><div class="row" style="margin-top:12px"><button type="button" id="zeLab" style="flex:1"><i data-ic=tag></i>Étiquette QR</button><button type="button" id="zeSee" style="flex:1"><i data-ic=list></i>Voir le contenu</button></div></div>
 <button type="button" id="zeNext" style="width:100%;margin-top:14px"><i data-ic=plus></i>Enregistrer et ajouter une autre zone</button><div class="row" style="margin-top:14px"><button type="button" class="p" id="zeOk" style="flex:2">Enregistrer</button><button type="button" id="zeX" style="flex:1">Annuler</button><button type="button" class="d" id="zeDel" aria-label="Supprimer la zone"><i data-ic=trash></i></button></div></div></div>
-<div class="modal" id="mZr" style="z-index:24"><div class="sheet"><b id="zrT"></b><p class="hint" style="margin:0 0 10px">Scanner les bobines une après l’autre. Scanner le code d’une autre zone pour changer de zone.</p><div id="zrd"></div><div id="zrf" hidden></div><p id="zrM" role="status"></p><button type="button" id="zrCam" style="width:100%"><i data-ic=camera></i>Prendre le code en photo</button><input type="file" id="zrFile" accept="image/*" capture="environment" hidden><div id="zrL" style="margin-top:12px"></div><button type="button" class="p" id="zrX" style="width:100%;margin-top:4px">Terminer</button></div></div>
+<div class="modal" id="mZr" style="z-index:24"><div class="sheet"><b id="zrT"></b><p class="hint" style="margin:0 0 10px">Scanner les bobines ou les pièces une après l’autre. Scanner le code d’une autre zone pour changer de zone.</p><div id="zrd"></div><div id="zrf" hidden></div><p id="zrM" role="status"></p><button type="button" id="zrCam" style="width:100%"><i data-ic=camera></i>Prendre le code en photo</button><input type="file" id="zrFile" accept="image/*" capture="environment" hidden><div id="zrL" style="margin-top:12px"></div><button type="button" class="p" id="zrX" style="width:100%;margin-top:4px">Terminer</button></div></div>
 <div class="modal" id="mAsk" style="z-index:46"><div class="sheet" role="alertdialog" aria-labelledby="askT" aria-describedby="askB"><b id="askT"></b><p id="askB" style="margin:0 0 16px;white-space:pre-line"></p><div class="row"><button type="button" id="askN" style="flex:1">Annuler</button><button type="button" id="askY" class="p" style="flex:1"></button></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -486,7 +487,7 @@ function brandChips(){var v=$("fBrand").value.trim(),seen={},L=[],sel=$("fBrandS
 $("fBrandSel").onchange=function(){var b=$("fBrand");if(this.value==="__o"){b.value="";b.style.display="";b.focus()}else{b.value=this.value;b.style.display="none"}};
 /* Sections : réduites à l'ouverture d'un menu, une seule ouverte à la fois par niveau (OP vit en mémoire seulement) */
 var OP={};try{localStorage.removeItem("fold");localStorage.removeItem("filSecs")}catch(e){}
-function foldShut(k,auto){if($("q").value.trim())return false;return k in OP?!OP[k]:!auto}
+function foldShut(k,auto){if($("q").value.trim()||M==="e"&&zG(FX.zo))return false;return k in OP?!OP[k]:!auto}
 function foldPut(g,sh){g.classList.toggle("shut",sh);g.nextElementSibling.classList.toggle("shut",sh);OP[g.dataset.k]=sh?0:1;
  if(sh){var L=g.nextElementSibling.querySelectorAll(".grp");L.forEach(function(x){var v=L.length>1;x.classList.toggle("shut",v);x.nextElementSibling.classList.toggle("shut",v);delete OP[x.dataset.k]})}}
 function foldTog(g){var sh=!g.classList.contains("shut");
@@ -566,8 +567,8 @@ $("list").onclick=function(e){var t=e.target;if(M==="h"){var hs=t.closest(".grp"
 ["q","fb","fm"].forEach(function(i){$(i).oninput=function(){if(i!=="q")OP={};render();filUpd()}});
 /* Filtres cachés derrière un bouton */
 var FIL=false;
-function filUpd(){var n=($("fb").value?1:0)+($("fm").value?1:0),b=$("bFil");b.classList.toggle("on",FIL||n>0);b.setAttribute("aria-expanded",FIL);b.lastElementChild.textContent="Filtrer"+(n?" ("+n+")":"");
- $("hT2").style.display=FIL&&M!=="h"&&M!=="o"?"":"none";$("bSel").style.display=M==="f"||M==="e"?"":"none"}
+function filUpd(){var n=($("fb").value?1:0)+($("fm").value?1:0)+(M==="e"&&FX.zo?1:0),b=$("bFil");b.classList.toggle("on",FIL||n>0);b.setAttribute("aria-expanded",FIL);b.lastElementChild.textContent="Filtrer"+(n?" ("+n+")":"");
+ $("fz").style.display=M==="e"&&zL().length?"":"none";$("hT2").style.display=FIL&&M!=="h"&&M!=="o"?"":"none";$("bSel").style.display=M==="f"||M==="e"?"":"none"}
 $("bFil").onclick=function(){FIL=!FIL;filUpd();if(window.measureHdr)measureHdr()};
 /* Mode sélection (étiquettes) : garder le doigt sur une bobine, un composant ou une section */
 var SELM=false;
@@ -767,14 +768,14 @@ var ICO={"Bande LED":"bulb","Batterie LiPo":"battery","Batterie":"battery","Rés
 var HINT={"Bande LED":"ex. COB 320 LED/m, blanc chaud 3000K","Batterie LiPo":"ex. 2000 mAh, connecteur JST-PH","Batterie":"ex. pile bouton CR2032 3 V, AA, 9 V…"};
 function uniqE(k){var r=[];E.forEach(function(e){if(e[k]&&r.indexOf(e[k])<0)r.push(e[k])});return r.sort()}
 function fE(){var q=$("q").value.toLowerCase().trim(),b=$("fb").value,m=$("fm").value;
- return E.filter(function(e){return(!b||e.cat===b)&&(!m||e.volt===m)&&(!q||[e.name,e.cat,e.volt,e.cable,e.code,e.id,e.loc,e.spec,e.notes].join(" ").toLowerCase().indexOf(q)>=0)})}
+ return E.filter(function(e){return(!b||e.cat===b)&&(!m||e.volt===m)&&(!FX.zo||(FX.zo==="-"?!zN(e.zone):e.zone===FX.zo))&&(!q||[e.name,e.cat,e.volt,e.cable,e.code,e.id,zN(e.zone),e.loc,e.spec,e.notes].join(" ").toLowerCase().indexOf(q)>=0)})}
 function renderE(){
  opts($("fb"),"Toutes les catégories",uniqE("cat"));opts($("fm"),"Toutes les tensions",uniqE("volt"));
- var L=fE();$("count").textContent=L.length+"/"+E.length;
- $("list").innerHTML=L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
+ zOpt();var L=fE();$("count").textContent=L.length+"/"+E.length;
+ $("list").innerHTML=zBan()+(L.length?groups(L,"e",function(e){return e.cat||"Autre"},sumE,function(e){
   var low=e.low>0&&e.qty<=e.low;
-  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||ICO.Autre)+'</div><div class="info"><div class="t">'+escN(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.cable?" · câble "+esc(e.cable).toLowerCase():"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · <i data-ic=camera></i> "+e.photos.length:"")+'</div>'+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+dec(e.qty)+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
-  :'<div class="empty">'+(E.length?"Aucun résultat.":"Aucune pièce. Toucher + pour en ajouter une.")+"</div>"}
+  return'<div class="card" data-id="'+e.id+'"><input type="checkbox" class="sel"'+(SEL[e.id]?" checked":"")+'><div class="ico">'+(ICO[e.cat]||ICO.Autre)+'</div><div class="info"><div class="t">'+escN(e.name)+'</div><div class="s">'+esc(e.cat)+(e.volt?" · "+esc(e.volt):"")+(e.cable?" · câble "+esc(e.cable).toLowerCase():"")+(e.loc?" · "+esc(e.loc):"")+(e.photos&&e.photos.length?" · <i data-ic=camera></i> "+e.photos.length:"")+'</div>'+zLine(e)+(low?'<div class="s" style="color:var(--bad)">Stock bas</div>':"")+'</div><div style="text-align:right"><b style="color:'+(low?"var(--bad)":"inherit")+'">'+dec(e.qty)+'</b><div class="s">'+esc(e.unit)+"</div></div></div>"})
+  :'<div class="empty">'+(!E.length?"Aucune pièce. Toucher + pour en ajouter une.":zG(FX.zo)&&!$("q").value.trim()?"Aucune pièce dans cette zone.":"Aucun résultat.")+"</div>")}
 function setM(m,vue){M=m;FC=m==="f"&&vue===true;fcBtn();OP={};FIL=false;if(SELM)selMode(false);$("ttl").innerHTML=m==="h"?"<i data-ic=home></i><span class=tt>Accueil</span>":m==="e"?"<i data-ic=cpu></i><span class=tt>Pièces</span>":m==="p"?"<i data-ic=sliders></i><span class=tt>Réglages</span>":m==="s"?"<i data-ic=gear></i><span class=tt>Paramètres</span>":m==="q"?"<i data-ic=calc></i><span class=tt>Prix</span>":m==="o"?"<i data-ic=cart></i><span class=tt>À commander</span>":"<i data-ic=spool></i><span class=tt>Filaments</span>";if(window.navTab)navTab(m);$("menu").classList.remove("on");$("tH").className=m==="h"?"p":"";$("tF").className=m==="f"?"p":"";$("tE").className=m==="e"?"p":"";$("tP").className=m==="p"?"p":"";$("tS").className=m==="s"?"p":"";$("tQ").className=m==="q"?"p":"";$("tO").className=m==="o"?"p":"";$("fm").style.display=m==="q"?"none":"";$("fb").value="";$("fm").value="";$("q").value="";
  $("bLab").style.display=$("bScan").style.display=(m==="p"||m==="q"||m==="o"||m==="s")?"none":"";$("srow").style.display=(m==="h"||m==="o"||m==="s")?"none":"";filUpd();document.querySelector(".fab").style.display=(m==="h"||m==="s")?"none":"";
  $("q").placeholder=m==="e"?"Rechercher : nom, catégorie, tension, emplacement…":m==="p"?"Rechercher : matière, fabricant, imprimante, valeur…":m==="q"?"Rechercher : nom, couleur, imprimante…":"Rechercher : couleur, code, fabricant…";render();var hh=document.querySelector("header");hh.classList.remove("hid");window.scrollTo(0,0);if(window.measureHdr)measureHdr();setTimeout(function(){if(window.measureHdr)measureHdr()},60)}
@@ -786,7 +787,7 @@ function openFormE(id,code){
  curE=id?E.filter(function(e){return e.id===id})[0]:null;var e=curE||{};
  $("eTitle").textContent=curE?"Modifier la pièce":"Nouvelle pièce";
  $("eCode").value=e.code||code||"";$("eName").value=e.name||"";$("eCat").value=e.cat||"Bande LED";$("eVolt").value=e.volt||"";
- $("eQty").value=e.qty==null?1:e.qty;$("eUnit").value=e.unit||"pièces";$("eLow").value=e.low||0;$("eLoc").value=e.loc||"";
+ $("eQty").value=e.qty==null?1:e.qty;$("eUnit").value=e.unit||"pièces";$("eLow").value=e.low||0;$("eLoc").value=e.loc||"";EZ.fill(e.zone);
  $("eSpec").value=e.spec||"";$("eCable").value=e.cable||"";$("eNotes").value=e.notes||"";$("ePrix").value=e.prix||"";
  $("eQr").innerHTML=curE?qrSvg(curE.id)+'<div class="hint">'+curE.id+"</div>":"";
  $("eDel").style.display=curE?"":"none";catHint();
@@ -794,7 +795,7 @@ function openFormE(id,code){
  $("mEl").classList.add("on");ePhUrls()}
 $("eSave").onclick=async function(){var btn=$("eSave");btn.disabled=true;
  try{var o={code:$("eCode").value.trim(),name:$("eName").value.trim()||$("eCat").value,cat:$("eCat").value,volt:$("eVolt").value.trim(),
-  qty:+$("eQty").value||0,unit:$("eUnit").value,low:+$("eLow").value||0,loc:$("eLoc").value.trim(),spec:$("eSpec").value.trim(),cable:$("eCable").value.trim(),prix:+$("ePrix").value||0,notes:$("eNotes").value.trim()};
+  qty:+$("eQty").value||0,unit:$("eUnit").value,low:+$("eLow").value||0,loc:$("eLoc").value.trim(),zone:EZ.val(),spec:$("eSpec").value.trim(),cable:$("eCable").value.trim(),prix:+$("ePrix").value||0,notes:$("eNotes").value.trim()};
   var newB=EPH.filter(function(p){return p.blob&&!p.path});
   if(newB.length&&(!sb||!user||!navigator.onLine)){
    if(!(await ask("Enregistrer sans les photos ?","Les photos sont enregistrées seulement avec un compte et une connexion Internet. "+plur(newB.length,"photo ne sera pas enregistrée","photos ne seront pas enregistrées")+".","Enregistrer sans photo"))){btn.disabled=false;return}
@@ -817,7 +818,7 @@ $("eCancel").onclick=function(){$("mEl").classList.remove("on")};
 $("eDel").onclick=async function(){if(!curE||!(await ask("Supprimer cette pièce ?",curE.name||"","Supprimer",true)))return;
  var eps=(curE&&curE.photos)||[];if(eps.length&&sb&&user)sb.storage.from(BUCKET).remove(eps).catch(function(){});
  del("electronics",curE.id);E=E.filter(function(x){return x!==curE});saveE();render();$("mEl").classList.remove("on")};
-$("eScan").onclick=function(){startScan(function(t){if(zIs(t)){toast("Ce code est celui d’une zone de rangement");return}$("eCode").value=t;toast("Code ajouté")})};
+$("eScan").onclick=function(){startScan(function(t){if(zIs(t)){EZ.scan(t);return}$("eCode").value=t;toast("Code ajouté")})};
 var labF=$("bLab").onclick;
 $("bLab").onclick=function(){if(M!=="e")return labF();
  var L=pickAll(fE(),E);
@@ -1790,7 +1791,7 @@ function qeOpen(i){qeI=i;qeCat="";$("qeQ").value="";qeRender();$("mQE").classLis
 function qeRender(){var qs=$("qeQ").value.toLowerCase().split(/\s+/).filter(Boolean),cats=[],seen={};
  E.forEach(function(e){if(e.cat&&!seen[e.cat]){seen[e.cat]=1;cats.push(e.cat)}});cats.sort();
  $("qeChips").innerHTML=["Tous"].concat(cats).map(function(m){return'<button type="button" data-m="'+(m==="Tous"?"":esc(m))+'" class="'+((m==="Tous"?"":m)===qeCat?"on":"")+'">'+esc(m)+"</button>"}).join("");
- var L=E.filter(function(e){if(qeCat&&e.cat!==qeCat)return false;var h=[e.name,e.cat,e.volt,e.code,e.spec,e.loc].join(" ").toLowerCase();return qs.every(function(t){return h.indexOf(t)>=0})});
+ var L=E.filter(function(e){if(qeCat&&e.cat!==qeCat)return false;var h=[e.name,e.cat,e.volt,e.code,e.spec,zN(e.zone),e.loc].join(" ").toLowerCase();return qs.every(function(t){return h.indexOf(t)>=0})});
  L.sort(function(a,b){return((+b.qty>0)-(+a.qty>0))||String(a.cat).localeCompare(b.cat)||String(a.name).localeCompare(b.name)});
  $("qeList").innerHTML=L.length?L.map(function(e){var d=+e.qty-resvE(e.id,curQ&&curQ.id);return'<div class="qpi'+(+e.qty<=0?" no":"")+'" data-id="'+esc(e.id)+'"><span class="ic">'+(ICO[e.cat]||ICO.Autre)+'</span><div class="i"><b>'+esc(e.name||"?")+"</b><small>"+esc(e.cat||"")+(e.volt?" · "+esc(e.volt):"")+(e.prix?" · "+money(e.prix):"")+"</small></div><div>"+num1(+e.qty)+" "+esc(e.unit||"")+(d!==+e.qty?"<small>libre "+num1(d)+"</small>":"")+"</div></div>"}).join(""):'<div class="hint" style="padding:14px">Aucune pièce trouvée.</div>'}
 $("qeQ").addEventListener("input",qeRender);
@@ -2376,7 +2377,7 @@ function selIds(){if(M==="f")return fF().map(function(x){return x.id});return Ar
 function selBar(){var b=$("selBar");if(!b)return;if(!SELM){b.style.display="none";return}
  var ids=(M==="f"||M==="e")?selIds():[],n=Object.keys(SEL).length,all=!ids.length||ids.every(function(i){return SEL[i]}),f=M==="f"?"e":"";
  b.style.display="flex";b.innerHTML="<span>"+(n?n+" sélectionné"+f+(n>1?"s":""):"Aucune sélection")+" · "+ids.length+" affiché"+f+(ids.length>1?"s":"")+"</span>"
-  +'<button type="button" id="sbAll"'+(all?" disabled":"")+'>Tout sélectionner</button><button type="button" id="sbClr"'+(n?"":" disabled")+'>Tout désélectionner</button><button type="button" id="sbLab"'+(zG(ZT)?"":' class="p"')+(n?"":" disabled")+'><i data-ic=tag></i>Étiquettes</button>'+(M==="f"?'<button type="button" id="sbZo"'+(zG(ZT)?' class="p"':"")+(n?"":" disabled")+'><i data-ic=pin></i>'+(zG(ZT)?"Ranger ici":"Ranger")+"</button>":"")+'<button type="button" id="sbNone">Terminer</button>'}
+  +'<button type="button" id="sbAll"'+(all?" disabled":"")+'>Tout sélectionner</button><button type="button" id="sbClr"'+(n?"":" disabled")+'>Tout désélectionner</button><button type="button" id="sbLab"'+(zG(ZT)?"":' class="p"')+(n?"":" disabled")+'><i data-ic=tag></i>Étiquettes</button>'+(M==="f"||M==="e"?'<button type="button" id="sbZo"'+(zG(ZT)?' class="p"':"")+(n?"":" disabled")+'><i data-ic=pin></i>'+(zG(ZT)?"Ranger ici":"Ranger")+"</button>":"")+'<button type="button" id="sbNone">Terminer</button>'}
 /* « Tout sélectionner » suit la recherche et les filtres ; « Tout désélectionner » vide toute la sélection, même ce qui n'est pas affiché. */
 $("selBar").addEventListener("click",function(e){var b=e.target.closest("button"),t=b&&b.id;if(t==="sbZo"){zSel();return}if(t==="sbLab"){$("bLab").onclick();return}
  if(t==="sbAll")selIds().forEach(function(i){SEL[i]=1});else if(t==="sbClr")SEL={};else if(t==="sbNone")selMode(false);else return;selUpd();render()});
@@ -2661,7 +2662,7 @@ $("plusL").onclick=function(e){var b=e.target.closest("button");if(!b)return;$("
 $("addL").onclick=function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.a;$("mAdd").classList.remove("on");
  if(a==="scan"){startScan(handleScan);return}if(M!==a)setM(a);({f:openForm,e:openFormE,q:openFormQ,o:openFormO,p:openFormP})[a]()};
 
-/* ===== ZONES DE RANGEMENT : QC.zones [{id,n,c,m}] = nom, contenu habituel, nombre de places. Une bobine garde l'id de sa zone (s.zone), même dans une imprimante. ===== */
+/* ===== ZONES DE RANGEMENT : QC.zones [{id,n,c,m}] = nom, contenu habituel, nombre de places. Une bobine garde l'id de sa zone (s.zone), même dans une imprimante. Une pièce aussi (e.zone), sans prendre de place. ===== */
 function zL(){return(QC.zones||[]).slice().sort(function(a,b){return a.n.localeCompare(b.n,"fr",{numeric:true,sensitivity:"base"})})}
 function zG(id){return id?(QC.zones||[]).filter(function(z){return z.id===id})[0]||null:null}
 function zN(id){var z=zG(id);return z?z.n:""}
@@ -2669,33 +2670,44 @@ function zIs(t){return/^ZONE-[0-9A-Z]{6,}$/.test(String(t||""))}
 /* une bobine vide n'occupe plus de place */
 function zNb(id){return S.filter(function(s){return s.zone===id&&+s.pct>0}).length}
 function zCnt(z){var n=zNb(z.id);return z.m?n+" sur "+z.m:plur(n,"bobine","bobines")}
+function zNe(id){return E.filter(function(e){return e.zone===id}).length}
+function zAny(id){return S.concat(E).filter(function(x){return x.id===id})[0]}
+function zP(n){return plur(n,"pièce","pièces")}
+/* « 3 bobines et 2 pièces » */
+function zNoun(L){var e=L.filter(function(x){return E.indexOf(x)>=0}).length,s=L.length-e;return[s?plur(s,"bobine","bobines"):"",e?zP(e):""].filter(Boolean).join(" et ")}
 function zOver(z){return!!z.m&&zNb(z.id)>z.m}
 function zSave(){saveQ();push("quotes",QC)}
 var ZT="";
 function zTile(a){if(FX.zo&&FX.zo!=="-")return"";var L=[];a.forEach(function(x){var n=zN(x.zone);if(n&&L.indexOf(n)<0)L.push(n)});return L.length?'<span class="sb zo"><i data-ic=pin></i>'+esc(L.join(", "))+"</span>":""}
 function zLine(s){var n=zN(s.zone);return n&&s.zone!==FX.zo?'<div class="s"><i data-ic=pin class="zi"></i>'+esc(n)+"</div>":""}
-function zBan(){var z=zG(FX.zo);if(!z||SELM)return"";
- return'<div class="zb"><div class="zt"><div class="ico"><i data-ic=pin></i></div><div><b>'+escN(z.n)+"</b>"+(z.c?"<small>"+esc(z.c)+"</small>":"")+'</div><strong class="'+(zOver(z)?"ov1":"")+'">'+zCnt(z)+"</strong></div>"+(z.m?'<div class="zbar'+(zOver(z)?" ov":"")+'"><u style="width:'+Math.min(100,zNb(z.id)/z.m*100)+'%"></u></div>':"")
-  +'<div class="row"><button type="button" class="p" data-z="rg"><i data-ic=scan></i>Ranger</button><button type="button" data-z="pk"><i data-ic=list></i>Choisir</button><button type="button" class="zed" data-z="ed" aria-label="Modifier la zone"><i data-ic=pencil></i></button></div></div>'}
-$("list").addEventListener("click",function(e){var b=M==="f"&&e.target.closest("[data-z]");if(!b)return;e.stopImmediatePropagation();var id=FX.zo;
- if(b.dataset.z==="rg")zrOpen(id);else if(b.dataset.z==="ed")zeOpen(id);
- else{fClr();selMode(true);ZT=id;render();window.scrollTo(0,0);toast("Toucher les bobines à ranger dans "+zN(id))}},true);
-function zShow(id){setM("f");FX.zo=id;render()}
+function zBan(){var z=zG(FX.zo);if(M==="e"&&FX.zo==="-"&&!SELM)return zAll("Pièces sans zone");if(!z||SELM)return"";var e=M==="e",o=e?zNb(z.id):zNe(z.id);
+ return'<div class="zb"><div class="zt"><div class="ico"><i data-ic=pin></i></div><div><b>'+escN(z.n)+"</b>"+(z.c?"<small>"+esc(z.c)+"</small>":"")+'</div><strong class="'+(!e&&zOver(z)?"ov1":"")+'">'+(e?zP(zNe(z.id)):zCnt(z))+"</strong></div>"+(z.m&&!e?'<div class="zbar'+(zOver(z)?" ov":"")+'"><u style="width:'+Math.min(100,zNb(z.id)/z.m*100)+'%"></u></div>':"")
+  +'<div class="row"><button type="button" class="p" data-z="rg"><i data-ic=scan></i>Ranger</button><button type="button" data-z="pk"><i data-ic=list></i>Choisir</button><button type="button" class="zed" data-z="ed" aria-label="Modifier la zone"><i data-ic=pencil></i></button></div>'
+  +(o?'<button type="button" class="zot" data-z="ot"><i data-ic='+(e?"spool":"cpu")+"></i>Voir aussi "+(e?plur(o,"bobine","bobines"):zP(o))+" dans cette zone</button>":"")+"</div>"+(e?zAll("Pièces de la zone"):"")}
+function zAll(t){return'<div class="sumr"><span>'+t+'</span><span><button type="button" data-z="all">Tout voir</button></span></div>'}
+$("list").addEventListener("click",function(e){var b=(M==="f"||M==="e")&&e.target.closest("[data-z]");if(!b)return;e.stopImmediatePropagation();var id=FX.zo,k=b.dataset.z;
+ if(k==="rg")zrOpen(id);else if(k==="ed")zeOpen(id);else if(k==="ot")zShow(id,M==="e"?"f":"e");else if(k==="all"){FX.zo="";render();filUpd()}
+ else{fClr();selMode(true);ZT=id;render();filUpd();window.scrollTo(0,0);toast("Toucher les "+(M==="e"?"pièces":"bobines")+" à ranger dans "+zN(id))}},true);
+/* ouvre la zone dans Bobines, ou dans Pièces si elle ne contient que des pièces */
+function zShow(id,m){setM(m||(zNe(id)&&!zNb(id)||M==="e"&&(zNe(id)||!zNb(id))?"e":"f"));FX.zo=id;render();filUpd()}
+/* filtre par zone des pièces */
+function zOpt(){var L=zL();$("fz").innerHTML='<option value="">Toutes les zones</option>'+L.map(function(z){return'<option value="'+z.id+'">'+esc(z.n)+"</option>"}).join("")+'<option value="-">Sans zone</option>';if(FX.zo&&FX.zo!=="-"&&!zG(FX.zo))FX.zo="";$("fz").value=FX.zo||""}
+$("fz").onchange=function(){FX.zo=this.value;OP={};render();filUpd()};
 /* code de zone scanné : ouvre la zone ; étiquette sans zone (zone supprimée) : on peut lui redonner un nom */
 async function zScanned(t){if(zG(t)){zShow(t);return}if(await ask("Zone inconnue","Cette étiquette n’est liée à aucune zone. Lui donner un nom ?","Nommer la zone"))zeOpen(null,{id:t,cb:zShow})}
 /* change la zone de plusieurs bobines, avec annulation */
-function zSet(L,id){L.forEach(function(s){s.zone=id;push("spools",s)});save()}
-function zPut(ids,id){var L=S.filter(function(s){return ids.indexOf(s.id)>=0&&(s.zone||"")!==id}),av=L.map(function(s){return[s.id,s.zone||""]});if(!L.length){toast("Aucun changement");return}
+function zSet(L,id){var e=0,f=0;L.forEach(function(x){x.zone=id;if(E.indexOf(x)>=0){e=1;push("electronics",x)}else{f=1;push("spools",x)}});if(f)save();if(e)saveE()}
+function zPut(ids,id){var L=S.concat(E).filter(function(s){return ids.indexOf(s.id)>=0&&(s.zone||"")!==id}),av=L.map(function(s){return[s.id,s.zone||""]});if(!L.length){toast("Aucun changement");return}
  zSet(L,id);var z=zG(id);render();
- toastUndo(plur(L.length,"bobine","bobines")+(z?" dans "+z.n+(z.m?" ("+zCnt(z)+")":""):" sans zone"),function(){av.forEach(function(a){var s=S.filter(function(x){return x.id===a[0]})[0];if(s)zSet([s],a[1])});render()})}
+ toastUndo(zNoun(L)+(z?" dans "+z.n+(z.m&&M!=="e"?" ("+zCnt(z)+")":""):" sans zone"),function(){av.forEach(function(a){var s=zAny(a[0]);if(s)zSet([s],a[1])});render()})}
 function zSel(){var ids=Object.keys(SEL);if(!ids.length)return;
  if(zG(ZT)){var z=ZT;selMode(false);FX.zo=z;zPut(ids,z);render();return}
  zpOpen(ids)}
 /* choisir une zone pour la sélection */
 var ZP=[];
-function zpOpen(ids){ZP=ids;$("zpS").textContent=plur(ids.length,"bobine sélectionnée","bobines sélectionnées");
+function zpOpen(ids){ZP=ids;$("zpS").textContent=M==="e"?plur(ids.length,"pièce sélectionnée","pièces sélectionnées"):plur(ids.length,"bobine sélectionnée","bobines sélectionnées");
  $("zpL").innerHTML=zL().map(function(z){return zRow(z)}).join("")+'<div class="hrow" role="button" data-z="+"><div class="ico"><i data-ic=plus></i></div><div class="m"><div>Nouvelle zone</div></div></div><div class="hrow" role="button" data-z=""><div class="ico"><i data-ic=x></i></div><div class="m"><div>Aucune zone</div></div></div>';$("mZp").classList.add("on")}
-function zRow(z){return'<div class="hrow" role="button" data-z="'+z.id+'"><div class="ico"><i data-ic=pin></i></div><div class="m"><div>'+escN(z.n)+"</div>"+(z.c?"<small>"+esc(z.c)+"</small>":"")+'</div><b class="'+(zOver(z)?"ov1":"")+'">'+zCnt(z)+"</b></div>"}
+function zRow(z){var n=zNe(z.id),o=n&&!z.m&&!zNb(z.id),t=[z.c?esc(z.c):"",n&&!o?zP(n):""].filter(Boolean).join(" · ");return'<div class="hrow" role="button" data-z="'+z.id+'"><div class="ico"><i data-ic=pin></i></div><div class="m"><div>'+escN(z.n)+"</div>"+(t?"<small>"+t+"</small>":"")+'</div><b class="'+(zOver(z)?"ov1":"")+'">'+(o?zP(n):zCnt(z))+"</b></div>"}
 function zpGo(id){$("mZp").classList.remove("on");selMode(false);zPut(ZP,id);render()}
 $("zpL").onclick=function(e){var r=e.target.closest("[data-z]");if(!r)return;if(r.dataset.z==="+")zeOpen(null,{cb:zpGo});else zpGo(r.dataset.z)};
 $("zpX").onclick=function(){$("mZp").classList.remove("on")};
@@ -2725,41 +2737,42 @@ $("mZe").addEventListener("input",function(){$("zeE").textContent=""});
 $("zeX").onclick=function(){$("mZe").classList.remove("on")};
 $("zeLab").onclick=function(){if(ZE)zLab([ZE])};
 $("zeSee").onclick=function(){var i=ZE.id;["mZe","mZn"].forEach(function(k){$(k).classList.remove("on")});zShow(i)};
-$("zeDel").onclick=async function(){var z=ZE,L=S.filter(function(s){return s.zone===z.id});
- if(!(await ask("Supprimer la zone "+z.n+" ?",L.length?plur(L.length,"bobine restera dans l’inventaire, sans zone.","bobines resteront dans l’inventaire, sans zone."):"","Supprimer",true)))return;
+$("zeDel").onclick=async function(){var z=ZE,L=S.concat(E).filter(function(s){return s.zone===z.id});
+ if(!(await ask("Supprimer la zone "+z.n+" ?",L.length?zNoun(L)+(L.length>1?" resteront":" restera")+" dans l’inventaire, sans zone.":"","Supprimer",true)))return;
  zSet(L,"");QC.zones=(QC.zones||[]).filter(function(x){return x.id!==z.id});zSave();if(FX.zo===z.id)FX.zo="";$("mZe").classList.remove("on");znR();render();toast("Zone supprimée")};
 /* fiche d'une bobine : zone choisie dans la liste ou par son code QR */
 (function(){var d=document.createElement("div");d.id="fZoB";d.innerHTML='<label for="fZone">Zone de rangement</label><div class="row"><select id="fZone"></select><button type="button" id="fZoS"><i data-ic=scan></i>Scanner</button></div>';$("fWhere").after(d)})();
-var ZF="";
-function zFill(v){var L=zL();$("fZone").innerHTML='<option value="">Aucune zone</option>'+L.map(function(z){return'<option value="'+z.id+'">'+esc(z.n+(z.m?" ("+zCnt(z)+")":""))+"</option>"}).join("")+'<option value="+">Nouvelle zone…</option>';ZF=zG(v)?v:"";$("fZone").value=ZF}
-function zForm(s,ed){(ed?$("fWhere"):$("fRest")).after($("fZoB"));zFill(s.zone)}
-function zFormVal(){return ZF}
-function zFormScan(t){if(zG(t)){zFill(t);toast("Zone : "+zN(t))}else zeOpen(null,{id:t,cb:zFill})}
-$("fZone").onchange=function(){if(this.value!=="+"){ZF=this.value;return}this.value=ZF;zeOpen(null,{cb:zFill})};
-$("fZoS").onclick=function(){startScan(function(t){if(zIs(t))zFormScan(t);else toast("Ce code n’est pas celui d’une zone")})};
-/* ranger : lecture en continu, une bobine après l'autre */
+function zFld(sel,btn,pl){var v="";
+ function fill(x){$(sel).innerHTML='<option value="">Aucune zone</option>'+zL().map(function(z){return'<option value="'+z.id+'">'+esc(z.n+(pl&&z.m?" ("+zCnt(z)+")":""))+"</option>"}).join("")+'<option value="+">Nouvelle zone…</option>';v=zG(x)?x:"";$(sel).value=v}
+ function scan(t){if(zG(t)){fill(t);toast("Zone : "+zN(t))}else zeOpen(null,{id:t,cb:fill})}
+ $(sel).onchange=function(){if(this.value!=="+"){v=this.value;return}this.value=v;zeOpen(null,{cb:fill})};
+ $(btn).onclick=function(){startScan(function(t){if(zIs(t))scan(t);else toast("Ce code n’est pas celui d’une zone")})};
+ return{fill:fill,scan:scan,val:function(){return v}}}
+var FZ=zFld("fZone","fZoS",1),EZ=zFld("eZone","eZoS"),zFormVal=FZ.val,zFormScan=FZ.scan;
+function zForm(s,ed){(ed?$("fWhere"):$("fRest")).after($("fZoB"));FZ.fill(s.zone)}
+/* ranger : lecture en continu, une bobine ou une pièce après l'autre */
 var ZR="",ZRL=[],zrQ=null,zrP=null,zrLast="",zrAt=0;
 function zrOpen(id){ZR=id;ZRL=[];zrLast="";zrMsg("");zrR();$("mZr").classList.add("on");
  try{zrQ=new Html5Qrcode("zrd");zrP=zrQ.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},zrCode,function(){});zrP.catch(function(){zrMsg("Caméra non disponible. Prendre le code en photo.",1)})}catch(e){zrQ=null;zrMsg("Lecteur non disponible. Prendre le code en photo.",1)}}
 /* la caméra peut encore être en train de s'ouvrir : on attend avant de la fermer */
 function zrStop(){var q=zrQ,p=zrP;zrQ=zrP=null;if(q&&p)p.then(function(){return q.stop()}).then(function(){q.clear()}).catch(function(){})}
 function zrMsg(t,ko){$("zrM").textContent=t;$("zrM").className=ko?"ko":""}
-function zrNm(s){return[s.color||"Sans nom",s.mat].filter(Boolean).join(" · ")}
-function zrR(){var z=zG(ZR);$("zrT").textContent=z.n+" · "+zCnt(z);
- $("zrL").innerHTML=ZRL.map(function(r,i){var s=S.filter(function(x){return x.id===r.id})[0];return s?'<div class="hrow" style="cursor:default">'+spool(s)+'<div class="m"><div>'+esc(zrNm(s))+"</div><small>"+esc(zN(r.z))+(zN(r.av)?", avant : "+esc(zN(r.av)):"")+'</small></div><button type="button" data-i="'+i+'">Annuler</button></div>':""}).join("")}
+function zrNm(s){if(E.indexOf(s)>=0)return s.name||s.cat||"Pièce";return[s.color||"Sans nom",s.mat].filter(Boolean).join(" · ")}
+function zrR(){var z=zG(ZR);$("zrT").textContent=z.n+" · "+(z.m||zNb(z.id)||!zNe(z.id)?zCnt(z)+(zNe(z.id)?" · "+zP(zNe(z.id)):""):zP(zNe(z.id)));
+ $("zrL").innerHTML=ZRL.map(function(r,i){var s=zAny(r.id);return s?'<div class="hrow" style="cursor:default">'+(E.indexOf(s)>=0?'<div class="ico">'+(ICO[s.cat]||ICO.Autre)+"</div>":spool(s))+'<div class="m"><div>'+esc(zrNm(s))+"</div><small>"+esc(zN(r.z))+(zN(r.av)?", avant : "+esc(zN(r.av)):"")+'</small></div><button type="button" data-i="'+i+'">Annuler</button></div>':""}).join("")}
 function zrCode(t){if(!$("mZr").classList.contains("on"))return;var now=Date.now();if(t===zrLast&&now-zrAt<3000){zrAt=now;return}zrLast=t;zrAt=now;
  if(zIs(t)){if(!zG(t))return zrMsg("Zone inconnue. La créer d’abord dans Paramètres.",1);ZR=t;zrR();zrVib();return zrMsg("Zone changée : "+zN(t))}
- var s=S.filter(function(x){return x.id===t})[0];
- if(!s){var m=S.filter(function(x){return x.code===t});if(m.length>1)return zrMsg("Plusieurs bobines ont ce code-barres. Scanner l’étiquette QR de l’app.",1);s=m[0]}
- if(!s)return zrMsg("Bobine introuvable dans l’inventaire.",1);
+ var s=zAny(t);
+ if(!s){var m=S.concat(E).filter(function(x){return x.code===t});if(m.length>1)return zrMsg("Plusieurs articles ont ce code. Scanner l’étiquette QR de l’app.",1);s=m[0]}
+ if(!s)return zrMsg("Code introuvable dans l’inventaire.",1);var pc=E.indexOf(s)>=0;
  if(s.zone===ZR)return zrMsg(zrNm(s)+" : déjà dans "+zN(ZR));
- ZRL.unshift({id:s.id,av:s.zone||"",z:ZR});zSet([s],ZR);zrR();zrVib();var z=zG(ZR);zrMsg(zrNm(s)+" : rangée dans "+z.n+(zOver(z)?". Il y a plus de bobines que de places.":""),zOver(z))}
+ ZRL.unshift({id:s.id,av:s.zone||"",z:ZR});zSet([s],ZR);zrR();zrVib();var z=zG(ZR);zrMsg(zrNm(s)+" : rangée dans "+z.n+(!pc&&zOver(z)?". Il y a plus de bobines que de places.":""),!pc&&zOver(z))}
 function zrVib(){if(navigator.vibrate)navigator.vibrate(60)}
-$("zrL").onclick=function(e){var b=e.target.closest("button");if(!b)return;var r=ZRL.splice(+b.dataset.i,1)[0],s=S.filter(function(x){return x.id===r.id})[0];if(s)zSet([s],r.av);zrLast="";zrR();zrMsg("Rangement annulé")};
+$("zrL").onclick=function(e){var b=e.target.closest("button");if(!b)return;var r=ZRL.splice(+b.dataset.i,1)[0],s=zAny(r.id);if(s)zSet([s],r.av);zrLast="";zrR();zrMsg("Rangement annulé")};
 $("zrCam").onclick=function(){$("zrFile").click()};
 $("zrFile").onchange=async function(){var f=this.files[0];if(!f)return;this.value="";zrMsg("Lecture du code…");$("zrf").hidden=false;var t=await readCode(f,"zrf");$("zrf").hidden=true;$("zrf").innerHTML="";zrLast="";if(t)zrCode(t);else zrMsg("Aucun code lisible dans cette photo.",1)};
 $("zrX").onclick=function(){$("mZr").classList.remove("on")};
-new MutationObserver(function(){if(!$("mZr").classList.contains("on")&&ZR){var z=ZR;ZR="";zrStop();if(M==="f"){FX.zo=z;render()}}}).observe($("mZr"),{attributes:true,attributeFilter:["class"]});
+new MutationObserver(function(){if(!$("mZr").classList.contains("on")&&ZR){var z=ZR;ZR="";zrStop();if(M==="f"||M==="e"){var l=ZRL[0],m=l?E.some(function(x){return x.id===l.id})?"e":"f":M;if(m===M){FX.zo=z;render();filUpd()}else zShow(z,m)}}}).observe($("mZr"),{attributes:true,attributeFilter:["class"]});
 
 /* un doigt sur l'écran : les mises à jour venues du serveur attendent */
 document.addEventListener("touchstart",function(){TCH=true},{passive:true,capture:true});["touchend","touchcancel"].forEach(function(n){document.addEventListener(n,function(e){if(!e.touches.length)TCH=false},{passive:true,capture:true})});
