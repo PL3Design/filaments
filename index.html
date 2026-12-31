@@ -64,7 +64,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .lab svg{width:110px;height:110px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:50;display:none;max-width:90%}
 .hint{font-size:13px;color:var(--mut)}
-#mScan{z-index:30}.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.pi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;font-size:12px;cursor:pointer}.pi i{display:block;height:34px;border-radius:6px;border:1px solid var(--bd);margin-bottom:4px}.tabs{margin:0 0 8px}.tabs button{flex:1}.ico{width:46px;height:46px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+#mScan{z-index:30}.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.pi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;font-size:12px;cursor:pointer}.pi i{display:block;height:34px;border-radius:6px;border:1px solid var(--bd);margin-bottom:4px}.pih{grid-column:1/-1;display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin:8px 2px 0}.pih span{color:var(--mut);font-weight:400}.tabs{margin:0 0 8px}.tabs button{flex:1}.ico{width:46px;height:46px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
 @media print{header,.fab,main>#list,.modal:not(#mLab),.toast{display:none!important}#mLab{position:static;display:block!important;background:none}#mLab .sheet{max-height:none;overflow:visible;padding:0}#mLab .noprint{display:none}}
 .auto{outline:2px solid #f59e0b;background:rgba(245,158,11,.14)}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}.pt{position:relative}.pt img,.pt .noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;background:var(--card);font-size:26px}.pt .x{position:absolute;top:3px;right:3px;padding:0 7px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;border:0}.pt .ok{position:absolute;left:5px;bottom:5px;background:var(--ok);color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
@@ -325,10 +325,11 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 <label>Code (code-barres / référence)</label>
 <div class="row" style="flex-wrap:nowrap"><input id="fCode"><button id="fScan" aria-label="Scanner le code"><i data-ic=scan></i></button></div>
 <div class="g2"><div><label>Fabricant</label><select id="fBrandSel"></select><input id="fBrand" placeholder="Nom du fabricant" style="display:none;margin-top:6px"></div>
-<div><label>Matière</label><select id="fMat"><option>PLA</option><option>PLA+</option><option>PLA Silk</option><option>PLA Matte</option><option>PETG</option><option>PETG Silk</option><option>PETG Matte</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Nylon</option><option>PC</option><option>Autre</option></select></div></div>
+<div><label>Matière</label><select id="fMat"><option>PLA</option><option>PLA+</option><option>PLA Silk</option><option>PLA Matte</option><option>PETG</option><option>PETG Silk</option><option>PETG Matte</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Nylon</option><option>PC</option><option>PLA-CF</option><option>PETG-CF</option><option>Autre</option></select></div></div>
 <datalist id="brands"></datalist>
 <div class="g2"><div><label>Couleur</label><input id="fColor" list="colorsDl" placeholder="ex. Noir mat"><datalist id="colorsDl"></datalist></div>
 <div><label>Teinte</label><input id="fHex" type="color" value="#2563eb"></div></div>
+<button id="fPal" style="width:100%;margin-top:10px"><i data-ic=palette></i>Choisir la couleur dans un nuancier</button>
 <div id="fMc"><label>Bobine multicolore</label><div class="mcr"><i class="sw" id="fMcPv"></i><input id="fHex2" type="color" value="#dc2626"><input id="fHex3" type="color" value="#16a34a"><button type="button" id="fMcAdd"><i data-ic=plus></i>Couleur</button><button type="button" id="fMcRm" aria-label="Retirer une couleur"><i data-ic=x></i></button></div></div>
 <div class="g2"><div><label>Diamètre</label><select id="fDia"><option>1.75</option><option>2.85</option></select></div>
 <div><label>Poids net (g)</label><input id="fNet" type="number" value="1000"></div></div>
@@ -340,8 +341,7 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 <details class="sec" id="fsCol" data-sec><summary><i data-ic=palette></i>Couleur détaillée<span class="sei" id="fsColI"></span></summary><div class="in"><div id="cpBox"><div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px"><div><label>HEX</label><input id="cpH" maxlength="7" autocapitalize="off" placeholder="#4d3324"></div><div><label>R</label><input id="cpR" type="number" min="0" max="255" inputmode="numeric"></div><div><label>V</label><input id="cpG" type="number" min="0" max="255" inputmode="numeric"></div><div><label>B</label><input id="cpB" type="number" min="0" max="255" inputmode="numeric"></div></div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><div><label>Teinte (°)</label><input id="cpT" type="number" min="0" max="360" inputmode="numeric"></div><div><label>Saturation (%)</label><input id="cpS" type="number" min="0" max="100" inputmode="numeric"></div><div><label>Luminosité (%)</label><input id="cpL" type="number" min="0" max="100" inputmode="numeric"></div></div>
 <div id="cpAms" style="display:none;margin-top:8px"><div class="hint" id="cpAmsT" style="margin:0 0 6px"></div><button id="cpAmsB" type="button" style="width:100%">Copier la couleur de l’AMS</button></div></div>
-<button id="fPal" style="width:100%;margin-top:10px"><i data-ic=palette></i>Choisir dans un nuancier fabricant</button>
-<div class="g2"><div><label>Type de code couleur</label><select id="fCs"><option value="">Aucun</option><option>Bambu Lab</option><option>Polymaker</option><option>Sunlu</option><option>Elegoo</option><option>Pantone</option><option>RGB / HEX</option></select></div><div><label>Code couleur</label><input id="fCv"></div></div></div></details>
+<div class="g2"><div><label>Type de code couleur</label><select id="fCs"><option value="">Aucun</option><option>Bambu Lab</option><option>Polymaker</option><option>Sunlu</option><option>Elegoo</option><option>Jayo</option><option>eSun</option><option>Creality</option><option>Pantone</option><option>RGB / HEX</option></select></div><div><label>Code couleur</label><input id="fCv"></div></div></div></details>
 <details class="sec" id="fsPx" data-sec><summary><i data-ic=calc></i>Prix et pesée<span class="sei" id="fsPxI"></span></summary><div class="in"><div class="g2"><div><label>Prix au kg ($)</label><input id="fPrix" type="number" step="0.01" min="0" placeholder="ex. 25.99"></div><div></div></div>
 <div class="g2"><div><label>Poids sur la balance (g)</label><input id="fWeigh" type="number" placeholder="optionnel"></div>
 <div><label>Bobine vide (g)</label><input id="fTare" type="number" value="250"></div></div></div></details>
@@ -391,8 +391,8 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 <div class="labels" id="labels" style="margin-top:12px"></div>
 </div></div>
 <div class="modal" id="mPal"><div class="sheet"><b><i data-ic=palette></i>Nuancier</b>
-<div class="g2" style="margin-top:8px"><select id="pB"></select><select id="pL"></select></div>
-<input id="pQ" type="search" placeholder="Filtrer : nom ou code" style="margin-top:8px">
+<div class="g2" style="margin-top:8px"><select id="pB" aria-label="Fabricant"></select><select id="pL" aria-label="Gamme"></select></div>
+<input id="pQ" type="search" placeholder="Rechercher : nom, code ou gamme" style="margin-top:8px">
 <p class="hint" id="pNote"></p><div class="pal" id="pal"></div>
 <button id="pClose" style="width:100%;margin-top:10px">Fermer</button></div></div>
 <div class="modal" id="mAuth" style="z-index:40"><div class="sheet"><b><i data-ic=lock></i>Connexion</b><p class="hint">Le même compte synchronise le téléphone et le PC.</p><label>Courriel</label><input id="aMail" type="email" autocomplete="username"><label>Mot de passe (6 caractères ou plus)</label><input id="aPass" type="password" autocomplete="current-password"><p class="hint" id="aMsg"></p><div class="row" style="margin-top:12px"><button class="p" id="aIn" style="flex:1">Se connecter</button><button id="aUp" style="flex:1">Créer un compte</button></div><button id="aSkip" style="width:100%;margin-top:8px">Continuer sans compte</button></div></div>
@@ -459,8 +459,8 @@ fillIc();new MutationObserver(function(rs){rs.forEach(function(r){if(r.addedNode
 
 var $=function(i){return document.getElementById(i)};
 var S=[],cur=null,scanner=null,scanCb=null;
-var DENS={PLA:1.24,"PLA+":1.24,"PLA Silk":1.24,"PLA Matte":1.24,PETG:1.27,"PETG Silk":1.27,"PETG Matte":1.27,ABS:1.04,ASA:1.07,TPU:1.21,Nylon:1.14,PC:1.2,Autre:1.25};
-var CB={};["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament","Overture","Hatchbox","Eryone","Generic"].forEach(function(b){CB[b.toLowerCase().replace(/[^a-z0-9]/g,"")]=b});
+var DENS={PLA:1.24,"PLA+":1.24,"PLA Silk":1.24,"PLA Matte":1.24,PETG:1.27,"PETG Silk":1.27,"PETG Matte":1.27,ABS:1.04,ASA:1.07,TPU:1.21,Nylon:1.14,PC:1.2,"PLA-CF":1.22,"PETG-CF":1.25,Autre:1.25};
+var CB={};["Bambu Lab","Polymaker","Elegoo","Sunlu","Jayo","eSun","Creality","Prusament","Overture","Hatchbox","Eryone","Generic"].forEach(function(b){CB[b.toLowerCase().replace(/[^a-z0-9]/g,"")]=b});
 function canonB(b){b=String(b||"").trim();return CB[b.toLowerCase().replace(/[^a-z0-9]/g,"")]||b}
 function load(){try{S=JSON.parse(localStorage.getItem("fil3d")||"[]")}catch(e){S=[]}S.forEach(function(x){x.brand=canonB(x.brand)})}
 function save(){try{localStorage.setItem("fil3d",JSON.stringify(S))}catch(e){toast("Stockage plein : la photo est peut-être trop lourde")}}
@@ -477,7 +477,7 @@ function uid(p){return (p||"FILA")+"-"+Date.now().toString(36).toUpperCase()+Mat
 function qrSvg(t,c){var q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag({cellSize:c||4,margin:2,scalable:true})}
 function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=v}
 function uniq(k){var r=[];S.forEach(function(s){if(s[k]&&r.indexOf(s[k])<0)r.push(s[k])});return r.sort()}
-var POP=["Bambu Lab","Polymaker","Elegoo","Sunlu","eSun","Creality","Prusament","Overture","Hatchbox","Eryone","Generic"];
+var POP=["Bambu Lab","Polymaker","Elegoo","Sunlu","Jayo","eSun","Creality","Prusament","Overture","Hatchbox","Eryone","Generic"];
 function brandChips(){var v=$("fBrand").value.trim(),seen={},L=[],sel=$("fBrandSel");
  POP.concat(uniq("brand")).forEach(function(b){var k=b.toLowerCase();if(!seen[k]){seen[k]=1;L.push(b)}});
  if(v&&!seen[v.toLowerCase()])L.push(v);
@@ -828,33 +828,250 @@ function csHint(){var c=$("fCs").value,i=$("fCv");
  i.disabled=!c;i.style.opacity=c?1:.5;
  i.placeholder=c==="Pantone"?"ex. 186 C":c==="RGB / HEX"?"ex. 255,128,0 ou #FF8000":c?"Référence "+c:""}
 function csApply(){var c=$("fCs").value,v=$("fCv").value.trim();
- if(["Bambu Lab","Polymaker","Sunlu","Elegoo"].indexOf(c)>=0&&!$("fBrand").value){$("fBrand").value=c;brandChips()}
+ if(PAL[c]&&!$("fBrand").value){$("fBrand").value=c;brandChips()}
  if(c==="RGB / HEX"){var h=v.match(/^#?([0-9a-f]{6})$/i),r=v.match(/^(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})$/);
   if(h)$("fHex").value="#"+h[1].toLowerCase();
   else if(r&&r[1]<256&&r[2]<256&&r[3]<256)$("fHex").value="#"+[r[1],r[2],r[3]].map(function(n){return(+n).toString(16).padStart(2,"0")}).join("")}}
 $("fCs").onchange=function(){csHint();csApply()};$("fCv").oninput=csApply;
+/* Nuanciers. mat : matière de la fiche ; s : ajouté au nom choisi pour distinguer les gammes d'une même matière (« Black HF ») ;
+   o:1 : codes et teintes du fabricant ; d : code|nom|HEX, ou HEX+HEX+HEX pour une bobine multicolore. Sources : LICENCES-COULEURS.txt */
 var PAL={
-"Bambu Lab":{"PLA Basic":{mat:"PLA",p:"",n:"Codes et teintes HEX publiés par Bambu Lab. Deux couleurs sans code connu.",d:"10100|Jade White|FFFFFF;10101|Black|000000;10102|Silver|A6A9AA;10103|Gray|8E9089;10104|Light Gray|D1D3D5;10105|Dark Gray|545454;10200|Red|C12E1F;10201|Beige|F7E6DE;10202|Magenta|EC008C;10203|Pink|F55A74;10204|Hot Pink|F5547C;10300|Orange|FF6A13;|Pumpkin Orange|FF9016;10400|Yellow|F4EE2A;10401|Gold|E4BD68;10402|Sunflower Yellow|FEC600;10501|Bambu Green|00AE42;10502|Mistletoe Green|3F8E43;10503|Bright Green|BECF00;10601|Blue|0A2989;10602|Blue Gray|5B6579;10603|Cyan|0086D6;10604|Cobalt Blue|0056B8;10605|Turquoise|00B1B7;10700|Purple|5E43B7;10701|Indigo Purple|482960;10800|Brown|9D432C;10801|Bronze|847D48;10802|Cocoa Brown|6F5034;|Maroon Red|9D2235"}},
+"Bambu Lab":{
+"PLA Basic":{mat:"PLA",o:1,d:"10100|Jade White|FFFFFF;10101|Black|000000;10102|Silver|A6A9AA;10103|Gray|8E9089;10104|Light Gray|D1D3D5;10105|Dark Gray|545454;10200|Red|C12E1F;10201|Beige|F7E6DE;10202|Magenta|EC008C;10203|Pink|F55A74;10204|Hot Pink|F5547C;10205|Maroon Red|9D2235;10300|Orange|FF6A13;10301|Pumpkin Orange|FF9016;10400|Yellow|F4EE2A;10401|Gold|E4BD68;10402|Sunflower Yellow|FEC600;10501|Bambu Green|00AE42;10502|Mistletoe Green|3F8E43;10503|Bright Green|BECF00;10601|Blue|0A2989;10602|Blue Gray|5B6579;10603|Cyan|0086D6;10604|Cobalt Blue|0056B8;10605|Turquoise|00B1B7;10700|Purple|5E43B7;10701|Indigo Purple|482960;10800|Brown|9D432C;10801|Bronze|847D48;10802|Cocoa Brown|6F5034;10900|Arctic Whisper|9CDBD9+FFFFFF;10901|Solar Breeze|E94B3C+FFFFFF;10902|Ocean to Meadow|307FE2+54FF9B;10903|Pink Citrus|F78F77+E4505A;10904|Mint Lime|B6FF43+4EC939;10905|Blueberry Bubblegum|6FCAEF+8573DD;10906|Dusk Glare|CE4406+ED9558;10907|Cotton Candy Cloud|E7C1D5+8EC9E9"},
+"PLA Matte":{mat:"PLA Matte",o:1,d:"11100|Ivory White|FFFFFF;11101|Charcoal|000000;11102|Ash Gray|9B9EA0;11103|Bone White|CBC6B8;11104|Nardo Gray|757575;11200|Scarlet Red|DE4343;11201|Sakura Pink|E8AFCF;11202|Dark Red|BB3D43;11203|Terracotta|B15533;11204|Plum|950051;11300|Mandarin Orange|F99963;11400|Lemon Yellow|F7D959;11401|Desert Tan|E8DBB7;11500|Grass Green|61C680;11501|Dark Green|68724D;11502|Apple Green|C2E189;11600|Marine Blue|0078BF;11601|Ice Blue|A3D8E1;11602|Dark Blue|042F56;11603|Sky Blue|56B7E6;11700|Lilac Purple|AE96D4;11800|Latte Brown|D3B7A7;11801|Dark Brown|7D6556;11802|Dark Chocolate|4D3324;11803|Caramel|AE835B"},
+"PLA Silk+":{mat:"PLA Silk",s:"Silk+",o:1,d:"13108|Titan Gray|5F6367;13109|Silver|C8C8C8;13110|White|FFFFFF;13205|Candy Red|D02727;13206|Rose Gold|BA9594;13207|Pink|F7ADA6;13404|Champagne|F3CFB2;13405|Gold|F4A925;13506|Candy Green|018814;13507|Mint|96DCB9;13603|Baby Blue|A8C6EE;13604|Blue|008BDA;13702|Purple|8671CB"},
+"PLA Silk":{mat:"PLA Silk",o:1,d:"13104|Silver|EAECEB;13105|White|FFFFFF;13202|Pink|EEB1C1;13300|Copper|5E4B3C;13401|Gold|E5B03D;13502|Green|4CE4A0;13601|Blue|147BD1;13701|Purple|854CE4;13901|Gilded Rose|FF9425+C16784;13902|Midnight Blaze|0047BB+7D1B49;13903|Neon City|0047BB+BB22A3;13904|Blue Hawaii|418FDE+70C884;13905|Velvet Eclipse (Black-Red)|000000+A34342;13906|South Beach|F772A4+00918B;13909|Aurora Purple|7F3696+006EC9;13912|Dawn Radiance|EC984C+A66EB9+D87694;13913|Mystic Magenta|720062+3A913F;13916|Phantom Blue|00629B+000000"},
+"PLA Lite":{mat:"PLA",s:"Lite",o:1,d:"16100|Black|000000;16101|Gray|999D9D;16102|Dark Gray|8C8B8C;16103|White|FFFFFF;16200|Red|C6001A;16301|Orange|FF671F;16400|Yellow|EFE255;16401|Sunflower Yellow|FFB549;16501|Green|00BB31;16600|Cyan|4DAFDA;16601|Blue|004EA8;16700|Matte Beige|ECC3B2;16800|Cocoa Brown|745335"},
+"PLA Pure":{mat:"PLA",s:"Pure",o:1,d:"17100|Pure White|FFFFFF;17101|Absolute Black|000000;17200|Milky Pink|F7CED7;17300|Apricot|FFB673;17600|Baby Blue|A4DBE8"},
+"PLA Palette":{mat:"PLA",s:"Palette",o:1,d:"18100|White|FFFFFF;18101|Key|000000;18200|Magenta|E24585;18400|Yellow|FCE300;18600|Cyan|0090DA"},
+"PLA Tough+":{mat:"PLA",s:"Tough+",o:1,d:"12104|Black|000000;12105|Gray|AFB1AE;12106|Silver|959698;12107|White|FFFFFF;12301|Orange|DC3A27;12401|Yellow|F4D53F;12601|Cyan|009BD8"},
+"PLA Tough":{mat:"PLA",s:"Tough",o:1,d:"12100|White|F9F7F4;12101|Black|25282A;12102|Gray|515A6C;12103|Silver|898D8D;12200|Vermilion Red|DD3C22;12300|Orange|FF7F41;12400|Yellow|FEDB00;12500|Pine Green|00482B;12600|Light Blue|0085AD;12700|Lavender Blue|6667AB"},
+"PLA Translucent":{mat:"PLA",s:"Translucent",o:1,d:"13210|Red|B50011;13211|Cherry Pink|F5B6CD;13301|Orange|F74E02;13410|Mellow Yellow|F5DBAB;13510|Light Jade|96D8AF;13610|Ice Blue|B8CDE9;13611|Blue|0047BB;13612|Teal|009FA1;13710|Purple|8344B0;13711|Lavender|B8ACD6"},
+"PLA Metal":{mat:"PLA",s:"Metal",o:1,d:"13100|Iron Gray Metallic|43403D;13400|Iridium Gold Metallic|B39B84;13500|Oxide Green Metallic|1D7C6A;13600|Cobalt Blue Metallic|39699E;13800|Copper Brown Metallic|AA6443"},
+"PLA Sparkle":{mat:"PLA",s:"Sparkle",o:1,d:"13101|Onyx Black Sparkle|2D2B28;13102|Slate Gray Sparkle|8E9089;13200|Crimson Red Sparkle|792B36;13402|Classic Gold Sparkle|CEA629;13501|Alpine Green Sparkle|3F5443;13700|Royal Purple Sparkle|483D8B"},
+"PLA Galaxy":{mat:"PLA",s:"Galaxy",o:1,d:"13203|Brown|684A43;13503|Green|3B665E;13504|Nebulae|424379;13602|Purple|594177"},
+"PLA Marble":{mat:"PLA",s:"Marble",o:1,d:"13103|White Marble|F7F3F0;13201|Red Granite|AD4E38"},
+"PLA Wood":{mat:"PLA",s:"Wood",o:1,d:"13106|White Oak|D6CCA3;13107|Black Walnut|4F3F24;13204|Rosewood|4C241C;13403|Ochre Yellow|C98935;13505|Classic Birch|918669;13801|Clay Brown|995F11"},
+"PLA Glow":{mat:"PLA",s:"Glow",o:1,d:"15200|Glow Pink|F17B8F;15300|Glow Orange|FF9D5B;15400|Glow Yellow|F8FF80;15500|Glow Green|A1FFAC;15600|Glow Blue|7AC0E9"},
+"PLA Aero":{mat:"PLA",s:"Aero",o:1,d:"14102|White|FFFFFF;14103|Black|000000;14104|Gray|CDCECA"},
+"PLA Dynamic":{mat:"PLA",o:1,d:"15100|UV White to Coral|FFFFFF"},
+"PLA-CF":{mat:"PLA-CF",o:1,d:"14100|Black|000000;14101|Lava Gray|4D5054;14200|Burgundy Red|951E23;14500|Matcha Green|5C9748;14600|Jeans Blue|6E88BC;14601|Royal Blue|2842AD;14700|Iris Purple|69398E"},
+"PETG Basic":{mat:"PETG",o:1,d:"30105|Black|000000;30106|White|FFFFFF;30107|Gray|7F7E83;30108|Misty Blue|688197;30201|Red|D6001C;30301|Orange|FF671F;30402|Yellow|FCE300;30403|Dark Beige|DBC8B6;30404|Sunflower Yellow|FFB81C;30502|Green|009639;30503|Pine Green|034638;30504|Bright Green|97D700;30603|Reflex Blue|001489;30604|Navy Blue|0C2340;30701|Purple|8A75D1;30702|Hot Pink|F277C6;30800|Dark Brown|4F2C1D"},
+"PETG HF":{mat:"PETG",s:"HF",o:1,d:"33100|White|FFFFFF;33101|Gray|ADB1B2;33102|Black|000000;33103|Dark Gray|515151;33200|Red|BC0900;33300|Orange|F75403;33400|Yellow|FFD00B;33401|Cream|F9DFB9;33500|Green|00AE42;33501|Lime Green|6EE53C;33502|Forest Green|39541A;33600|Blue|002E96;33601|Lake Blue|1F79E5;33801|Peanut Brown|875718"},
+"PETG Matte":{mat:"PETG Matte",o:1,d:"35100|White|FFFFFF;35101|Black|000000;35102|Gray|7F7E83;35200|Red|D6001C;35300|Orange|FF671F;35400|Yellow|FFD100;35500|Lime|C0DF16;35501|Avocado Green|BCE194;35600|Baby Blue|B9D9EB;35601|Cyan|00A9E0;35602|Dark Blue|003087;35603|Turquoise|00C7B1;35700|Pink|FABBCB;35701|Rose Beige|F0BDA5;35702|Violet|A7A4E0;35703|Hot Pink|EF4A81;35801|Caramel|BF9474"},
+"PETG Translucent":{mat:"PETG",s:"Translucent",o:1,d:"32100|Translucent Gray|8E8E8E;32101|Clear|F3F3F3;32200|Translucent Pink|F9C1BD;32300|Translucent Orange|FF911A;32500|Translucent Olive|748C45;32501|Translucent Teal|77EDD7;32600|Translucent Light Blue|61B0FF;32700|Translucent Purple|D6ABFF;32800|Translucent Brown|C9A381"},
+"PETG-CF":{mat:"PETG-CF",o:1,d:"31100|Black|000000;31101|Titan Gray|565656;31200|Brick Red|9F332A;31500|Malachite Green|16B08E;31600|Indigo Blue|324585;31700|Violet Purple|583061"},
+"TPU for AMS":{mat:"TPU",s:"AMS",o:1,d:"53100|White|FFFFFF;53101|Black|000000;53102|Gray|939393;53200|Red|ED0000;53400|Yellow|F9EF41;53500|Neon Green|90FF1A;53600|Blue|5898DD"},
+"TPU 95A HF":{mat:"TPU",s:"95A HF",o:1,d:"51100|Black|101820;51101|Gray|898D8D;51102|White|FFFFFF;51200|Red|C8102E;51400|Yellow|F3E600;51600|Blue|0072CE"},
+"TPU 95A":{mat:"TPU",s:"95A",o:1,d:"50100|White|FFFFFF;50101|Black|000000"},
+"TPU 90A":{mat:"TPU",s:"90A",o:1,d:"51103|Black|000000;51105|White|FFFFFF;51106|Quicksilver|9EA2A2;51601|Crystal Blue|7EB4E1;51700|Grape Jelly|D6ABFF;51800|Cocoa Brown|5C4738;51900|Frozen|40B6E4+FFFFFF;51901|Blaze|D21B3C+F1AAA8"},
+"TPU 85A":{mat:"TPU",s:"85A",o:1,d:"51107|Black|000000;51201|Rose Beige/Flesh|F3CFB2;51305|Neon Orange|F68B1B;51500|Light Cyan|C3E2D6;51501|Lime Green|CDEA80"},
+"TPU 75A (2,85 mm)":{mat:"TPU",s:"75A",o:1,dia:"2.85",d:"56100|Black|000000;56200|Red|E4002B;56300|Mandarin Orange|FFA06A;56400|Lemon Yellow|FBDB65;56401|Dark Ivory|F1E6B2;56500|Dark Green|617354;56501|Grass Green|7CCC6C;56600|Cyan|00A3E1;56700|Purple|AD96DC;56701|Pink|FABBCB"},
+"ABS":{mat:"ABS",o:1,d:"40100|White|FFFFFF;40101|Black|000000;40102|Silver|87909A;40200|Red|D32941;40300|Orange|FF6A13;40400|Yellow|FCE900;40401|Beige|DFD1A7;40402|Tangerine Yellow|FFC72C;40500|Bambu Green|00AE42;40501|Mint|7AE1BF;40502|Olive|789D4A;40600|Blue|0A2CA5;40601|Azure|489FDF;40602|Navy Blue|0C2340;40700|Purple|AF1685;40701|Lavender|7248BD"},
+"ABS-GF":{mat:"ABS",s:"GF",o:1,d:"41100|White|FFFFFF;41101|Black|000000;41102|Gray|C6C6C6;41200|Red|E83100;41300|Orange|F48438;41400|Yellow|FFE133;41500|Green|61BF36;41600|Blue|0C3B95"},
+"ASA":{mat:"ASA",o:1,d:"45100|White|FFFAF2;45101|Black|000000;45102|Gray|8A949E;45200|Red|E02928;45500|Green|00A6A0;45600|Blue|2140B4"},
+"ASA-CF":{mat:"ASA",s:"CF",o:1,d:"46101|Black|000000"},
+"ASA Aero":{mat:"ASA",s:"Aero",o:1,d:"46100|White|F5F1DD"},
+"PC":{mat:"PC",o:1,d:"60100|White|FFFFFF;60101|Black|000000;60102|Clear Black|686865;60103|Transparent|F3F3F3"},
+"PC FR":{mat:"PC",s:"FR",o:1,d:"63100|Black|000000;63101|White|FFFFFF;63102|Gray|A8A8AA"},
+"PA6-GF":{mat:"Nylon",s:"PA6-GF",o:1,d:"72102|White|EAEAE4;72103|Gray|353533;72104|Black|000000;72200|Orange|FF4800;72400|Yellow|FFCE00;72500|Lime|C5ED48;72600|Blue|75AED8;72800|Brown|5B492F"},
+"PA6-CF":{mat:"Nylon",s:"PA6-CF",o:1,d:"72100|Black|000000"},
+"PAHT-CF":{mat:"Nylon",s:"PAHT-CF",o:1,d:"70100|Black|000000"},
+"PPA-CF":{mat:"Autre",s:"PPA-CF",o:1,d:"73100|Black|000000"},
+"PET-CF":{mat:"Autre",s:"PET-CF",o:1,d:"71100|Black|000000"},
+"PPS-CF":{mat:"Autre",s:"PPS-CF",o:1,d:"76100|Black|000000"},
+"Support for PLA":{mat:"Autre",s:"Support PLA",o:1,d:"65104|White|FFFFFF"},
+"Support for PLA/PETG":{mat:"Autre",s:"Support PLA/PETG",o:1,d:"65102|Nature|F3F3F3;65103|Black|000000"},
+"Support for ABS":{mat:"Autre",s:"Support ABS",o:1,d:"66100|White|FFFFFF"},
+"Support for PA/PET":{mat:"Autre",s:"Support PA/PET",o:1,d:"65500|Green|C0DF16"},
+"PVA":{mat:"Autre",s:"PVA",o:1,d:"66400|Clear|F0F1A8"}},
 "Polymaker":{
-"Panchroma Matte":{mat:"PLA Matte",p:"CA04",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|Sky Blue|1AC5FC;002|Lotus Pink|DD76C0;006|Arctic Teal|61BCC3;007|Army Beige|DBBAA5;008|Army Blue|2E4462;009|Army Brown|795A4D;010|Army Dark Green|5F6244;011|Army Light Green|AB8C02;012|Army Purple|36364A;013|Army Red|BF312E;014|Ash Grey|485155;015|Charcoal Black|2F2E30;016|Cotton White|F4EFEB;017|Earth Brown|7C594A;018|Electric Indigo|6858A9;019|Forest Green|60AD70;020|Fossil Grey|8A8C94;021|Lava Red|ED2F2E;022|Lavender Purple|9572BF;023|Lime Green|D7D602;024|Muted Blue|5F778E;025|Muted Green|777E71;026|Muted Purple|7C5C78;027|Muted Red|D84B2E;028|Muted White|BBADA4;029|Pastel Banana|F7D475;030|Pastel Candy|F0D6D9;031|Pastel Ice|A4D0DF;032|Pastel Mint|D2DEBB;033|Pastel Peach|F6BF8B;034|Pastel Peanut|BF9573;035|Pastel Watermelon|EE474B;036|Pastel Periwinkle|ADB4E6;037|Sakura Pink|EAADBD;038|Sapphire Blue|0163A6;039|Savannah Yellow|F3C432;040|Sunrise Orange|F88B17;041|Wood Brown|AB7449"},
-"Panchroma Silk":{mat:"PLA Silk",p:"CA03",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|Silk Black|363538;002|Silk Blue|4999C9;003|Silk Brass|968162;004|Silk Bronze|AF6B4C;005|Silk Chrome|85898B;006|Silk Gold|C49449;007|Silk Green|55B687;008|Silk Light Blue|4CC1CB;009|Silk Lime|C4CF4C;010|Silk Magenta|AA538E;011|Silk Orange|EB6232;012|Silk Peridot Green|7F865B;013|Silk Quartz Pink|DBBBBB;014|Silk Purple|786BB0;015|Silk Red|C1443F;016|Silk Rose|CF6076;017|Silk Rose Gold|CBB0B1;018|Silk Silver|BCC2C8;019|Silk Teal|66C2B6;020|Silk White|DFE4E4;021|Silk Yellow|EEC810;031|Silk Dark Blue|23599A;032|Silk Gunmetal Grey|676B6A;033|Silk Periwinkle|768EC7"},
-"Panchroma PLA":{mat:"PLA",p:"CA19",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|White|EBF7FF;002|Grey|8C9099;003|Steel Grey|616469;004|Red|E72F1D;005|Blue|003776;006|Black|080A0D;007|Green|06924D;008|Orange|F67405;009|Pink|F1A1AF;010|Purple|6C47B2;011|Yellow|FFE800;012|Wine Red|D60212;013|Jungle Green|4E742D;014|Olive Green|948902;015|Beige|C2AB72;016|Aqua Blue|5EBDDB;017|Stone Blue|487BA2;018|Brown|55331A;019|Lemon Yellow|EED230;020|Polymaker Teal|4CC0C7;021|Cream|EED1A8;022|Lime Green|D5D701;023|Magenta|F24574;024|Azure Blue|0066D9;025|Tan|A79E82;026|Dark Olive Drab|575B54;027|Cold White|D9DFE5;028|Dark Grey|485259"},
-"PolyLite PETG":{mat:"PETG",p:"PB01",n:"Tableau HEX officiel Polymaker. Le code est le SKU.",d:"001|Black|161618;002|White|EEEBEA;003|Grey|8C8D93;004|Red|D92B1C;005|Green|007A44;006|Yellow|EEA800;007|Blue|013178;008|Purple|6347A5;009|Orange|F37715;010|Polymaker Teal|0091A5;011|Clear|DBD5D6;012|Silver|5F5E5F;013|Gold|A85D00;039|Magenta|C1015B;040|Pink|EE94A5;041|Lime|D8DB00;042|Electric Blue|0076C1;056|Dark Grey|6C6D71;057|Dark Purple|2E1A47"}},
-"Sunlu":{"PLA":{mat:"PLA",p:"",n:"Partiel : seulement les 4 couleurs listées sur le site officiel Sunlu.",d:"|Grey|75787B;|Black|000000;|Red|BC2726;|Yellow|FFF13F"}},
-"Elegoo":{"Divers":{mat:"PLA",p:"",n:"Partiel et non officiel : teintes relevées par la communauté sur le nuancier Elegoo.",d:"|Black|000000;|Wood|B19870;|Wood Filled|9D8058;|Brown|9E6A4B;|Beige|FEE7BF;|Bronze Filled|895837;|Transparent|F3F3F3"}}};
+"Panchroma PLA":{mat:"PLA",p:"CA19",o:1,d:"001|White|EBF7FF;002|Grey|8C9099;003|Steel Grey|616469;004|Red|E72F1D;005|Blue|003776;006|Black|080A0D;007|Green|06924D;008|Orange|F67405;009|Pink|F1A1AF;010|Purple|6C47B2;011|Yellow|FFE800;012|Wine Red|D60212;013|Jungle Green|4E742D;014|Olive Green|948902;015|Beige|C2AB72;016|Aqua Blue|5EBDDB;017|Stone Blue|487BA2;018|Brown|55331A;019|Lemon Yellow|EED230;020|Polymaker Teal|4CC0C7;021|Cream|EED1A8;022|Lime Green|D5D701;023|Magenta|F24574;024|Azure Blue|0066D9;025|Tan|A79E82;026|Dark Olive Drab|575B54;027|Cold White|D9DFE5;028|Dark Grey|485259;|Dark Blue|041B3D;|Dark Grey Green|4C5F46;|Natural|E8E6D0;|Olive Brown|A79565"},
+"Panchroma Matte":{mat:"PLA Matte",p:"CA04",o:1,d:"001|Sky Blue|1AC5FC;002|Lotus Pink|DD76C0;006|Arctic Teal|61BCC3;007|Army Beige|DBBAA5;008|Army Blue|2E4462;009|Army Brown|795A4D;010|Army Dark Green|5F6244;011|Army Light Green|AB8C02;012|Army Purple|36364A;013|Army Red|BF312E;014|Ash Grey|485155;015|Charcoal Black|2F2E30;016|Cotton White|F4EFEB;017|Earth Brown|7C594A;018|Electric Indigo|6858A9;019|Forest Green|60AD70;020|Fossil Grey|8A8C94;021|Lava Red|ED2F2E;022|Lavender Purple|9572BF;023|Lime Green|D7D602;024|Muted Blue|5F778E;025|Muted Green|777E71;026|Muted Purple|7C5C78;027|Muted Red|D84B2E;028|Muted White|BBADA4;029|Pastel Banana|F7D475;030|Pastel Candy|F0D6D9;031|Pastel Ice|A4D0DF;032|Pastel Mint|D2DEBB;033|Pastel Peach|F6BF8B;034|Pastel Peanut|BF9573;035|Pastel Watermelon|EE474B;036|Pastel Periwinkle|ADB4E6;037|Sakura Pink|EAADBD;038|Sapphire Blue|0163A6;039|Savannah Yellow|F3C432;040|Sunrise Orange|F88B17;041|Wood Brown|AB7449;|Electric Magenta|F05B8F;|Emerald Green|22624F;|Grass Green|32BC46;|Muted Mauve|A36D82;|Muted Moss|92864F;|Muted Teal|5D989E;|Muted Terracotta|C06443;|Pastel Beige|E4D0B0;|Pastel Coral|F09A7E;|Raspberry Blue|5472D0;|Seafoam Green|7DD4BE;|Sunshine Yellow|F9DA07;|Wine Burgundy|753E4C"},
+"Panchroma Matte Dual":{mat:"PLA Matte",d:"|Chameleon (Teal-Yellow)|61BCC3+F3C432;|Shadow Black (White-Black)|F4EFEB+2F2E30;|Shadow Red (Black-Red)|2F2E30+ED2F2E;|Shadow Orange (Orange-Black)|F88B17+2F2E30;|Foggy Orange (Grey-Orange)|8A8C94+F88B17;|Foggy Purple (Grey-Purple)|8A8C94+9572BF;|Glacier Blue (Ice-Blue)|A4D0DF+0163A6;|Flamingo (Pink-Red)|EAADBD+ED2F2E;|Sunrise (Red-Yellow)|ED2F2E+F3C432;|Camouflage (Dark Green-Brown)|5F6244+795A4D;|Mixed Berries (Red-Dark Blue)|BF312E+2E4462"},
+"Panchroma Silk":{mat:"PLA Silk",p:"CA03",o:1,d:"001|Silk Black|363538;002|Silk Blue|4999C9;003|Silk Brass|968162;004|Silk Bronze|AF6B4C;005|Silk Chrome|85898B;006|Silk Gold|C49449;007|Silk Green|55B687;008|Silk Light Blue|4CC1CB;009|Silk Lime|C4CF4C;010|Silk Magenta|AA538E;011|Silk Orange|EB6232;012|Silk Peridot Green|7F865B;013|Silk Quartz Pink|DBBBBB;014|Silk Purple|786BB0;015|Silk Red|C1443F;016|Silk Rose|CF6076;017|Silk Rose Gold|CBB0B1;018|Silk Silver|BCC2C8;019|Silk Teal|66C2B6;020|Silk White|DFE4E4;021|Silk Yellow|EEC810;031|Silk Dark Blue|23599A;032|Silk Gunmetal Grey|676B6A;033|Silk Periwinkle|768EC7"},
+"Panchroma Silk Dual":{mat:"PLA Silk",d:"|Aubergine (Lime-Magenta)|C4CF4C+AA538E;|Beluga (Silver-Blue)|BCC2C8+4999C9;|Chameleon (Yellow-Blue)|EEC810+4999C9;|Caribbean Sea (Blue-Green)|4999C9+55B687;|Crown (Gold-Silver)|C49449+BCC2C8;|Sovereign (Gold-Purple)|C49449+786BB0;|Banquet (Gold-Magenta)|C49449+AA538E;|Jadeite (Green-Chrome)|55B687+85898B;|Sunset (Gold-Red)|C49449+CF6076"},
+"Panchroma Satin":{mat:"PLA",s:"Satin",d:"|Black|000000;|Blue|0078BF;|Green|60AB61;|Grey|94A7B7;|Orange|FA8423;|Polymaker Teal|00B4BC;|Red|E20010;|White|E6DDDB"},
+"Panchroma Neon":{mat:"PLA",s:"Neon",d:"|Green|9AEE6C;|Magenta|F2306E;|Orange|F67405;|Pink|EB0075;|Red|FF4F4D;|Yellow|FFD342"},
+"Panchroma Translucent (semi)":{mat:"PLA",s:"Translucent",d:"|Cyan|08ABFB;|Grey|9199A4;|Magenta|D93B90;|Natural|F7F3E2;|Yellow|F9ED3D"},
+"Panchroma Translucent (extra)":{mat:"PLA",s:"Translucent",d:"|Brown|C08559;|Green|008729;|Jade|AAF2D6;|Light Blue|46BAE0;|Light Green|7FEBE2;|Light Pink|EEBCC8;|Light Purple|A7A8D9;|Natural|E1E7E5;|Red|990002"},
+"Panchroma Celestial":{mat:"PLA",s:"Celestial",d:"|Blue|6ADCF7;|Green|6FE2D2;|Light Pink|C3ADB8;|Light Yellow|D7CE89;|Purple|9678C8;|White|DCDAD0;|Yellow|F4C76A"},
+"Panchroma Starlight":{mat:"PLA",s:"Starlight",d:"|Aurora|314530;|Comet|1F312A;|Jupiter|774718;|Mars|962E31;|Mercury|33322D;|Meteor|2F3117;|Midnight|475A64;|Nebula|462F32;|Neptune|113148;|Pulsar|5C7BC1;|Twilight|1E3445"},
+"Panchroma Marble":{mat:"PLA",s:"Marble",d:"|Brick|CF6646;|Limestone|BFBFB3;|Sandstone|C6C781;|Slate Grey|91C2CC;|White|CFCCD6"},
+"Panchroma Luminous":{mat:"PLA",s:"Luminous",d:"|Blue|419EC2;|Green|75DF69;|Orange|EC7626;|Pink|F48079;|Yellow|CCC93C"},
+"PolyLite PLA":{mat:"PLA",d:"|Aqua Blue|39B9DB;|Azure Blue|0066D9;|Beige|C6AD74;|Black|08090D;|Blue|003776;|Brown|55331A;|Cream|E5C8A2;|Dark Blue|041B3D;|Green|06924D;|Grey|8C9099;|Jungle Green|446B20;|Lemon Yellow|F1D335;|Lime Green|DEDE00;|Magenta|F2306E;|Natural|E8E6D0;|Olive Green|857C00;|Orange|F67405;|Pink|F09BB5;|Polymaker Teal|4CC0C7;|Purple|6C47B2;|Red|E72F1D;|Steel Grey|616469;|Stone Blue|40719A;|White|E2DEDB;|Wine Red|E0191E;|Yellow|F3B400"},
+"PolyLite PLA Pro":{mat:"PLA",s:"Pro",d:"|Army Beige|AA6F3E;|Army Green|665A28;|Black|0C0E0C;|Blue|00307E;|Blue-Green|00272F;|Brown|4F2E1E;|Cold White|EAECF5;|Dark Grey|6C6D71;|Dark Purple|292036;|Green|178D4A;|Grey|73767D;|Light Blue|72AECB;|Light Green|BBD39B;|Light Red|CC4C4B;|Light Yellow|F3D561;|Magenta|E42363;|Metallic Black|1D1D1F;|Metallic Blue|2C3449;|Metallic Bronze|926043;|Metallic Chrome|505A5D;|Metallic Dark Red|A10C0C;|Metallic Gold|DA9F1D;|Metallic Green|434D43;|Metallic Plum|81417E;|Metallic Silver|7A838E;|Orange|EC6A01;|Pink|ED92B0;|Polymaker Teal|2FA5AE;|Purple|6843B1;|Red|E62216;|White|E6E1DE;|Yellow|F7B300"},
+"PolyMax PLA":{mat:"PLA",s:"PolyMax",d:"|Black|101820;|Blue|006EB6;|FDE|8E7B63;|Green|00A95C;|Grey|91999F;|Orange|FF9940;|Pink|FD4BAB;|Polymaker Teal|00B4BC;|Purple|7758B3;|Red|DE4343;|White|FFFFFF;|Yellow|FFE800"},
+"PolySonic PLA":{mat:"PLA",s:"PolySonic",d:"|Black|080A0D;|Blue|003776;|Green|2D9E59;|Grey|8C9099;|Orange|F97429;|Polymaker Teal|50DAE4;|Purple|6C5BB1;|Red|E72F1D;|White|E2DEDB;|Yellow|F4C032"},
+"PolySonic PLA Pro":{mat:"PLA",s:"PolySonic Pro",d:"|Black|080A0D;|Blue|003287;|Green|2D9E59;|Grey|959FA1;|Orange|F97429;|Polymaker Teal|50DAE4;|Purple|6C5BB1;|Red|E20010;|White|E2DEDB;|Yellow|F4C032"},
+"HT-PLA":{mat:"PLA",s:"HT",d:"|Black|363738;|Blue|19557B;|Brown|65493C;|Fire|FE7927;|Green|279354;|Grey|8B9094;|Ice|71D8ED;|Orange|EF7A3E;|Rainbow|BA9633;|Red|CA3A3B;|Teal|55BCB6;|Tropical|C09810;|White|E1E4E4;|Yellow|E9B622"},
+"HT-PLA-GF":{mat:"PLA",s:"HT-GF",d:"|Army Green|61583C;|Black|18191B;|Blue|084989;|Grey|91999F;|Power Tool Green|CECF45;|Power Tool Red|CA4140;|Power Tool Teal|215966;|Power Tool Yellow|F6B649;|White|EFF0EB"},
+"LW-PLA":{mat:"PLA",s:"LW",d:"|Black|4C4E56;|Bright Green|D0ED03;|Bright Orange|FA8423;|Bright Red|E81313;|Bright Yellow|FAD61B;|Grey|A2AAAD;|White|E1DCCD;|Wood|D2A273"},
+"PolyWood":{mat:"PLA",d:"|Wood|D2A273"},
+"PolyLite PLA-CF":{mat:"PLA-CF",d:"|Black|302F31"},
+"PolyLite PETG":{mat:"PETG",p:"PB01",o:1,d:"001|Black|161618;002|White|EEEBEA;003|Grey|8C8D93;004|Red|D92B1C;005|Green|007A44;006|Yellow|EEA800;007|Blue|013178;008|Purple|6347A5;009|Orange|F37715;010|Polymaker Teal|0091A5;011|Clear|DBD5D6;012|Silver|5F5E5F;013|Gold|A85D00;039|Magenta|C1015B;040|Pink|EE94A5;041|Lime|D8DB00;042|Electric Blue|0076C1;056|Dark Grey|6C6D71;057|Dark Purple|2E1A47;|Dark Blue|13294B;|Dark Green|3D441E;|Translucent Blue|003287;|Translucent Green|06924D;|Translucent Red|E20010"},
+"PolyMax PETG":{mat:"PETG",s:"PolyMax",d:"|Black|101820;|White|FFFFFF"},
+"Fiberon PETG-rCF08":{mat:"PETG-CF",d:"|Black|302E2F"},
+"PolyFlex TPU90":{mat:"TPU",s:"90A",d:"|Black|101820;|Clear|F4FAFC;|Grey|453536;|Polymaker Teal|2DCCD3;|White|FFFFFF"},
+"PolyFlex TPU95":{mat:"TPU",s:"95A",d:"|Black|101820;|Blue|0076CF;|Orange|FF9E1B;|Red|D6001C;|White|FFFFFF;|Yellow|FEDD00"},
+"PolyFlex TPU95-HF":{mat:"TPU",s:"95A HF",d:"|Black|101820;|Clear|F4FAFC;|White|FFFFFF"},
+"PolyLite ABS":{mat:"ABS",d:"|Black|16161A;|Blue|003276;|Dark Grey|474648;|Dark Purple|292036;|Galaxy Black|474648;|Galaxy Dark Grey|474648;|Galaxy Orange|F57517;|Galaxy Purple|6545A5;|Galaxy Teal|2DCCD3;|Gold|BD6200;|Green|479161;|Grey|8C8D93;|Light Blue|8EDBEB;|Lime|C4D100;|Metallic Blue|043371;|Metallic Green|3D441E;|Natural|E2E0C9;|Neon Green|77F0A2;|Neon Magenta|F6162E;|Neon Orange|FE602B;|Neon Yellow|FFC001;|Orange|F57517;|Pink|FFA7C4;|Purple|6545A5;|Red|F3442B;|Teal|01ACBA;|White|F0EBE8;|Yellow|EDA900"},
+"PolyLite ASA":{mat:"ASA",d:"|Army Brown|775C50;|Army Green|68724D;|Black|101820;|Blue|002677;|Dark Green Grey|4C5F46;|Dark Grey|6C6D71;|Dark Purple|292036;|Galaxy Black|1D1D1F;|Galaxy Blue|0353BA;|Galaxy Green|06924D;|Galaxy Red|E20010;|Green|00A95C;|Grey|888B8D;|Jet Black|0A0A0A;|Natural|F1E6B2;|Olive Brown|A79565;|Orange|FF6A13;|Polymaker Teal|00B4BC;|Pop Blue|2A9BEE;|Pop Green|3CEE2A;|Pop Pink|EA4E8E;|Purple|7758B3;|Red|AF231C;|White|FFFFFF;|Yellow|FFE800"},
+"Fiberon ASA-CF08":{mat:"ASA",s:"CF",d:"|Black|000000;|Dark Grey|4D5E70;|Light Grey|ADC4D6;|Navy Blue|30548E;|Dark Red|855261;|Desert Sand|CEB69C"},
+"PolyLite PC":{mat:"PC",d:"|Clear|F4FAFC"},
+"PolyMax PC":{mat:"PC",s:"PolyMax",d:"|Black|101820;|Blue|0076CF;|Grey|A2AAAD;|Red|D6001C;|White|FFFFFF"},
+"PolyMax PC-FR":{mat:"PC",s:"PC-FR",d:"|Black|101820;|White|FFFFFF"},
+"PC-ABS":{mat:"PC",s:"PC-ABS",d:"|Black|101820;|White|FFFFFF"},
+"PC-PBT":{mat:"PC",s:"PC-PBT",d:"|Black|101820;|Natural|E8E6D0"},
+"PolyMide CoPA":{mat:"Nylon",s:"CoPA",d:"|Black|000000;|Natural|F1E6B2"},
+"Fiberon PA6-CF20":{mat:"Nylon",s:"PA6-CF20",d:"|Black|312F2F"},
+"Fiberon PA6-GF25":{mat:"Nylon",s:"PA6-GF25",d:"|Grey|75787B"},
+"Fiberon PA12-CF10":{mat:"Nylon",s:"PA12-CF10",d:"|Black|302F2F"},
+"Fiberon PA612-CF15":{mat:"Nylon",s:"PA612-CF15",d:"|Black|302E2F"},
+"Fiberon PET-GF15":{mat:"Autre",s:"PET-GF15",d:"|Black|000000;|Blue|6E9EFF;|Dark Grey|0F191F;|Light Grey|A9ABAF;|Red|CC0033;|White|FFFFFF"},
+"Fiberon PET-CF17":{mat:"Autre",s:"PET-CF17",d:"|Black|302E2F"},
+"Fiberon PPS-CF10":{mat:"Autre",s:"PPS-CF10",d:"|Black|302E2F"},
+"Fiberon PPS-GF20":{mat:"Autre",s:"PPS-GF20",d:"|Grey|75787B"},
+"PolySmooth (PVB)":{mat:"Autre",s:"PolySmooth",d:"|Beige|E9DF97;|Black|101820;|Blue|0076CF;|Clear|F4FAFC;|Coral Red|E10600;|Green|37AD68;|Orange|FF671F;|Pink|FFB1BB;|Polymaker Teal|3CCBDA;|Slate Grey|7A99AC;|White|FFFFFF;|Yellow|FFC72C"},
+"PolyCast (PVB)":{mat:"Autre",s:"PolyCast",d:"|Natural|E8E6D0"},
+"PolyDissolve S1 (PVA)":{mat:"Autre",s:"PolyDissolve",d:"|Natural|E8E6D0"},
+"PolySupport pour PLA":{mat:"Autre",s:"PolySupport PLA",d:"|Natural|F6F1EC"},
+"PolySupport pour PA12":{mat:"Autre",s:"PolySupport PA12",d:"|Natural|ACE063"}},
+"Elegoo":{
+"PLA":{mat:"PLA",d:"|Apple Green|C2DE31;|Beige|F4E0B8;|Black|000000;|Blue|0E21AE;|Bronze Filled|895837;|Brown|9E6A4B;|Burgundy Red|98282F;|Cobalt Blue|1341D2;|Cocoa Brown|665345;|Copper Filled|7E4A2E;|Cyan|3AA2FF;|Dark Blue|2240AF;|Green|96EEA3;|Grey|8F949B;|Hot Pink|FF5D8E;|Light Blue|0099E6;|Misty Blue|4A7BAF;|Neon Green|08E327;|Orange|FD7C18;|Pink|F9B0BD;|Purple|603BA0;|Red|EA140E;|Sea Green|08B690;|Silver|949597;|Sky Blue|32D0EC;|Space Grey|7E7E7E;|Sunflower Yellow|FBB404;|Transparent|F3F3F3;|Turquoise Green|23C5C5;|White|FFFFFF;|Wood Color|B19870;|Wood Filled|9D8058;|Yellow|FBEC07"},
+"PLA+":{mat:"PLA+",d:"|Beige|F4E0B8;|Black|000000;|Brown|9E6A4B;|Dark Blue|2240AF;|Grey|8F949B;|Neon Green|08E327;|Orange|FD7C18;|Pink|F9B0BD;|Purple|603BA0;|Red|EA140E;|Sea Green|08B690;|Sky Blue|32D0EC;|Space Grey|7E7E7E;|Translucent|F5F5F5;|White|FFFFFF;|Wood Color|B19870;|Yellow|FBEC07"},
+"Rapid PLA+":{mat:"PLA+",s:"Rapid",d:"|Beige|F4E0B8;|Black|000000;|Blue|2240AF;|Brown|9E6A4B;|Green|08E327;|Grey|8F949B;|Orange|FD7C18;|Red|EA140E;|Silver|9F9F9F;|White|FFFFFF;|Yellow|FBEC07"},
+"PLA Pro":{mat:"PLA",s:"Pro",d:"|Black|000000;|Blue|2240AF;|Burgundy Red|9C2129;|Green|08E327;|Grey|8F949B;|Light Blue|339BF7;|Purple|603BA0;|Silver|9F9F9F;|White|FFFFFF;|Yellow|FBEC07"},
+"PLA Matte":{mat:"PLA Matte",d:"|Beige|F4E0B8;|Black|090909;|Brown|D1BDB0;|Ice Blue|B3F3FD;|Lavender Purple|9D85D1;|Mint Green|DBEBBA;|Navy Blue|2D3F6F;|Orange|F8C49C;|Ruby Red|BB2C2E;|Sakura Pink|F9C2D5;|Slate Grey|969799;|Sunshine Yellow|F7D863;|Teal Green|74CDC7;|White|F6F6F6"},
+"PLA Silk":{mat:"PLA Silk",d:"|Black|4B4B4C;|Black Green|000000+1E9E5A;|Black Purple|000000+7433BA;|Black Red|000000+ED646B;|Blue Green|0565D1+22C36C;|Blue Green Orange|125CA3+DE6A21+3F9510;|Blue Magenta|294FBA+A92D6F;|Blue Purple|0353BA+B645A9;|Blue Purple Black|0565D1+7433BA+000000;|Bluish Purple|6054CF;|Bronze|965C39;|Copper|B2744F;|Coral Pink|F4717D;|Gold|FFD10E;|Golden Yellow|E1BB31;|Green Red|E76099+5CBC82;|Holly Green|408E67;|Mint Green|53D8D4;|Peach Pink|F7CFD4;|Red|ED646B;|Red Copper|E74804;|Sakura Pink|FAEFF3;|Silver|DBDDE2;|Sky Blue|62A0EA;|True Red|C31C31;|White|FFFFFF;|Yellow Purple|FBE200+8046AE"},
+"PLA Translucent":{mat:"PLA",s:"Translucent",d:"|Crystal White|FDFCF1;|Green|008755;|Light Blue|5BC2E7;|Light Grey|898D8D;|Light Purple|8B84D7;|Pink|F67599;|Red|C5003E;|Rose Red|DA1984;|Yellow|FFD100"},
+"PLA Galaxy":{mat:"PLA",s:"Galaxy",d:"|Black|0D162C;|Peacock Blue|1C506D;|Purple|34276E"},
+"PLA Sparkle":{mat:"PLA",s:"Sparkle",d:"|Black|161616;|Dark Grey|45474B;|Gold|EFBC18;|Green|113A2C;|Purplish Grey|1A132A;|Red|601815;|Turquoise|097A7C"},
+"PLA Metallic":{mat:"PLA",d:"|Metallic Blue|2E4560;|Metallic Bronze|4A2F26;|Metallic Gold|6B5A4A;|Metallic Green|34523F"},
+"PLA Marble":{mat:"PLA",d:"|Marble|B1B6B6;|Marble Brick Red|6E1C20;|Marble Cement Grey|696969"},
+"PLA Wood":{mat:"PLA",s:"Wood",d:"|Oak/Light Brown|C4AC99;|Rosewood|60433F;|Tan Birch|DFD1C4;|Teak|624133;|Walnut|773F1A;|Wood Filled|C8A36F"},
+"PLA-CF":{mat:"PLA-CF",d:"|Black|000000;|Blue|2E437D;|Brown|5C3D31;|Green|0F775F;|Grey|858590;|Purple|69419A;|Red|AE494B"},
+"Rapid PETG":{mat:"PETG",s:"Rapid",d:"|Beige|F4E0B8;|Black|000000;|Blue|2240AF;|Brown|9E6A4B;|Green|00B35F;|Grey|8F949B;|Orange|FD7C18;|Red|EA140E;|Silver|9F9F9F;|Space Grey|7E7E7E;|Transparent|F3F3F3;|White|FFFFFF;|Yellow|FBEC07"},
+"PETG Pro":{mat:"PETG",s:"Pro",d:"|Black|000000;|Blue|2240AF;|Burgundy Red|9C2129;|Green|00B35F;|Grey|8F949B;|Light Blue|339BF7;|Olive Green|25460F;|Pink|F67599;|Purple|603BA0;|Red|EA140E;|Silver|9F9F9F;|White|FFFFFF;|Yellow|FBEC07"},
+"PETG HF":{mat:"PETG",s:"HF",d:"|Beige|F4E0B8;|Black|000000;|Blue|2240AF;|Brown|9E6A4B;|Green|00B35F;|Grey|8F949B;|Orange|FD7C18;|Red|EA140E;|Space Grey|7E7E7E;|Transparent|F3F3F3;|White|FFFFFF;|Yellow|FBEC07"},
+"PETG":{mat:"PETG",d:"|Black|000000;|Blue|2E56F1;|Grey|9F9F9F;|Olive Green|3C5415;|Pink|F092B3;|Red|C01616;|Silver|848484;|Transparent|F3F3F3;|White|FFFFFF"},
+"PETG Translucent":{mat:"PETG",d:"|Translucent Blue|1C94E3;|Translucent Green|00B5B8;|Translucent Purple|E142EA"},
+"PETG-CF":{mat:"PETG-CF",d:"|Black|000000;|Blue|2E437D;|Green|0F775F;|Grey|858590;|Purple|69419A;|Red|AE494B"},
+"PETG-GF":{mat:"PETG",s:"GF",d:"|Black|0C0908;|Grey|858590;|White|FFFFFF"},
+"TPU 95A":{mat:"TPU",s:"95A",d:"|Black|000000;|Blue|2240AF;|Green|08E327;|Grey|8F949B;|Red|EA140E;|Translucent|F5F5F5;|White|FFFFFF"},
+"Rapid TPU 95A":{mat:"TPU",s:"Rapid 95A",d:"|Black|000000;|Red|EA140E;|White|FFFFFF"},
+"ABS":{mat:"ABS",d:"|Black|000000;|Blue|2240AF;|Grey|8F949B;|Orange|FD7C18;|Red|EA140E;|White|FFFFFF"},
+"ASA":{mat:"ASA",d:"|Black|000000;|Blue|2240AF;|Green|08E327;|Grey|8F949B;|Red|EA140E;|White|FFFFFF"},
+"ASA-CF":{mat:"ASA",s:"CF",d:"|Black|000000;|Blue|2E437D;|Green|0F775F;|Grey|858590;|Red|AE494B;|Sand|95866F"},
+"PC":{mat:"PC",d:"|Black|000000;|Clear Black|343432;|Translucent|F5F5F5;|White|FFFFFF"},
+"PAHT-CF":{mat:"Nylon",s:"PAHT-CF",d:"|Black|0C0908"}},
+"Jayo":{
+"PLA":{mat:"PLA",d:"|Black|000000;|Blue|2F4CE4;|Cherry Red|F34550;|Chocolate|6E4325;|Coffee|AB713E;|Cyan|32CDEA;|Fuchsia|EA39BB;|Grass Green|287761;|Gray|727272;|Green|1FE13E;|Lemon Yellow|EEEA44;|Mint Green|67D8BC;|Olive Green|6A845B;|Purple|8046AE;|Red|BC2726;|Sakura Pink|FFCCCD;|Silver|C0C0C0;|Sky Blue|40B6E4;|Sunny Orange|FF5F2E;|Transparent|F3F3F3;|Transparent Blue|4A7BE0;|Transparent Purple|A98BE0;|Transparent Red|D9534F;|Transparent Yellow|F0E04A;|White|FFFFFF;|Yellow|F5F127"},
+"PLA+":{mat:"PLA+",d:"|Beige|F0E0D6;|Black|000000;|Blue|1241CD;|Chocolate|5A3628;|Coffee|362111;|Gold|EFA537;|Grass Green|2DADA2;|Green|49FF6E;|Grey-Blue|5683FD;|Orange|FC9036;|Pure Yellow|F2D00D;|Red|F24045;|Transparent|F3F3F3;|White|FFFFFF;|Wood|CAAB89;|Yellow|E4AB00"},
+"PLA+ 2.0":{mat:"PLA+",s:"2.0",d:"|Beige|FAD8C7;|Black|000000;|Blue|2F4CE4;|Blue Gray|3F74D0;|Cherry Red|F34550;|Chocolate|6D493D;|Coffee|7D6445;|Cyan|32CDEA;|Fuchsia|EA39BB;|Gold|DB9B3D;|Grass Green|287761;|Gray|727272;|Green|1FE13E;|Lemon Yellow|E4E15C;|Mint Green|37CBBB;|Red|BC2726;|Sakura Pink|E8AFCF;|Sky Blue|30BAE3;|White|FFFFFF;|Yellow|F5F127"},
+"PLA Matte":{mat:"PLA Matte",d:"|Black|000000;|Blue|0353BA;|Green|3D9441;|Grey|6F727E;|Light Blue|8ED9F9;|Olive Green|6E8451;|Orange|FF8E24;|Pink|FF72B6;|Purple|AE00FF;|Red|CF4042;|White|FFFFFF"},
+"PLA Matte High Speed":{mat:"PLA Matte",s:"HS",d:"|Black|000000"},
+"PLA Silk":{mat:"PLA Silk",d:"|Blue|49CCFF;|Gold|FFF63F;|Black Gold|000000+E3B145;|Blue Green|1E5FD0+1E9E5A;|Pink Gold|F092B3+E3B145;|Red Gold|D3202A+E3B145;|Red Yellow Green|D3202A+FBE200+1E9E5A"},
+"PLA Wood":{mat:"PLA",s:"Wood",d:"|Maple|B88E72;|Walnut|6A4A34;|Wood|CAAB89"},
+"PLA Glow":{mat:"PLA",d:"|White (Glow Green)|E9EBD6;|White (Glow Blue)|E9EEF0;|Yellow (Glow Yellow)|F9E001;|Red (Glow Orange)|E4002B"},
+"PETG":{mat:"PETG",d:"|Black|000000;|Blue|2F4CE4;|Cherry Red|CD001A;|Cyan|1ADAFB;|Gray|656565;|Green|1FD44C;|Lemon Yellow|F7EF4F;|Mint Green|22F4D3;|Orange|FF8F41;|Red|F55C3D;|Sakura Pink|FFB7C5;|Silver|A8B0BD;|Sky Blue|87CEEB;|White|FFFFFF;|Yellow|FED600"},
+"PETG Matte High Speed":{mat:"PETG Matte",s:"HS",d:"|Black|0E171B"},
+"TPU":{mat:"TPU",d:"|Black|000000;|Blue|2F4CE4;|Clear|E4E7E5;|Red|E4002B"},
+"TPU Silk":{mat:"TPU",s:"Silk",d:"|Black|000000;|Burgundy|3F2028;|Cream White|F7F1D1;|Dark Blue|1D2353;|Light Blue|92CECC"}},
+"eSun":{
+"PLA+":{mat:"PLA+",d:"|Almond Yellow|F1EB9C;|Apricot|FEAD77;|Baby Blue|77C5D5;|Baby Pink|E9A2B2;|Beige|F1C6A6;|Black|25282A;|Blue|00358E;|Blue Purple|A67DFF;|Bone White|D1C1A8;|Brown|785135;|Cold White|F8F8FF;|Coral Orange|FA6E36;|Dark Blue|00263A;|Dark Yellow|F3B400;|Fire Engine Red|A50034;|Gold|D19000;|Grass Green|61C680;|Green|1C4538;|Haze Blue|6299DF;|Holly Green|014D41;|Jade Green|02C5A7;|Light Blue|28B5C7;|Light Brown|A8714E;|Light Khaki|D7D9D2;|Lilac|D7B9E4;|Magenta|DF1995;|Marble|C3CCD5;|Matcha Green|A9C47F;|Milky White|D9E1E2;|Mint Green|A2E4B8;|Mustard Green|DEDF93;|Olive Green|4F5C43;|Orange|FF6720;|Peach Pink|F1BDC8;|Peak Green|8EDD65;|Periwinkle Blue|6068B2;|Pine Green|0D5D3F;|Pink|F65C87;|Purple|500878;|Red|DC3513;|RGB Blue|0032A0;|RGB Green|2CC84D;|RGB Red|FF0000;|Silver|9D9C9E;|Sky Blue|7CD1F6;|Space Blue|41B6E6;|Very Peri|8683EA;|Warm White|E2DEDB;|White|FFFFFF;|Yellow|FEDD00"},
+"PLA Basic":{mat:"PLA",d:"|Aqua|45DBEA;|Barbie Pink|FD838E;|Beige|FFE2CB;|Black|393D47;|Blue|1D57A5;|Bone White|EFE1C8;|Brown|634432;|Cold White|F8F8FF;|Concrete Grey|B3B3B3;|Dark Blue|3A4056;|Fire Engine Red|912F46;|Grape Purple|9949BE;|Green|2CC84D;|Grey|6F828E;|Holly Green|33726D;|Light Blue|489FDF;|Light Grey|688197;|Olive Green|727661;|Orange|FF6A14;|Peak Green|B6DE89;|Pink|F65C87;|Purple|9E007E;|Red|DB4437;|Silver|7E7E82;|Sky Blue|63D0F9;|White|FFFFFF;|Yellow|FFEB17"},
+"ePLA+HS":{mat:"PLA+",s:"HS",d:"|Beige|E8B99F;|Black|000000;|Blue|12296F;|Bone White|A88567;|Brown|6A4A3D;|Cold White|EFEEF3;|Dark Blue|1D2333;|Fire Engine Red|A40F15;|Gold|E39D3E;|Green|4B585E;|Grey|A6A9AE;|Light Blue|29B9DE;|Light Brown|B47F5F;|Magenta|ED5973;|Olive Green|6D6B5E;|Orange|FF5216;|Peak Green|7AC163;|Pine Green|43634E;|Pink|FF7083;|Purple|3B1D4F;|Red|FE4A3B;|Silver|757376;|Space Blue|5CB5DF;|Very Peri|867EC9;|White|FFFFFF;|Yellow|FAD900"},
+"PLA-HS":{mat:"PLA",s:"HS",d:"|Almond Yellow|E2D69A;|Apricot|E7923F;|Baby Blue|269EAC;|Baby Pink|CE8A87;|Beige|E8B99F;|Black|121212;|Blue|133DA3;|Bone White|A88567;|Brown|6A4A3D;|Cold White|EFEEF3;|Coral Orange|FD6C03;|Dark Blue|1D2333;|Fire Engine Red|A40F15;|Gold|E39D3E;|Grass Green|019537;|Green|4B585E;|Grey|7E8190;|Haze Blue|508AB8;|Holly Green|023933;|Jade Green|03CAAD;|Light Blue|29B9DE;|Light Brown|B47F5F;|Light Khaki|C9C3AB;|Lilac|B368A9;|Magenta|ED5973;|Matcha Green|656E1D;|Milky White|D4D3CF;|Mint Green|85CFAA;|Mustard Green|B7BA5F;|Olive Green|6D6B5E;|Orange|FF5216;|Peach Pink|C89496;|Peak Green|7AC163;|Pine Green|43634E;|Pink|FF7083;|Purple|3B1D4F;|Red|FE4A3B;|RGB Blue|2D3AD4;|RGB Green|4ED471;|RGB Red|D81B00;|Silver|757376;|Space Blue|5CB5DF;|Very Peri|867EC9;|White|FEF8EC;|Yellow|FAD900"},
+"ePLA-Lite":{mat:"PLA",s:"Lite",d:"|Black|101211;|Blue|0D2C7C;|Cold White|FFFFFF;|Fire Engine Red|8B282D;|Green|3E484A;|Grey|1A3059;|Orange|FC6401;|Very Peri|675DF1;|White|C2C1BD;|Yellow|F6DC01"},
+"PLA Matte":{mat:"PLA Matte",d:"|Almond Yellow|F8F1D0;|Black|202022;|Dark Grey|3F4964;|Lake Blue|A1D5E8;|Light Blue|82E3EC;|Light Khaki|F2F1E1;|Lilac|D3A5CC;|Matcha Green|BCBF8B;|Milk White|EFEFEF;|Milky White|FBFBF9;|Mint Green|76A98B;|Morandi Green|33586C;|Morandi Purple|BD7480;|Peach Pink|FCF4F6;|Rainbow|DDE5BE;|Rainbow Paddy Field|FCE575+62E480;|Rainbow Sunrise|FCE575+F67405+E03F26;|Strawberry Red|FE7083;|Tangerine|E86B4A;|Black White|FFFFFF+000000;|Green Blue|008059+005DA4;|Green Pink|62E480+F87FB5;|Green Purple|8846AE+62E480;|Purple Blue|9761B5+2E56F1;|Purple Yellow|8846AE+F3C102;|Red Black|E20010+000000;|Red Blue|2E56F1+E20010;|Red Yellow|E03F26+FCE575"},
+"ePLA-Silk":{mat:"PLA Silk",d:"|Blue|0544D3;|Bronze|5B5F50;|Copper|C9774B;|Cyan|1C74E0;|Dark Yellow|FEA83B;|Gold|E89104;|Green|00F33B;|Jacinth|E03F26;|Lime|A3E60B;|Pink|FF8FCA;|Purple|6120AC;|Rainbow|FBE200+D18136+ADEBB3;|Red|FC2922;|Rose Gold|ED5973;|Silver|ABACB0;|Violet|E856A2;|White|FFFFFF;|Yellow|EFC614"},
+"Silk Magic":{mat:"PLA Silk",d:"|Black Gold|000000+E3B145;|Black Green|000000+1E9E5A;|Black Purple|000000+8046AE;|Black Red|000000+D3202A;|Blue Orange Green|1E5FD0+F67405+1E9E5A;|Blue Red Purple|1E5FD0+D3202A+8046AE;|Blue Silver|1E5FD0+C9D0D4;|Bronze Purple Green|926043+8046AE+1E9E5A;|Gold Green Black|E3B145+1E9E5A+000000;|Gold Red Green|E3B145+D3202A+1E9E5A;|Gold Silver|E3B145+C9D0D4;|Gold Silver Copper|E3B145+C9D0D4+B2623A;|Green Blue|1E9E5A+1E5FD0;|Purple Gold|8046AE+E3B145;|Red Black Gold|D3202A+000000+E3B145;|Red Blue|D3202A+1E5FD0;|Red Gold|D3202A+E3B145;|Red Gold Purple|D3202A+E3B145+8046AE;|Red Green|D3202A+1E9E5A;|Red Green Blue|D3202A+1E9E5A+1E5FD0;|Red Yellow Blue|D3202A+FBE200+1E5FD0"},
+"Silk Candy":{mat:"PLA Silk",s:"Candy",d:"|Blue Green|1E5FD0+1E9E5A;|Gold Blue Green|E3B145+1E5FD0+1E9E5A;|Red Gold|D3202A+E3B145;|Red Gold Blue|D3202A+E3B145+1E5FD0;|Red Gold Green|D3202A+E3B145+1E9E5A;|Silver Black|C9D0D4+000000;|Silver Blue|C9D0D4+1E5FD0"},
+"Silk Mystic":{mat:"PLA Silk",s:"Mystic",d:"|Blue Orange Green|1E5FD0+F67405+1E9E5A;|Blue Red Purple|1E5FD0+D3202A+8046AE;|Bronze Purple Green|926043+8046AE+1E9E5A;|Copper Purple Green|B2623A+8046AE+1E9E5A;|Gold Blue Purple|E3B145+1E5FD0+8046AE;|Gold Green Black|E3B145+1E9E5A+000000;|Gold Green Purple|E3B145+1E9E5A+8046AE;|Gold Red Green|E3B145+D3202A+1E9E5A;|Gold Silver Copper|E3B145+C9D0D4+B2623A;|Red Black Gold|D3202A+000000+E3B145;|Red Gold Purple|D3202A+E3B145+8046AE;|Red Green Blue|D3202A+1E9E5A+1E5FD0;|Red Yellow Blue|D3202A+FBE200+1E5FD0"},
+"Silk Metal":{mat:"PLA Silk",s:"Metal",d:"|Bronze|A79E82;|Copper|C74B0A;|Gold|FDA90E;|Silver|9DA5AD"},
+"Silk Rainbow":{mat:"PLA Silk",d:"|Coral|145559;|Dragon Palace|ED8770;|Flaming Mountain|E89865;|Forest|00AB84;|Huaguo Mountain|AFB1C0;|Jade Pool|7C8BAC;|Metal|FF8133+FCE575+5FBCDD;|Moon Palace|D4AFA7;|Morning Glory|978092;|Rainbow A|042B16;|Scorching Sun|C61F19;|Universe|2A4A32"},
+"PLA Twinkling":{mat:"PLA",s:"Twinkling",d:"|Blue|323E4D;|Gold|567575;|Green|4B5356;|Purple|3A3A39"},
+"PLA Chameleon":{mat:"PLA",s:"Chameleon",d:"|Galaxy Blue|3C5CAB;|Nebula Purple|785AC7;|Polaris|509483;|Raspberry Red|F7574F;|Tech Black|374248"},
+"PLA Luminous":{mat:"PLA",s:"Luminous",d:"|Blue|007BD5;|Galaxy Black|000000+206233;|Green|01DC8A;|Orange|FF977F;|Purple|997ABD;|Rainbow|F297DA+A67DFF+1ADAFB"},
+"PLA UV Change":{mat:"PLA",s:"UV",d:"|Blue|7A82A4;|Fuchsia|BD2E6C;|Green|7E7855;|Orange|EBC04D;|Purple|977495;|Red|E87A84;|Yellow|F0C85E"},
+"PLA Marble":{mat:"PLA",d:"|Marble|A6A6AF"},
+"PLA Stars":{mat:"PLA",d:"|Stars|1D6E58"},
+"PLA Wood":{mat:"PLA",d:"|Wood|E2C4A1"},
+"PLA Metal":{mat:"PLA",s:"Metal",d:"|Bronze|795C43;|Gold|7C4828"},
+"PLA-ST":{mat:"PLA",s:"ST",d:"|Black|060808;|Grey|626D7E;|Natural|E6E3DE"},
+"ePLA-LW":{mat:"PLA",s:"LW",d:"|Black|090909;|Natural|BDBAAF"},
+"PLA-CF":{mat:"PLA-CF",d:"|Black|2D2F2C;|Brown|756E5B;|Green|2D3837;|Purple|353541;|Red|382618"},
+"PLA+ CMYK":{mat:"PLA+",s:"CMYK",d:"|Cyan|1CD5FC;|Magenta|FD8FED;|White|F5F6F1;|Yellow|F6DE00"},
+"PETG":{mat:"PETG",d:"|Black|222325;|Blue|021D72;|Fire Engine Red|BD363A;|Gold|F7C641;|Green|0D9978;|Grey|1F2531;|Magenta|C1484F;|Natural|E0DEE0;|Orange|FF8133;|Purple|824FA2;|Red|FA343F;|Silver|B4B2BB;|Translucent Blue|040C40;|Translucent Green|1F3D28;|Translucent Magenta|6F0C0F;|Translucent Orange|FF8126;|Translucent Yellow|BA7500;|White|ECE6EC;|Yellow|FDC505"},
+"PETG Basic":{mat:"PETG",s:"Basic",d:"|Black|1D1D1F;|Blue|1E1E6D;|Clear|E2E2E4;|Grey|35404E;|Red|EB1003;|Silver|84827E;|Translucent Blue|2C2088;|Translucent Green|124D2D;|Translucent Orange|FD5F00;|White|D7D6DA"},
+"PETG+HS":{mat:"PETG",s:"HS",d:"|Black|151B1B;|Blue|1066D9;|Fire Engine Red|EA403E;|Green|02B795;|Grey|67798E;|Orange|FD9350;|Red|E72F1D;|Silver|787E7D;|White|FFFFFF;|Yellow|FBEB4E"},
+"PETG Matte":{mat:"PETG Matte",d:"|Alabaster White|DDCFC2;|Almond Yellow|E9E199;|Apricot|E68A1D;|Blue Brick|4A6A8B;|Brick Red|9B5347;|Concrete Grey|B7B7B5;|Dark Grey|5F6366;|Earth Brown|6B4423;|Light Blue|169BEA;|Light Khaki|C6C0A8;|Lilac|C78DBF;|Matcha Green|989F4F;|Mint Green|69C296;|Peach Pink|EEB9B3;|Terracotta|E2725B;|White|F6F6F6"},
+"PETG-CF":{mat:"PETG-CF",d:"|Antique Brass|A38273;|Black|2C2C2A;|Black Red|2A1E20;|Blackish Green|424C4B;|Dark Blue|5C626E;|Dark Green|60706F;|Dark Grey|111419"},
+"TPU-95A":{mat:"TPU",s:"95A",d:"|Black|000000;|Change By Temp|D93325;|Glass Blue|2E56F1;|Glass Green|00CC00;|Glass Purple|C63DBA;|Glass Yellow|EBFF57;|Grey|727573;|Natural|D9D8DE;|Natural Clear|E4E7E5;|Neutral|B0A9A0;|Rainbow|E03F26+FBE200+0099E6;|Transparent Blue|1351A5;|Transparent Green|018C02;|Transparent Orange|C4460A;|Transparent Pink|C92538;|Transparent Purple|640F34;|Transparent Red|B02328;|Transparent Yellow|C3C802;|White|FFFFFF"},
+"eTPU-LW":{mat:"TPU",s:"LW",d:"|Black|4C4C4C;|Grey|E1D8D6;|White|E1E1DB"},
+"TPE-83A":{mat:"TPU",s:"TPE 83A",d:"|Black|2E2F34;|White|FFFFFF"},
+"ABS+":{mat:"ABS",d:"|Black|151819;|Blue|33649B;|Brown|5B4337;|Cold White|D1DAEB;|Fire Engine Red|B41621;|Green|044337;|Grey|435A83;|Light Blue|36DBE7;|Natural|E6E0D4;|Orange|E8903F;|Peak Green|00CC00;|Pine Green|244435;|Pink|EB586A;|Purple|6C47B2;|Red|9F1415;|Silver|8C8C8C;|White|FFFFFF;|Yellow|C6BD00"},
+"ABS+HS":{mat:"ABS",s:"HS",d:"|Black|0A0C0B;|Blue|023173;|Cold White|F1F3F9;|Fire Engine Red|B81F1E;|Green|017873;|Grey|172530;|Natural|E4E1D3;|Orange|FC7A31;|Red|F63028;|Silver|838B8D;|White|F7F8F6;|Yellow|FDDB00"},
+"ABS-CF":{mat:"ABS",s:"CF",d:"|Black|363638;|Dark Blue|2A3247;|Dark Green|182C31;|Dark Purple|302D38;|Dark Red|2F2121"},
+"ASA+":{mat:"ASA",d:"|Black|242527;|Cold White|EFEFF1;|Grey|515B6B;|Silver|191F2E;|Warm White|DFDAD4"},
+"ePA":{mat:"Nylon",d:"|Natural|F0ECE3"},
+"ePA-CF":{mat:"Nylon",s:"PA-CF",d:"|Natural|2F2E36"},
+"ePA12-CF":{mat:"Nylon",s:"PA12-CF",d:"|Natural|090909"},
+"ePAHT-CF":{mat:"Nylon",s:"PAHT-CF",d:"|Natural|2F2E36"},
+"PET":{mat:"Autre",s:"PET",d:"|Black|141416;|Natural|E0DEE0;|Orange|FDA022;|Silver|9A9997;|Transparent Blue|1D1640;|Transparent Grey|8F95AC;|Transparent Natural|D9D8DE;|Transparent Orange|F77D50;|White|E4E3E7"},
+"HIPS":{mat:"Autre",s:"HIPS",d:"|Black|000000;|Natural|BEB8AC;|White|FFFFFF"},
+"PVA":{mat:"Autre",s:"PVA",d:"|Natural|EADAC2"}},
+"Creality":{
+"Hyper PLA":{mat:"PLA",s:"Hyper",d:"|Apricot|EDCDB1;|Black|282C2C;|Blue|0081BF;|Brown|BC6C55;|Gold|DAB255;|Green|40C04D;|Grey|7A7C7D;|Mountain Green|76B16D;|Orange|FD9639;|Orchid Pink|F2BDCD;|Peach Fuzz|FFCBB7;|Purple|B0347F;|Red|C32D30;|Skin|E1C09D;|Very Peri|6768D2;|Violet Tulip|7269F7;|Viva Magenta|F26D97;|White|FFFFFF;|Yellow|FFE044"},
+"CR-PLA":{mat:"PLA",d:"|Apple Green|9AEE6C;|Beige|EFE8D8;|Black|000000;|Blue|40B6E4;|Deep Pink|FD64B3;|Deep Red|D33D3D;|Fluorescent Green|06B100;|Fluorescent Orange|FF5F2E;|Fluorescent Pink|F14147;|Fluorescent Yellow|E4FF33;|Gray|959FA1;|Green|5AEB90;|Ivory White|E2DEDB;|Jade Green|98FBCB;|Navy Blue|005DA4;|Rainbow|FF8B47+00A594+F5E457;|Red|D21B3C;|Silver|C9D0D4;|Violet|A048F2;|White|FFFFFF;|Wood|CAAC78;|Yellow|FBE200"},
+"Ender PLA":{mat:"PLA",s:"Ender",d:"|Black|000000;|Blue|2D8CD5;|Orange|D5552F;|Red|DE3530;|White|FFFFFF"},
+"Ender Fast PLA":{mat:"PLA",s:"Ender Fast",d:"|Black|060707;|Red|A70018;|White|FAFEFE"},
+"Soleyin Ultra PLA":{mat:"PLA",s:"Soleyin",d:"|Almond Purple|D1C9DC;|Black|343A3C;|Gray|AFC2CA;|Greenery|B9B891;|Light Green|AFE1D7;|Matte Black|3B4143;|Matte Fluonte|98B2D9;|Matte Gray|B8CAD1;|Matte Moonstone|53DEE6;|Matte Rose Stone|D1BAE2;|Matte White|FFFFFF;|Ocean Blue|C6EBEB;|Pineapple Yellow|E6DFA2;|Rosehip|FF7F37;|Strawberry Milk|FC574B;|White|E2E4E4"},
+"CR-Silk":{mat:"PLA Silk",d:"|Blue|0378D0;|Gold|F6C500;|Golden Red|F6C500+E03F26;|Golden Silver|ABACB0+F6C500;|Pink Purple|8846AE+FF72B6;|Purple|8846AE;|Rainbow|8846AE+2E56F1+AD4F54;|Red Copper|C06341;|Silver|C9D0D4;|White|FFFFFF;|Yellow Blue|FBF942+0078BF"},
+"Hyper PLA Stardust":{mat:"PLA",s:"Stardust",d:"|Blue|283883;|Brown|A9533F;|Green|2F6F7A;|Grey|A0A2AC;|Pink|DA8879;|Purple|4A3568;|Yellow|D8C268"},
+"Hyper PLA Luminous":{mat:"PLA",s:"Luminous",d:"|Blue|84BBDE;|Green|76B16D;|Pink|E38090;|Yellow|EFEC8A"},
+"Hyper PLA Rainbow":{mat:"PLA",s:"Rainbow",d:"|Spring Lake|92CCA8;|Wild Blossom-Long|D7A7A8;|Wild Blossom-Short|68B484"},
+"CR-Wood":{mat:"PLA",d:"|Wood|C1A48E"},
+"Hyper PLA-CF":{mat:"PLA-CF",s:"Hyper",d:"|Black|000000;|Dark Green|3A4E53;|Greyish Yellow|4A4846;|Ochre|4D352A;|Purple|645E83"},
+"CR-PLA Carbon":{mat:"PLA-CF",d:"|Black|232323"},
+"CR-PETG":{mat:"PETG",d:"|Army Green|005900;|Beige|F5F5DC;|Black|000000;|Blue|0000FF;|Brown|6B3E26;|Green|00B55A;|Grey|B5B5B5;|Magenta|FF00FF;|Orange|FF8000;|Pink|FFA6D2;|Purple|B705DC;|Red|E20303;|Technology Blue|09A4E5;|Transparent|D9DAD1;|Transparent Blue|06038D;|Transparent Burgundy Red|800020;|Transparent Green|4AAE7C;|Transparent Wine Red|5C0A0A;|White|FFFFFF;|Yellow|FFFF00"},
+"Hyper PETG":{mat:"PETG",s:"Hyper",d:"|Black|030304;|Blue|09176E;|Green|52A66E;|Grey|C9C6BE;|Red|E70A10;|Transparent|DCD6D3;|White|EAE5E3;|Yellow|FDEB64"},
+"EN-PETG":{mat:"PETG",s:"EN",d:"|Black|000000;|Blue|0068DA;|Red|FF0000;|White|FFFFFF"},
+"Soleyin Basic PETG":{mat:"PETG",s:"Soleyin",d:"|Black|000000;|Brick Red|6D2222;|Chamomile|E3744F;|Fern Green|D5DD92;|Ginkgo Yellow|CFD06C;|Glacier Grey|838586;|Lavender|DACBDD;|Mangosteen Purple|713F56;|Milk Tea Brown|CCAE88;|Snow Mountain Blue|7CC6FF;|Sunset Blue|023D79;|White|F2F2F2"},
+"CR-TPU 95A":{mat:"TPU",s:"95A",d:"|Black|000000;|Green|41A840;|Red|DF3303"},
+"HP-TPU":{mat:"TPU",s:"HP",d:"|Black|000000;|Transparent|D9DAD1;|White|DAE0E6"},
+"CR-ABS":{mat:"ABS",d:"|Black|000000;|Blue|6299DF;|Gray|4C5975;|Yellow|FBE200"},
+"Hyper ABS":{mat:"ABS",s:"Hyper",d:"|Black|080E11;|Grey|AFB6BF;|White|FDFEFA"},
+"HP-ASA":{mat:"ASA",s:"HP",d:"|Black|181818"},
+"Hyper PC":{mat:"PC",s:"Hyper",d:"|Transparent|D8DDDF"},
+"Hyper PA6-CF":{mat:"Nylon",s:"PA6-CF",d:"|Black|000000"},
+"PPA-CF":{mat:"Autre",s:"PPA-CF",d:"|Black|242527"}},
+"Sunlu":{"PLA":{mat:"PLA",d:"|Grey|75787B;|Black|000000;|Red|BC2726;|Yellow|FFF13F"}}};
 $("pB").innerHTML=Object.keys(PAL).map(function(k){return"<option>"+k+"</option>"}).join("");
-function palLines(){var b=$("pB").value;$("pL").innerHTML=Object.keys(PAL[b]).map(function(k){return"<option>"+k+"</option>"}).join("");palShow()}
-function palShow(){var L=PAL[$("pB").value][$("pL").value],q=$("pQ").value.toLowerCase(),h="";
- $("pNote").textContent=L.n;
- L.d.split(";").forEach(function(r){var a=r.split("|"),c=a[0]?L.p+a[0]:"";
-  if(q&&(a[1]+" "+c).toLowerCase().indexOf(q)<0)return;
-  h+='<div class="pi" data-c="'+c+'" data-n="'+esc(a[1])+'" data-h="'+a[2]+'"><i style="background:#'+a[2]+'"></i><b>'+esc(a[1])+"</b><br>"+c+"</div>"});
- $("pal").innerHTML=h||'<div class="empty">Aucune couleur.</div>'}
-$("pB").onchange=palLines;$("pL").onchange=palShow;$("pQ").oninput=palShow;$("pClose").onclick=function(){$("mPal").classList.remove("on")};
-$("pal").onclick=function(e){var t=e.target.closest(".pi");if(!t)return;var b=$("pB").value,L=PAL[b][$("pL").value];
- $("fColor").value=t.dataset.n;$("fHex").value="#"+t.dataset.h.toLowerCase();$("fCs").value=b;csHint();$("fCv").value=t.dataset.c;
- if(!$("fBrand").value)$("fBrand").value=b;brandChips();$("fMat").value=L.mat;estimate();$("mPal").classList.remove("on");toast("Couleur appliquée")};
-$("fPal").onclick=function(){var b=$("fBrand").value;$("pB").value=PAL[b]?b:"Bambu Lab";$("pQ").value="";palLines();$("mPal").classList.add("on")};
+function palNm(n,s){return s&&n.toLowerCase().indexOf(s.toLowerCase())<0?n+" "+s:n}
+function palC(L){return L.c||(L.c=L.d.split(";").map(function(r){var a=r.split("|"),h=a[2].toLowerCase().split("+");
+ return{n:a[1],nm:palNm(a[1],L.s),c:a[0]?(L.p||"")+a[0]:"",hex:"#"+h[0],hex2:h[1]?"#"+h[1]:"",hex3:h[2]?"#"+h[2]:""}}))}
+/* gamme à ouvrir : celle du code déjà inscrit, sinon la première de la même matière */
+function palFor(b,mat,cv){var K=Object.keys(PAL[b]),c=cv?K.filter(function(k){return palC(PAL[b][k]).some(function(x){return x.c===cv})}):[];
+ return c[0]||K.filter(function(k){return PAL[b][k].mat===mat})[0]||K.filter(function(k){return famC(PAL[b][k].mat)===famC(mat)&&famC(mat)!=="Autres"})[0]||K[0]}
+function palLines(k){var b=$("pB").value,G={};Object.keys(PAL[b]).forEach(function(x){var g=famC(PAL[b][x].mat);(G[g]=G[g]||[]).push(x)});
+ $("pL").innerHTML='<option value="*">Toutes les gammes</option>'+Object.keys(G).map(function(g){return'<optgroup label="'+g+'">'+G[g].map(function(x){return"<option>"+esc(x)+"</option>"}).join("")+"</optgroup>"}).join("");
+ $("pL").value=k||palFor(b,$("fMat").value,"");palShow()}
+function palShow(){var B=PAL[$("pB").value],l=$("pL").value,qs=oNz($("pQ").value).split(/\s+/).filter(Boolean),all=l==="*"||qs.length>0,h="",of=0,ap=0;
+ (all?Object.keys(B):[l]).forEach(function(k){var L=B[k],C=palC(L).map(function(x,i){return[x,i]}).filter(function(x){var s=oNz([x[0].n,x[0].c,k,L.mat].join(" "));return qs.every(function(q){return s.indexOf(q)>=0})});
+  if(!C.length)return;L.o?of++:ap++;
+  if(all)h+='<div class="pih">'+esc(k)+"<span>"+C.length+"</span></div>";
+  h+=C.map(function(x){var c=x[0];return'<div class="pi" role="button" tabindex="0" data-l="'+esc(k)+'" data-i="'+x[1]+'" data-n="'+esc(c.n)+'"><i style="background:'+swBg(c)+'"></i><b>'+esc(c.n)+"</b>"+(c.c?"<br>"+esc(c.c):"")+"</div>"}).join("")});
+ $("pNote").textContent=!ap?"Codes et teintes publiés par le fabricant.":!of?"Teintes approximatives, à comparer avec la bobine.":"Teintes du fabricant pour les couleurs avec un code, approximatives pour les autres.";
+ $("pNote").style.display=h?"":"none";$("pal").innerHTML=h||'<div class="empty" style="grid-column:1/-1">Aucune couleur trouvée pour ce fabricant.</div>'}
+$("pB").onchange=function(){palLines()};$("pL").onchange=function(){$("pQ").value="";palShow()};$("pQ").oninput=palShow;$("pClose").onclick=function(){$("mPal").classList.remove("on")};
+$("pal").onclick=function(e){var t=e.target.closest(".pi");if(!t)return;var b=$("pB").value,L=PAL[b][t.dataset.l],c=palC(L)[+t.dataset.i],fb=canonB($("fBrand").value);
+ $("fColor").value=c.nm;$("fHex").value=c.hex;mcSet(c);$("fCs").value=b;csHint();$("fCv").value=c.c;
+ /* un fabricant sans nuancier (ex. Generic) est gardé : on lui emprunte seulement la couleur */
+ if(!fb||PAL[fb])$("fBrand").value=b;brandChips();$("fMat").value=L.mat;$("fDia").value=L.dia||"1.75";estimate();$("mPal").classList.remove("on");toast("Couleur appliquée")};
+$("pal").onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target.closest(".pi")){e.preventDefault();e.target.click()}};
+$("fPal").onclick=function(){var b=canonB($("fBrand").value),cs=$("fCs").value;b=PAL[b]?b:PAL[cs]?cs:"Bambu Lab";$("pB").value=b;$("pQ").value="";palLines(palFor(b,$("fMat").value,$("fCv").value.trim()));$("mPal").classList.add("on")};
 var SB_URL="https://pptqioprphtbaqmjlmkn.supabase.co",SB_KEY="sb_publishable_1OL0UABuKK4p5McysXpWNg_jTZ-eGI9",sb=null,user=null,pend=[],chan=null,flushing=false;
 try{pend=JSON.parse(localStorage.getItem("q3d")||"[]")}catch(e){pend=[]}
 function savePend(){try{localStorage.setItem("q3d",JSON.stringify(pend))}catch(e){}}
@@ -1962,8 +2179,8 @@ function oCodeShow(t){$("oCodeT").textContent=t}
 function oUse(t){oTpl=t;oFill(t)}
 /* --- couleurs des nuanciers, familles de couleur, recherche --- */
 var oPalC=null;
-function oPal(){if(oPalC)return oPalC;oPalC=[];Object.keys(PAL).forEach(function(b){Object.keys(PAL[b]).forEach(function(k){var L=PAL[b][k];L.d.split(";").forEach(function(x){var a=x.split("|");
-  oPalC.push({brand:b,mat:L.mat,color:a[1],hex:"#"+a[2].toLowerCase(),cs:b,cv:a[0]?L.p+a[0]:"",code:"",dia:"1.75",net:1000,tare:250,prix:0,line:k})})})});return oPalC}
+function oPal(){if(oPalC)return oPalC;oPalC=[];Object.keys(PAL).forEach(function(b){Object.keys(PAL[b]).forEach(function(k){var L=PAL[b][k];palC(L).forEach(function(c){
+  oPalC.push({brand:b,mat:L.mat,color:c.nm,hex:c.hex,hex2:c.hex2,hex3:c.hex3,cs:b,cv:c.c,code:"",dia:L.dia||"1.75",net:1000,tare:250,prix:0,line:k})})})});return oPalC}
 var OFAM=[["Noir","#111"],["Blanc","#fff"],["Gris","#8e9089"],["Rouge","#d3202a"],["Rose","#f55a94"],["Orange","#ff6a13"],["Jaune","#fec600"],["Vert","#00ae42"],["Bleu","#0a6ad8"],["Violet","#5e43b7"],["Brun / beige","#9b7653"]];
 function oFam(h){var c=hexRgb(h);if(!c)return"";var mx=Math.max(c[0],c[1],c[2])/255,mn=Math.min(c[0],c[1],c[2])/255,s=mx?(mx-mn)/mx:0,H=hue(h)[1];
  if(mx<.2)return"Noir";if(s<.1&&mx>.88)return"Blanc";if(s<.1)return"Gris";
@@ -1977,7 +2194,8 @@ function opItems(){var G=[],by={};S.forEach(function(s){var k=qKey(s),g=by[k];if
  var nm=function(a,b){return String(a.o.color).localeCompare(String(b.o.color))||qSpoolLabel(a.o).localeCompare(qSpoolLabel(b.o))};
  var P=oPal().map(function(o,i){return{k:"p",i:i,o:o,codes:[]}}).filter(function(p){return!G.some(function(g){return oSame(g.o,p.o)})});
  return G.sort(nm).concat(P.sort(nm))}
-function opRender(){var A=opItems(),qs=oNz($("opQ").value).split(/\s+/).filter(Boolean),bs=[],ms=[];
+var OPA=null;
+function opRender(){var A=OPA||(OPA=opItems()),qs=oNz($("opQ").value).split(/\s+/).filter(Boolean),bs=[],ms=[];
  A.forEach(function(x){x.f=oFam(x.o.hex);if(x.o.brand&&bs.indexOf(x.o.brand)<0)bs.push(x.o.brand);if(x.o.mat&&ms.indexOf(x.o.mat)<0)ms.push(x.o.mat)});
  function chips(id,k,L,all){var e=$(id),sc=e.scrollLeft;e.innerHTML=[""].concat(L).map(function(v){var d=k==="c"&&v?'<u style="background:'+OFAM.filter(function(f){return f[0]===v})[0][1]+'"></u>':"";return'<button type="button" data-k="'+k+'" data-v="'+esc(v)+'" class="'+(OPF[k]===v?"on":"")+'">'+d+esc(v||all)+"</button>"}).join("");e.scrollLeft=sc}
  chips("opB","b",bs.sort(),"Tous les fabricants");chips("opM","m",ms.sort(),"Toutes les matières");chips("opC","c",OFAM.map(function(f){return f[0]}),"Toutes les couleurs");
@@ -1987,10 +2205,10 @@ function opRender(){var A=opItems(),qs=oNz($("opQ").value).split(/\s+/).filter(B
   return'<div class="qpi" data-'+(x.k==="s"?'s="'+esc(o.id):'p="'+x.i)+'"><i class="sw2" style="background:'+esc(swBg(o,"#999"))+'"></i><div class="i"><b>'+esc(o.color||"?")+"</b> · "+esc(o.mat||"")+"<small>"+esc([o.brand,o.cv].filter(Boolean).join(" · "))+(st?" · "+st:"")+"</small></div>"+(x.k==="s"?'<div style="text-align:right">'+Math.round(x.g)+" g<small>"+(x.nf?plur(x.nf,"neuve","neuves"):"aucune neuve")+"</small></div>":"")+"</div>"}
  var a=L.filter(function(x){return x.k==="s"}),b=L.filter(function(x){return x.k==="p"});
  $("opL").innerHTML=(a.length?'<div class="hsec"><span class="hl"><i data-ic=spool></i>Dans l’inventaire</span><span>'+a.length+"</span></div>"+a.map(row).join(""):"")
-  +(b.length?'<div class="hsec"><span class="hl"><i data-ic=palette></i>Autres couleurs des nuanciers</span><span>'+b.length+"</span></div>"+b.map(row).join(""):"")
+  +(b.length?'<div class="hsec"><span class="hl"><i data-ic=palette></i>Autres couleurs des nuanciers</span><span>'+b.length+"</span></div>"+b.slice(0,120).map(row).join("")+(b.length>120?'<div class="hint" style="padding:10px 2px">Les 120 premières sont affichées. Choisir un fabricant, une matière ou une couleur pour voir les autres.</div>':""):"")
   ||'<div class="empty">Aucune bobine trouvée. Fermer cette fenêtre pour remplir la fiche.</div>'}
 var opCb=null;
-function opOpen(q,cb){opCb=cb||null;OPF={b:"",m:"",c:""};$("opQ").value=q||"";["opB","opM","opC"].forEach(function(i){$(i).scrollLeft=0});opRender();$("mOP").classList.add("on")}
+function opOpen(q,cb){OPA=null;opCb=cb||null;OPF={b:"",m:"",c:""};$("opQ").value=q||"";["opB","opM","opC"].forEach(function(i){$(i).scrollLeft=0});opRender();$("mOP").classList.add("on")}
 $("opQ").addEventListener("input",opRender);
 ["opB","opM","opC"].forEach(function(i){$(i).onclick=function(e){var b=e.target.closest("button");if(!b)return;OPF[b.dataset.k]=OPF[b.dataset.k]===b.dataset.v?"":b.dataset.v;opRender()}});
 $("opL").onclick=function(e){var r=e.target.closest(".qpi");if(!r)return;var s=r.dataset.s?S.filter(function(x){return x.id===r.dataset.s})[0]:oPal()[+r.dataset.p];if(!s)return;
@@ -2342,7 +2560,7 @@ function hero(){var s=mcPut({hex:$("fHex").value}),p=+$("fPct").value,n=+$("fNet
 var estimate0=estimate;estimate=function(){estimate0();var r=cur?resv(cur.id):0;$("estim").textContent=$("pctTxt").textContent.replace("%"," %")+" · "+$("estim").textContent.replace(/^≈ \d+ g restants, /,"")+(r?" "+Math.round(r)+" g réservés pour des soumissions.":"");hero()};
 $("fPct").oninput=$("fNet").oninput=$("fMat").onchange=$("fDia").onchange=function(){estimate()};
 $("mForm").addEventListener("input",function(){hero()});$("mForm").addEventListener("change",function(){hero()});
-var openForm0=openForm;openForm=function(id,c,t){openForm0(id,c,t);var ed=!!cur,d=$("fsId"),r=$("fRest");d.open=false;$("fTitle").style.display=ed?"none":"";if(ed)$("fTop").after(r);else d.after(r);zForm(cur||t||{},ed);estimate()};
+var openForm0=openForm;openForm=function(id,c,t){openForm0(id,c,t);var ed=!!cur,d=$("fsId"),r=$("fRest");d.open=false;$("fTitle").style.display=ed?"none":"";if(ed)$("fTop").after(r);else d.after(r);/* nouvelle bobine : le nuancier en premier, il remplit fabricant, matière et couleur */if(ed)$("cpAms").after($("fPal"));else $("fTop").after($("fPal"));zForm(cur||t||{},ed);estimate()};
 setInterval(function(){if($("mForm").classList.contains("on")&&$("fHero").style.getPropertyValue("--c")!==$("fHex").value)hero()},400);
 /* mettre dans une imprimante : même enregistrement que le choix fait depuis l'accueil */
 function putR(){var w=places()[cur.id];$("putB").innerHTML=QC.printers.map(function(p){return'<div class="h2" style="font-size:17px;margin:12px 2px 0">'+esc(prNm(p.k))+'</div><div class="pr"><div style="height:10px"></div>'+prOne(p)+"</div>"}).join("");
