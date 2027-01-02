@@ -436,6 +436,15 @@ details.sec input:not([type=range],[type=checkbox]),details.sec select,details.s
 <button class="p" id="fpSave" style="width:100%"><i data-ic=file></i>Enregistrer le PDF</button>
 <button id="fpShare" style="width:100%;margin-top:8px"><i data-ic=printer></i><span id="fpShareT"></span></button>
 <button id="fpClose" style="width:100%;margin-top:8px">Fermer</button></div></div>
+<div class="modal" id="mQf" style="z-index:22"><div class="sheet"><b><i data-ic=file></i>PDF de la soumission</b>
+<div class="row" id="qfTy" style="gap:8px;margin-top:10px"><button type="button" class="chip" data-t="a" style="flex:1;height:40px">Acheteur</button><button type="button" class="chip" data-t="i" style="flex:1;height:40px">Pour moi</button></div>
+<p class="hint" id="qfH"></p>
+<div id="qfA"><div id="qfPhB"><label>Image du produit (toucher pour choisir)</label><div class="ph" id="qfPh"></div></div>
+<label id="qfNtL" style="display:flex;align-items:center;gap:10px;font-size:15px;color:var(--tx);min-height:44px;cursor:pointer"><input type="checkbox" id="qfNt" style="width:22px;height:22px;padding:0;flex:none;accent-color:var(--ac)"><span>Montrer mes notes à l’acheteur</span></label></div>
+<p class="hint" id="qfMsg"></p>
+<button class="p" id="qfSave" style="width:100%"><i data-ic=file></i>Enregistrer le PDF</button>
+<button id="qfShare" style="width:100%;margin-top:8px"><i data-ic=printer></i><span id="qfShareT"></span></button>
+<button id="qfClose" style="width:100%;margin-top:8px">Fermer</button></div></div>
 <div class="modal" id="mImg" style="z-index:40;align-items:center;justify-content:center"><img id="bigImg" alt="" style="max-width:96%;max-height:94%;border-radius:8px;background:#fff"></div>
 <nav id="nav" aria-label="Menu principal"><div class="brand">Mes filaments</div>
 <button type="button" data-m="h"><i data-ic=home></i><span>Accueil</span></button><button type="button" data-m="f"><i data-ic=spool></i><span>Filaments</span></button><button type="button" id="nAdd" aria-label="Ajouter ou scanner"><i data-ic=plus></i><span>Ajouter</span></button><button type="button" data-m="q"><i data-ic=calc></i><span>Soumissions</span></button><button type="button" id="nPlus"><i data-ic=more></i><span>Plus</span></button><button type="button" class="pc" data-m="e"><i data-ic=cpu></i><span>Pièces</span></button><button type="button" class="pc" data-m="o"><i data-ic=cart></i><span>À commander</span><em class="nb"></em></button><button type="button" class="pc" data-m="p"><i data-ic=sliders></i><span>Réglages d’impression</span></button><button type="button" class="pc" data-m="s"><i data-ic=gear></i><span>Paramètres</span></button></nav>
@@ -1620,11 +1629,12 @@ $("prPdf").onclick=function(){
 $("fpPh").onchange=fpMake;
 $("fpClose").onclick=function(){$("mFp").classList.remove("on")};
 $("fpSave").onclick=function(){if(!FP)return;FP.doc.save(FP.name);$("fpMsg").textContent="PDF enregistré dans les téléchargements :  "+FP.name};
-$("fpShare").onclick=function(){if(!FP)return;var f=FP,file=new File([f.blob],f.name,{type:"application/pdf"});
- if(fpMob){if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Fiche de réglages"}).catch(function(e){if(e&&e.name!=="AbortError")f.doc.save(f.name)});else f.doc.save(f.name);return}
- /* PC : ouvre le PDF dans un onglet */
+$("fpShare").onclick=function(){if(FP)pdfShare(FP,"Fiche de réglages")};
+/* téléphone : menu de partage ; PC : ouvre le PDF dans un onglet */
+function pdfShare(f,t){var file=new File([f.blob],f.name,{type:"application/pdf"});
+ if(fpMob){if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:t}).catch(function(e){if(e&&e.name!=="AbortError")f.doc.save(f.name)});else f.doc.save(f.name);return}
  var u=URL.createObjectURL(f.blob),w=window.open(u,"_blank");if(!w){URL.revokeObjectURL(u);f.doc.save(f.name);toast("Fenêtre bloquée : ouvrir le PDF téléchargé pour l’imprimer");return}
- setTimeout(function(){URL.revokeObjectURL(u)},600000)};
+ setTimeout(function(){URL.revokeObjectURL(u)},600000)}
 // ---- photos des composants électroniques ----
 var EPH=[],EPHdel=[];
 function renderEPh(){
@@ -2025,29 +2035,87 @@ $("qApprove").onclick=async function(){
  if(r.stat==="refuse")r.stat="";r.ts="done";r.doneAt=new Date().toISOString();save();saveQ();push("quotes",r);render();qBtns();qRenderLines();toast("Grammes retirés de l’inventaire")};
 /* --- PDF --- */
 function blobData(b){return new Promise(function(ok,ko){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=ko;f.readAsDataURL(b)})}
-$("qPdf").onclick=async function(){
- if(!window.jspdf)return toast("PDF non disponible : vérifier la connexion");
- var q=qFromForm();q.date=(curQ&&curQ.date)||new Date().toISOString();
- var c=qCalc(q),pk=qPrice(q,c),J=window.jspdf.jsPDF,doc=new J({unit:"mm",format:"a4"}),y=20,W=210,mx=18;
- doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("Soumission d'impression 3D",mx,y);y+=8;
- doc.setFontSize(13);var tn=doc.splitTextToSize(q.name||"(sans nom)",W-2*mx);doc.text(tn,mx,y);y+=tn.length*6;doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(110);
- var U=q.asm?"assemblage":"pièce";
- doc.text(new Date(q.date).toLocaleDateString("fr-CA")+"  ·  "+c.pr.n+"  ·  "+qTime(c.h)+"  ·  "+(q.asm?c.n+" assemblage(s)  ·  "+qPrints(q)+" impression(s)":(q.plates||[]).length?(q.plates.length+1)+" plaques  ·  "+c.n+" pièce(s)":c.n+" pièce(s) par plateau"),mx,y);y+=9;doc.setTextColor(0);
- doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Filaments",mx,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(10);
- q.lines.forEach(function(l){var k=qK(q,l.pl||0);doc.text((q.asm&&(q.plates||[]).length?"Plaque "+((l.pl||0)+1)+" · ":"")+(l.label||"Filament"),mx,y);doc.text(num1(l.g)+" g"+(k>1?" × "+k:"")+"  ·  "+money(l.pkg)+"/kg",W-mx,y,{align:"right"});y+=5});
- if((q.parts||[]).length){y+=4;doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Pièces connexes",mx,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(10);
-  q.parts.forEach(function(l){doc.text(l.label||"Pièce",mx,y);doc.text(num1(l.n)+(l.unit?" "+l.unit:"")+"  ·  "+money(l.u),W-mx,y,{align:"right"});y+=5})}
- y+=4;doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Détail du coût",mx,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(10);
- [["Filament",c.fil],["Électricité ("+num1(Math.round(c.kwh*100)/100)+" kWh)",c.elec],["Usure de l'imprimante",c.wear],["Marge d'échec",c.fail],["Temps de travail",c.lab]].concat(c.pt?[["Pièces connexes",c.pt]]:[]).forEach(function(r){doc.text(r[0],mx,y);doc.text(money(r[1]),W-mx,y,{align:"right"});y+=5});
- doc.setDrawColor(180);doc.line(mx,y-2,W-mx,y-2);y+=2;doc.setFont("helvetica","bold");
- doc.text(q.asm||(q.plates||[]).length?"Coût du projet":"Coût par plateau",mx,y);doc.text(money(c.plate),W-mx,y,{align:"right"});y+=5;doc.text("Coût par "+U,mx,y);doc.text(money(c.piece),W-mx,y,{align:"right"});y+=10;
- doc.setFont("helvetica","bold");doc.setFontSize(13);var sp=q.type==="client"&&q.soldPx>0?q.soldPx:0;doc.text(sp?"Prix de vente : "+money(sp)+(c.n>1?" au total":""):"Prix de vente : "+money(pk.p)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n):""),mx,y);y+=8;
- if(q.tax){doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text(sp?"Avec TPS + TVQ : "+money(sp*1.14975):"Avec TPS + TVQ : "+money(pk.p*1.14975)+" par "+U+(c.n>1?"  ·  total "+money(pk.p*c.n*1.14975):""),mx,y);y+=8}
- if(q.notes){doc.setFont("helvetica","normal");doc.setFontSize(10);var nl=doc.splitTextToSize("Notes : "+q.notes,W-2*mx);doc.text(nl,mx,y);y+=nl.length*5+3}
- var imgs=[];for(var i=0;i<QPH.length&&imgs.length<4;i++){try{var b=QPH[i].blob;if(!b&&QPH[i].url){var r=await fetch(QPH[i].url);b=await r.blob()}if(b)imgs.push(await blobData(b))}catch(e){}}
- if(imgs.length){if(y>200){doc.addPage();y=20}var sz=(W-2*mx-6)/2;imgs.forEach(function(d,i){var x=mx+(i%2)*(sz+6),yy=y+Math.floor(i/2)*(sz*.75+4);try{doc.addImage(d,"JPEG",x,yy,sz,sz*.75)}catch(e){}})}
- var name=("soumission-"+((q.name||"impression").replace(/[^A-Za-z0-9À-ÿ ._-]/g,"").trim()||"impression")+".pdf").replace(/\s+/g,"-"),file=new File([doc.output("blob")],name,{type:"application/pdf"});
- if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Soumission"}).catch(function(e){if(e&&e.name!=="AbortError")doc.save(name)});else doc.save(name)};
+/* Deux PDF : « a » acheteur (image, couleurs, temps, prix final ; jamais de coût, marge, grammes ni imprimante) et « i » interne (coûts, prix, profit, marge) */
+var QF=null,qfN=0,qfT="a",qfI=0;
+function qfSale(q){return q.type==="client"&&q.soldPx>0?q.soldPx:qAuto(q)}
+/* couleurs montrées à l'acheteur : nom et matière, sans fabricant ni doublon */
+function qfCols(q){var seen={},R=[];q.lines.forEach(function(l){var s=l.sid&&qSp(l.sid),o;
+  if(s)o={c:s.color||s.mat||"",m:s.color?s.mat||"":"",h:swHx(s)};
+  else{var t=(l.label||"").trim();if(!t)return;var hx=/#[0-9a-f]{6}/i.exec(t),p=t.replace(/#[0-9a-f]{6,8}/ig,"").trim().split(" · ");
+   o=p.length>2?{c:p.slice(2).join(" · "),m:p[1]}:{c:p.join(" · ")||"Couleur",m:""};o.h=hx?[hx[0]]:[]}
+  o.h=o.h.filter(function(h){return/^#[0-9a-f]{6}$/i.test(h)});
+  var k=(o.c+"|"+o.m).toLowerCase();if(!seen[k]){seen[k]=1;R.push(o)}});return R}
+function qfKit(){var J=window.jspdf.jsPDF,d=new J({unit:"mm",format:"letter",compress:true}),k={d:d,W:d.internal.pageSize.getWidth(),H:d.internal.pageSize.getHeight(),mx:18,y:22};k.R=k.W-k.mx;
+ k.f=function(b,z,c){d.setFont("helvetica",b?"bold":"normal");d.setFontSize(z);d.setTextColor(c||0)};
+ k.need=function(h){if(k.y+h>k.H-16){d.addPage();k.y=20;return true}return false};
+ k.sp=function(t,w){return d.splitTextToSize(fpS(t),w)};
+ k.row=function(a,b,o){o=o||{};var z=o.z||10;k.f(o.b,z,o.c);var bw=d.getTextWidth(fpS(b)),L=k.sp(a,k.R-k.mx-bw-6),h=z*.5;k.need(L.length*h+1);d.text(L,k.mx,k.y);d.text(fpS(b),k.R,k.y,{align:"right"});k.y+=L.length*h+.6};
+ k.head=function(t){k.need(18);k.y+=4;k.f(1,11.5);d.text(fpS(t),k.mx,k.y);k.y+=6};
+ k.line=function(){d.setDrawColor(190);d.setLineWidth(.2);d.line(k.mx,k.y-3,k.R,k.y-3);k.y+=2};
+ k.para=function(t){k.f(0,10);k.sp(t,k.R-k.mx).forEach(function(l){k.need(5);d.text(l,k.mx,k.y);k.y+=5})};
+ k.foot=function(t){var n=d.getNumberOfPages();for(var p=1;p<=n;p++){d.setPage(p);k.f(0,8,130);d.text(fpS(t),k.mx,k.H-8);if(n>1)d.text("Page "+p+" / "+n,k.R,k.H-8,{align:"right"})}return d};
+ return k}
+function qfDay(q){return new Date(q.date).toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"})}
+function qfBuyer(q,img,notes){var k=qfKit(),d=k.d,c=qCalc(q),n=c.n,v=qfSale(q),C=qfCols(q);
+ k.f(1,20);d.text("Soumission d'impression 3D",k.mx,k.y);k.y+=7;
+ k.f(0,10,90);d.text(fpS(qfDay(q)),k.mx,k.y);k.y+=5;if(q.client){k.sp("Pour : "+q.client,k.R-k.mx).forEach(function(l){d.text(l,k.mx,k.y);k.y+=5})}
+ k.y+=4;k.line();k.y+=2;
+ var x=k.mx,bot=0,pg=1;
+ if(img){var z=Math.min(62/img.w,62/img.h),w=img.w*z,h=img.h*z;d.addImage(img.d,"JPEG",k.mx,k.y-2,w,h);d.setDrawColor(200);d.setLineWidth(.2);d.rect(k.mx,k.y-2,w,h);x=k.mx+w+8;bot=k.y-2+h}
+ k.y+=3;k.f(1,15);k.sp(q.name||"Impression 3D",k.R-x).forEach(function(l){d.text(l,x,k.y);k.y+=6.5});k.y+=1;
+ [["Quantité",String(n)],["Temps d'impression",qTime(c.h)]].forEach(function(r){k.f(0,10.5,90);d.text(r[0]+" :",x,k.y);var tw=d.getTextWidth(r[0]+" : ");k.f(1,10.5);d.text(r[1],x+tw+.5,k.y);k.y+=6});
+ if(C.length){k.f(0,10.5,90);d.text(C.length>1?"Couleurs :":"Couleur :",x,k.y);k.y+=6.5;
+  C.forEach(function(o){k.f(1,10.5);var L=k.sp(o.c+(o.m?"  ("+o.m+")":""),k.R-x-8);if(k.need(L.length*5+2)){x=k.mx;k.f(1,10.5)}
+   if(o.h.length){o.h.forEach(function(h,i){d.setFillColor(h);d.rect(x+i*5/o.h.length,k.y-4,5/o.h.length,5,"F")});d.setDrawColor(130);d.setLineWidth(.2);d.rect(x,k.y-4,5,5)}
+   d.text(L,x+(o.h.length?8:0),k.y);k.y+=L.length*5+2})}
+ if(d.getNumberOfPages()===pg)k.y=Math.max(k.y,bot+4);
+ /* prix : avant taxes, taxes, total */
+ var u=Math.round(v/n*100)/100,ex=n>1&&Math.abs(u*n-v)<.005,tot=q.tax?Math.round(v*114.975)/100:v,R=[];
+ if(ex)R.push(["Prix unitaire",money(u)+" × "+n]);if(q.tax){R.push(["Sous-total",money(v)]);R.push(["TPS + TVQ (14,975 %)",money(tot-v)])}
+ var bh=R.length*6+15;k.need(bh+6);k.y+=4;d.setFillColor(240,242,246);d.roundedRect(k.mx,k.y,k.R-k.mx,bh,2,2,"F");k.y+=8;
+ R.forEach(function(r){k.f(0,10.5,70);d.text(r[0],k.mx+5,k.y);d.text(r[1],k.R-5,k.y,{align:"right"});k.y+=6});
+ k.y+=1.5;k.f(1,15);d.text(q.tax?"Prix total, taxes incluses":"Prix total",k.mx+5,k.y);d.text(money(tot),k.R-5,k.y,{align:"right"});k.y+=12;
+ if(notes&&q.notes){k.head("Notes");k.para(q.notes)}
+ return d}
+function qfInt(q,imgs){var k=qfKit(),d=k.d,c=qCalc(q),n=c.n,v=qfSale(q),P=q.plates||[],U=q.asm?"assemblage":"pièce",man=q.type==="client"&&q.soldPx>0&&!q.soldC,pf=v-c.plate;
+ k.f(1,18);d.text("Soumission, document interne",k.mx,k.y);k.y+=8;
+ k.f(1,13);k.sp(q.name||"(sans nom)",k.R-k.mx).forEach(function(l){d.text(l,k.mx,k.y);k.y+=6});
+ k.f(0,10,90);k.sp([qfDay(q),q.type==="client"?"Vente client"+(q.client?" : "+q.client:""):"Usage perso",q.soldAt?"vendue le "+q.soldAt:"",c.pr.n,qTime(c.h),q.asm?plur(n,"assemblage","assemblages")+", "+plur(qPrints(q),"impression","impressions"):(P.length?(P.length+1)+" plaques, ":"")+plur(n,"pièce","pièces")].filter(Boolean).join("  ·  "),k.R-k.mx).forEach(function(l){d.text(l,k.mx,k.y);k.y+=5});
+ k.head("Prix et marge");
+ k.row("Prix de vente"+(q.tax?" (avant taxes)":"")+(man?", personnalisé":", calculé"),money(v));k.row("Coût de fabrication",money(c.plate));
+ k.y+=1;k.line();k.row("Profit",money(pf),{b:1,z:12});k.row("Marge réelle",v>0?num1(pf/v*100)+" %":"-",{b:1,z:12});k.row("Marge visée",num1(Math.min(90,+q.mar||0))+" %",{c:90});
+ if(n>1)k.row("Par "+U+" : prix "+money(v/n)+"  ·  coût "+money(c.piece),"profit "+money(pf/n),{c:90});
+ if(q.tax)k.row("Prix payé par l'acheteur, avec TPS + TVQ",money(Math.round(v*114.975)/100),{c:90});
+ k.head("Détail du coût");
+ [["Filament ("+num1(c.g)+" g)",c.fil],["Électricité ("+num1(Math.round(c.kwh*100)/100)+" kWh)",c.elec],["Usure de l'imprimante",c.wear],["Marge d'échec ("+num1(QC.fail)+" %)",c.fail],["Temps de travail ("+num1(+q.lab||0)+" min)",c.lab]].concat(c.pt?[["Pièces connexes",c.pt]]:[]).forEach(function(r){k.row(r[0],money(r[1]))});
+ k.y+=1;k.line();k.row("Coût total",money(c.plate),{b:1});
+ if(q.lines.length){k.head("Filaments");q.lines.forEach(function(l){var m=qK(q,l.pl||0);k.row((P.length?"Plaque "+((l.pl||0)+1)+" · ":"")+(l.label||"Filament"),num1(l.g)+" g"+(m>1?" × "+m:"")+"  ·  "+money(l.pkg)+"/kg  ·  "+money(l.g*m*l.pkg/1000))})}
+ if(q.parts.length){k.head("Pièces connexes");q.parts.forEach(function(l){k.row(l.label||"Pièce",num1(l.n)+(l.unit?" "+l.unit:"")+" × "+money(l.u)+"  ·  "+money(l.n*l.u))})}
+ if(q.notes){k.head("Notes");k.para(q.notes)}
+ if(imgs.length){var sz=(k.R-k.mx-6)/2;k.y+=4;for(var i=0;i<imgs.length;i+=2){var A=imgs.slice(i,i+2).map(function(m){var z=Math.min(sz/m.w,55/m.h);return[m,m.w*z,m.h*z]}),h=Math.max.apply(null,A.map(function(a){return a[2]}));k.need(h);A.forEach(function(a,j){d.addImage(a[0].d,"JPEG",k.mx+j*(sz+6),k.y,a[1],a[2])});k.y+=h+5}}
+ return k.foot("Document interne : ne pas remettre à l'acheteur")}
+function qfUi(){var a=qfT==="a";$("qfTy").querySelectorAll(".chip").forEach(function(b){var on=b.dataset.t===qfT;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ $("qfH").textContent=a?"Image, couleurs, temps d’impression et prix final. Aucun coût, aucune marge.":"Coûts détaillés, prix de vente, profit et marge. À garder pour toi.";
+ $("qfA").style.display=a?"":"none";$("qfPhB").style.display=QPH.length?"":"none";$("qfNtL").style.display=$("qNotes").value.trim()?"flex":"none";
+ $("qfPh").innerHTML=QPH.map(function(p,i){var on=i===qfI;return'<button type="button" class="pt" data-i="'+i+'" aria-pressed="'+on+'" aria-label="Photo '+(i+1)+'" style="padding:0;height:auto;background:none;border-radius:12px;outline:'+(on?"3px solid var(--ac)":"none")+(on?"":";opacity:.55")+'">'+(p.url?'<img src="'+esc(p.url)+'" alt="">':'<span class="noimg"><i data-ic=camera></i></span>')+"</button>"}).join("")}
+/* préparé d'avance, comme la fiche de réglages : le partage Android doit partir tout de suite après l'appui */
+async function qfMake(){var n=++qfN,a=qfT==="a",q=qFromForm(),imgs=[],miss=0;q.date=(curQ&&curQ.date)||new Date().toISOString();
+ var L=a?(QPH[qfI]?[QPH[qfI]]:[]):QPH.slice(0,4);QF=null;$("qfSave").disabled=$("qfShare").disabled=true;$("qfMsg").textContent="Préparation du PDF…";
+ try{for(var i=0;i<L.length;i++){try{imgs.push(await fpImg(L[i]))}catch(e){miss++}if(n!==qfN)return}
+  var doc=a?qfBuyer(q,imgs[0],$("qfNt").checked):qfInt(q,imgs),nm=((a?"soumission-":"interne-")+((q.name||"impression").replace(/[^A-Za-z0-9À-ÿ ._-]/g,"").trim()||"impression")+".pdf").replace(/\s+/g,"-");
+  QF={doc:doc,name:nm,blob:doc.output("blob")};
+  $("qfMsg").textContent=(a?"Prix affiché : "+money(q.tax?Math.round(qfSale(q)*114.975)/100:qfSale(q))+(q.tax?" taxes incluses":""):"Document interne prêt")+(miss?" · "+miss+" photo(s) introuvable(s) : vérifier la connexion":"");
+  $("qfSave").disabled=$("qfShare").disabled=false
+ }catch(e){if(n===qfN)$("qfMsg").textContent="PDF impossible : "+(e&&e.message||e)}}
+$("qPdf").onclick=function(){if(!window.jspdf)return toast("PDF non disponible : vérifier la connexion");
+ qfT="a";qfI=0;$("qfNt").checked=false;$("qfShareT").textContent=fpMob?"Partager ou imprimer":"Imprimer";qfUi();$("mQf").classList.add("on");return qfMake()};
+$("qfTy").onclick=function(e){var b=e.target.closest(".chip");if(b){qfT=b.dataset.t;qfUi();qfMake()}};
+$("qfPh").onclick=function(e){var b=e.target.closest("button");if(b){var i=+b.dataset.i;qfI=i===qfI?-1:i;qfUi();qfMake()}};
+$("qfNt").onchange=qfMake;
+$("qfClose").onclick=function(){$("mQf").classList.remove("on")};
+$("qfSave").onclick=function(){if(!QF)return;QF.doc.save(QF.name);$("qfMsg").textContent="PDF enregistré dans les téléchargements :  "+QF.name};
+$("qfShare").onclick=function(){if(QF)pdfShare(QF,"Soumission")};
+
 /* --- liste / historique --- */
 
 /* ===== Résumé des impressions par semaine ===== */
